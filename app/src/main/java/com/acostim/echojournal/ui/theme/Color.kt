@@ -1,0 +1,26 @@
+package com.acostim.echojournal.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+val Primary_10 = Color(0xFF001945)
+val Primary_30 = Color(0xFF004Cb4)
+val Primary_40 = Color(0xFF0057CC)
+val Primary_50 = Color(0xFF1F70F5)
+val Primary_60 = Color(0xFF578CFF)
+val Primary_90 = Color(0xFFEEF0FF)
+val Primary_100 = Color(0xFFFFFFFF)
+val Secondary_30 = Color(0xFF3B4663)
+val Secondary_50 = Color(0xFF6B7796)
+val Secondary_70 = Color(0xFF9FABCD)
+val Secondary_80 = Color(0xFFBAC6E9)
+val Secondary_90 = Color(0xFFD9E2FF)
+val Secondary_95 = Color(0xFFEEF0FF)
+val Neutral_Variant_10 = Color(0xFF191A20)
+val Neutral_Variant_30 = Color(0xFF40434F)
+val Neutral_Variant_50 = Color(0xFF6C7085)
+val Neutral_Variant_80 = Color(0xFFC1C3CE)
+val Neutral_Variant_90 = Color(0xFFE0E1E7)
+val Neutral_Variant_99 = Color(0xFFFCFDFE)
+val Error_20 = Color(0xFF680014)
+val Error_95 = Color(0xFFFFEDEC)
+val Error_100 = Color(0xFFFFFFFF)
