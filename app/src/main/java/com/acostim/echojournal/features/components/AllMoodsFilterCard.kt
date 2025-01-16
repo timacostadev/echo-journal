@@ -17,6 +17,19 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 
+data class Mood(
+    @DrawableRes val image: Int,
+    val text: String
+)
+
+val moods = listOf(
+    Mood(R.drawable.mood_excited_active_on, "Excited"),
+    Mood(R.drawable.mood_peaceful_active_on, "Peaceful"),
+    Mood(R.drawable.mood_neutral_active_on, "Neutral"),
+    Mood(R.drawable.mood_sad_active_on, "Sad"),
+    Mood(R.drawable.mood_stressed_active_on, "Stressed")
+)
+
 @Composable
 fun AllMoodsFilterCard() {
     Card(
@@ -29,30 +42,9 @@ fun AllMoodsFilterCard() {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            MoodItem(
-                R.drawable.mood_excited_active_on,
-                "Excited"
-            )
-
-            MoodItem(
-                R.drawable.mood_peaceful_active_on,
-                "Peaceful"
-            )
-
-            MoodItem(
-                R.drawable.mood_neutral_active_on,
-                "Neutral"
-            )
-
-            MoodItem(
-                R.drawable.mood_sad_active_on,
-                "Sad"
-            )
-
-            MoodItem(
-                R.drawable.mood_stressed_active_on,
-                "Stressed"
-            )
+            moods.forEach { mood ->
+                MoodItem(mood.image, mood.text)
+            }
         }
     }
 }
