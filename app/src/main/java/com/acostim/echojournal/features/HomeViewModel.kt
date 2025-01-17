@@ -1,21 +1,56 @@
 package com.acostim.echojournal.features
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.acostim.echojournal.data.AudioRecorderContract
+import com.acostim.echojournal.features.components.RecordingState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class HomeViewModel : ViewModel() {
+class HomeViewModel(
+    private val audioRecorder: AudioRecorderContract
+) : ViewModel() {
 
     private val _recordings: MutableStateFlow<List<Recording>> = MutableStateFlow(emptyList())
     val recordings: StateFlow<List<Recording>> = _recordings
 
-    private val _showRecordingBottomSheet: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val showRecordingBottomSheet: StateFlow<Boolean> = _showRecordingBottomSheet
+    private val _recordingState: MutableStateFlow<RecordingState> =
+        MutableStateFlow(RecordingState.Idle)
+    val recordingState: StateFlow<RecordingState> = _recordingState
 
-    fun showBottomSheet(value: Boolean) {
-        _showRecordingBottomSheet.value = value
+    private val _elapsedTime: MutableStateFlow<String> = MutableStateFlow("00:00:00")
+    val elapsedTime: StateFlow<String> = _elapsedTime
+
+    fun start() {
+        _recordingState.update { RecordingState.Recording }
+        audioRecorder.start()
+        collectElapsedTime()
     }
 
+    private fun collectElapsedTime() {
+        viewModelScope.launch {
+            audioRecorder.elapsedTimeFlow.collect {
+                _elapsedTime.value = it
+            }
+        }
+    }
+
+    fun pause() {
+        _recordingState.update { RecordingState.Paused }
+        audioRecorder.pause()
+    }
+
+    fun resume() {
+        _recordingState.update { RecordingState.Recording }
+        audioRecorder.resume()
+    }
+
+    fun stop() {
+        _recordingState.update { RecordingState.Idle }
+        audioRecorder.stop()
+    }
 }
 
 data class Recording(
