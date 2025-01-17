@@ -1,6 +1,8 @@
 package com.acostim.echojournal.di
 
 import com.acostim.echojournal.App
+import com.acostim.echojournal.data.AudioPlayer
+import com.acostim.echojournal.data.AudioPlayerContract
 import com.acostim.echojournal.data.AudioRecorder
 import com.acostim.echojournal.data.AudioRecorderContract
 import com.acostim.echojournal.features.HomeViewModel
@@ -14,6 +16,7 @@ import org.koin.dsl.module
 val appModule = module {
     viewModelOf(::HomeViewModel)
     factoryOf(::AudioRecorder) bind AudioRecorderContract::class
+    factoryOf(::AudioPlayer) bind AudioPlayerContract::class
     single<CoroutineScope> {
         (androidApplication() as App).applicationScope
     }
