@@ -1,4 +1,4 @@
-package com.acostim.echojournal.data
+package com.acostim.echojournal.core.data
 
 import android.content.Context
 import android.net.Uri
@@ -10,9 +10,9 @@ interface AudioPlayerContract {
 }
 
 class AudioPlayer(
-    private val context: Context,
+    context: Context,
 ): AudioPlayerContract {
-    val exoPlayer = ExoPlayer.Builder(context).build()
+    private val exoPlayer = ExoPlayer.Builder(context).build()
 
     override fun play(audioFilePath: String) {
         val uri = Uri.parse(audioFilePath)

@@ -2,7 +2,9 @@ package com.acostim.echojournal.features
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.acostim.echojournal.data.AudioRecorderContract
+import com.acostim.echojournal.core.data.AudioPlayer
+import com.acostim.echojournal.core.data.AudioRecorderContract
+import com.acostim.echojournal.core.data.AudioRepository
 import com.acostim.echojournal.features.components.RecordingState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,7 +12,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
-    private val audioRecorder: AudioRecorderContract
+    private val audioRecorder: AudioRecorderContract,
+    private val audioPlayer: AudioPlayer,
+    private val audioRepository: AudioRepository
 ) : ViewModel() {
 
     private val _recordings: MutableStateFlow<List<Recording>> = MutableStateFlow(emptyList())
@@ -22,6 +26,11 @@ class HomeViewModel(
 
     private val _elapsedTime: MutableStateFlow<String> = MutableStateFlow("00:00:00")
     val elapsedTime: StateFlow<String> = _elapsedTime
+
+    fun playAudio() {
+        val file = audioRepository.getAudioRecordings().first()
+        audioPlayer.play(file)
+    }
 
     fun start() {
         _recordingState.update { RecordingState.Recording }

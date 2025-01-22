@@ -1,4 +1,4 @@
-package com.acostim.echojournal.data
+package com.acostim.echojournal.core.data
 
 import android.content.Context
 import android.media.MediaRecorder
@@ -13,12 +13,15 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-
 interface AudioRecorderContract {
     fun start()
+
     fun pause()
+
     fun resume()
+
     fun stop()
+
     val elapsedTimeFlow: StateFlow<String>
 }
 
@@ -26,7 +29,6 @@ class AudioRecorder(
     private val context: Context,
     private val applicationScope: CoroutineScope,
 ) : AudioRecorderContract {
-
     private var mediaRecorder: MediaRecorder? = null
     private var isRecording = false
     private var outputFile: String = ""
@@ -37,28 +39,29 @@ class AudioRecorder(
 
     override fun start() {
         Log.d("AudioRecorder", "Starting recording")
-        if (isRecording) {
+        check(isRecording) {
             throw IllegalStateException("Recording is already in progress")
         }
 
         outputFile =
             File(context.filesDir, "recording_${System.currentTimeMillis()}.m4a").absolutePath
 
-        mediaRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            MediaRecorder(context).apply {
-                setAudioSource(MediaRecorder.AudioSource.MIC)
-                setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                setOutputFile(outputFile)
+        mediaRecorder =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                MediaRecorder(context).apply {
+                    setAudioSource(MediaRecorder.AudioSource.MIC)
+                    setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                    setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                    setOutputFile(outputFile)
+                }
+            } else {
+                MediaRecorder().apply {
+                    setAudioSource(MediaRecorder.AudioSource.MIC)
+                    setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                    setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                    setOutputFile(outputFile)
+                }
             }
-        } else {
-            MediaRecorder().apply {
-                setAudioSource(MediaRecorder.AudioSource.MIC)
-                setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                setOutputFile(outputFile)
-            }
-        }
 
         try {
             Log.d("AudioRecorder", "Preparing recording")
@@ -103,7 +106,7 @@ class AudioRecorder(
 
     override fun stop() {
         Log.d("AudioRecorder", "Stopping recording")
-        if (!isRecording) {
+        check(!isRecording) {
             throw IllegalStateException("No recording is currently active")
         }
 
