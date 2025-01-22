@@ -26,7 +26,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -56,9 +55,7 @@ import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeRoute(
-    viewModel: HomeViewModel = koinViewModel()
-) {
+fun HomeRoute(viewModel: HomeViewModel = koinViewModel()) {
     val context = LocalContext.current
     val recordings by viewModel.recordings.collectAsStateWithLifecycle()
     val recordingState by viewModel.recordingState.collectAsStateWithLifecycle()
@@ -66,18 +63,15 @@ fun HomeRoute(
     val coroutineScope = rememberCoroutineScope()
     val elapsedTime by viewModel.elapsedTime.collectAsStateWithLifecycle()
 
-    val permissionLauncher = rememberAudioPermissionLauncher(
-        onPermissionGranted = {
-            viewModel.start()
-        },
-        onPermissionDenied = {
-            //do nothing
-        }
-    )
-
-    LaunchedEffect(Unit) {
-        viewModel.playAudio()
-    }
+    val permissionLauncher =
+        rememberAudioPermissionLauncher(
+            onPermissionGranted = {
+                viewModel.start()
+            },
+            onPermissionDenied = {
+                // do nothing
+            },
+        )
 
     Scaffold(
         topBar = {
@@ -90,40 +84,43 @@ fun HomeRoute(
                 contentColor = Color.White,
                 imageVector = Icons.Default.Add,
                 onClick = {
-                    //viewModel.showBottomSheet(true)
+                    // viewModel.showBottomSheet(true)
                     coroutineScope.launch {
                         bottomSheetState.show()
                     }
-                })
-        }
+                },
+            )
+        },
     ) { innerPadding ->
         if (recordings.isEmpty()) {
             EmptyHomeScreen(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
             )
         } else {
             HomeScreen(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                recordings = recordings
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                recordings = recordings,
             )
         }
 
         if (bottomSheetState.isVisible) {
-
             ModalBottomSheet(
                 sheetState = bottomSheetState,
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .windowInsetsPadding(WindowInsets(0.dp)),
+                modifier =
+                    Modifier
+                        .fillMaxHeight()
+                        .windowInsetsPadding(WindowInsets(0.dp)),
                 onDismissRequest = {
                     coroutineScope.launch {
                         bottomSheetState.hide()
                     }
-                }
+                },
             ) {
                 RecordingBottomSheetContent(
                     recordingState = recordingState,
@@ -146,11 +143,10 @@ fun HomeRoute(
                                         viewModel.stop()
                                     }
                                 }
-
                             },
                             onDenied = {
                                 permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                            }
+                            },
                         )
                     },
                     onPauseOrStop = {
@@ -165,7 +161,7 @@ fun HomeRoute(
                         coroutineScope.launch {
                             bottomSheetState.hide()
                         }
-                    }
+                    },
                 )
             }
         }
@@ -175,16 +171,15 @@ fun HomeRoute(
 @Composable
 fun rememberAudioPermissionLauncher(
     onPermissionGranted: () -> Unit,
-    onPermissionDenied: () -> Unit
-): ManagedActivityResultLauncher<String, Boolean> {
-    return rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    onPermissionDenied: () -> Unit,
+): ManagedActivityResultLauncher<String, Boolean> =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
             onPermissionGranted()
         } else {
             onPermissionDenied()
         }
     }
-}
 
 @Composable
 fun RecordingBottomSheetContent(
@@ -192,32 +187,33 @@ fun RecordingBottomSheetContent(
     elapsedTime: String = "00:00:00",
     onRecord: () -> Unit,
     onPauseOrStop: () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             modifier = Modifier.padding(bottom = 12.dp),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            text = stringResource(R.string.recording_your_memories)
+            text = stringResource(R.string.recording_your_memories),
         )
 
         Text(
             text = elapsedTime,
-            modifier = Modifier.padding(bottom = 40.dp)
+            modifier = Modifier.padding(bottom = 40.dp),
         )
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(
-                40.dp,
-                Alignment.CenterHorizontally
-            ),
-            modifier = Modifier.fillMaxWidth()
+            horizontalArrangement =
+                Arrangement.spacedBy(
+                    40.dp,
+                    Alignment.CenterHorizontally,
+                ),
+            modifier = Modifier.fillMaxWidth(),
         ) {
             CircularActionButton(
                 modifier = Modifier.size(54.dp),
@@ -226,7 +222,7 @@ fun RecordingBottomSheetContent(
                 imageVector = Icons.Default.Close,
                 onClick = {
                     onClose()
-                }
+                },
             )
 
             RecordingButton(
@@ -234,7 +230,7 @@ fun RecordingBottomSheetContent(
                 onRecording = {
                     onRecord()
                 },
-                gradientColors = listOf(Primary_60, Primary_40)
+                gradientColors = listOf(Primary_60, Primary_40),
             )
 
             CircularActionButton(
@@ -244,7 +240,7 @@ fun RecordingBottomSheetContent(
                 },
                 containerColor = Primary_90,
                 contentColor = Primary_40,
-                imageVector = if (recordingState == RecordingState.Recording) Icons.Default.Pause else Icons.Default.Check
+                imageVector = if (recordingState == RecordingState.Recording) Icons.Default.Pause else Icons.Default.Check,
             )
         }
     }
@@ -264,7 +260,7 @@ fun PreviewTest() {
     EchojournalTheme {
         HomeScreen(
             modifier = Modifier.fillMaxSize(),
-            recordings = emptyList()
+            recordings = emptyList(),
         )
     }
 }

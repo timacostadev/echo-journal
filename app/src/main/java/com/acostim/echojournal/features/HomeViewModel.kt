@@ -14,9 +14,8 @@ import kotlinx.coroutines.launch
 class HomeViewModel(
     private val audioRecorder: AudioRecorderContract,
     private val audioPlayer: AudioPlayer,
-    private val audioRepository: AudioRepository
+    private val audioRepository: AudioRepository,
 ) : ViewModel() {
-
     private val _recordings: MutableStateFlow<List<Recording>> = MutableStateFlow(emptyList())
     val recordings: StateFlow<List<Recording>> = _recordings
 
@@ -26,11 +25,6 @@ class HomeViewModel(
 
     private val _elapsedTime: MutableStateFlow<String> = MutableStateFlow("00:00:00")
     val elapsedTime: StateFlow<String> = _elapsedTime
-
-    fun playAudio() {
-        val file = audioRepository.getAudioRecordings().first()
-        audioPlayer.play(file)
-    }
 
     fun start() {
         _recordingState.update { RecordingState.Recording }
@@ -65,5 +59,5 @@ class HomeViewModel(
 data class Recording(
     val title: String,
     val audio: String,
-    val description: String
+    val description: String,
 )

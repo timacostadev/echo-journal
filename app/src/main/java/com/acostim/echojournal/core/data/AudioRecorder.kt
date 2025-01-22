@@ -4,6 +4,8 @@ import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
 import android.util.Log
+import com.acostim.echojournal.core.database.AudioDao
+import com.acostim.echojournal.core.database.AudioEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
@@ -28,6 +30,7 @@ interface AudioRecorderContract {
 class AudioRecorder(
     private val context: Context,
     private val applicationScope: CoroutineScope,
+    private val audioDao: AudioDao,
 ) : AudioRecorderContract {
     private var mediaRecorder: MediaRecorder? = null
     private var isRecording = false
@@ -39,7 +42,7 @@ class AudioRecorder(
 
     override fun start() {
         Log.d("AudioRecorder", "Starting recording")
-        check(isRecording) {
+        if (isRecording) {
             throw IllegalStateException("Recording is already in progress")
         }
 
@@ -106,7 +109,7 @@ class AudioRecorder(
 
     override fun stop() {
         Log.d("AudioRecorder", "Stopping recording")
-        check(!isRecording) {
+        if (!isRecording) {
             throw IllegalStateException("No recording is currently active")
         }
 
@@ -119,6 +122,15 @@ class AudioRecorder(
             stopUpdatingElapsedTime()
             resetElapsedTime()
             isRecording = false
+
+            applicationScope.launch {
+                val audioFile =
+                    AudioEntity(
+                        path = outputFile,
+                        addedTimestamp = System.currentTimeMillis(),
+                    )
+                audioDao.upsertAudio(audioFile)
+            }
         } catch (e: Exception) {
             e.printStackTrace()
             throw IllegalStateException("Failed to stop recording: ${e.message}")

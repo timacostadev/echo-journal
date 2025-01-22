@@ -1,13 +1,15 @@
 package com.acostim.echojournal.core.data
 
 import android.content.Context
+import com.acostim.echojournal.core.database.AudioDao
 
-class AudioRepository(private val context: Context) {
-    fun getAudioRecordings(): List<String> {
-        return context.filesDir
-            .walkTopDown()
-            .filter { file -> file.isFile && file.path.endsWith(".m4a") }
-            .toList()
-            .map { it.absolutePath }
-    }
+class AudioRepository(
+    private val context: Context,
+    private val audioDao: AudioDao,
+) {
+    fun getAudioFilePaths(): List<String> =
+        context.filesDir
+            .listFiles { _, name -> name.endsWith(".m4a") }
+            ?.map { it.absolutePath }
+            .orEmpty()
 }

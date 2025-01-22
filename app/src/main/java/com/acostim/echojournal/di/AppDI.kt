@@ -17,22 +17,24 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
-val appModule = module {
-    viewModelOf(::HomeViewModel)
-    factoryOf(::AudioRecorder) bind AudioRecorderContract::class
-    factoryOf(::AudioPlayer) bind AudioPlayerContract::class
-    singleOf(::AudioRepository)
-    single<CoroutineScope> {
-        (androidApplication() as App).applicationScope
-    }
-    single {
-        Room.databaseBuilder(
-            androidApplication(),
-            EchoJournalDatabase::class.java,
-            "echo_journal.db",
-        ).fallbackToDestructiveMigration()
-            .build()
-    }
+val appModule =
+    module {
+        viewModelOf(::HomeViewModel)
+        factoryOf(::AudioRecorder) bind AudioRecorderContract::class
+        factoryOf(::AudioPlayer) bind AudioPlayerContract::class
+        singleOf(::AudioRepository)
+        single<CoroutineScope> {
+            (androidApplication() as App).applicationScope
+        }
+        single {
+            Room
+                .databaseBuilder(
+                    androidApplication(),
+                    EchoJournalDatabase::class.java,
+                    "echo_journal.db",
+                ).fallbackToDestructiveMigration()
+                .build()
+        }
 
-    single { get<EchoJournalDatabase>().audioDao }
-}
+        single { get<EchoJournalDatabase>().audioDao }
+    }
