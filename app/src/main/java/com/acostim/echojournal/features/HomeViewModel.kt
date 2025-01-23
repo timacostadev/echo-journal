@@ -2,9 +2,8 @@ package com.acostim.echojournal.features
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.acostim.echojournal.core.data.AudioPlayer
-import com.acostim.echojournal.core.data.AudioRecorderContract
 import com.acostim.echojournal.core.data.AudioRepository
+import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.features.components.RecordingState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,12 +11,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
-    private val audioRecorder: AudioRecorderContract,
-    private val audioPlayer: AudioPlayer,
-    private val audioRepository: AudioRepository,
+    private val repository: AudioRepository,
 ) : ViewModel() {
-    private val _recordings: MutableStateFlow<List<Recording>> = MutableStateFlow(emptyList())
-    val recordings: StateFlow<List<Recording>> = _recordings
+    private val _recordings: MutableStateFlow<List<MoodRecording>> = MutableStateFlow(emptyList())
+    val recordings: StateFlow<List<MoodRecording>> = _recordings
 
     private val _recordingState: MutableStateFlow<RecordingState> =
         MutableStateFlow(RecordingState.Idle)
@@ -28,13 +25,13 @@ class HomeViewModel(
 
     fun start() {
         _recordingState.update { RecordingState.Recording }
-        audioRecorder.start()
+        repository.startMoodRecording()
         collectElapsedTime()
     }
 
     private fun collectElapsedTime() {
         viewModelScope.launch {
-            audioRecorder.elapsedTimeFlow.collect {
+            repository.getElapsedTime().collect {
                 _elapsedTime.value = it
             }
         }
@@ -42,22 +39,16 @@ class HomeViewModel(
 
     fun pause() {
         _recordingState.update { RecordingState.Paused }
-        audioRecorder.pause()
+        repository.pauseMoodRecording()
     }
 
     fun resume() {
         _recordingState.update { RecordingState.Recording }
-        audioRecorder.resume()
+        repository.resumeMoodRecording()
     }
 
     fun stop() {
         _recordingState.update { RecordingState.Idle }
-        audioRecorder.stop()
+        repository.stopMoodRecording()
     }
 }
-
-data class Recording(
-    val title: String,
-    val audio: String,
-    val description: String,
-)

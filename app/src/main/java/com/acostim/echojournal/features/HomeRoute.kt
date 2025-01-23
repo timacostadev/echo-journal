@@ -248,7 +248,7 @@ fun RecordingBottomSheetContent(
 
 @Preview(showBackground = true)
 @Composable
-fun PreviewEmptyHomeScreen() {
+private fun PreviewEmptyHomeScreen() {
     EchojournalTheme {
         EmptyHomeScreen()
     }
@@ -256,7 +256,7 @@ fun PreviewEmptyHomeScreen() {
 
 @Preview(showBackground = true)
 @Composable
-fun PreviewTest() {
+private fun PreviewTest() {
     EchojournalTheme {
         HomeScreen(
             modifier = Modifier.fillMaxSize(),

@@ -5,7 +5,7 @@ import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 
-interface AudioPlayerContract {
+fun interface AudioPlayerContract {
     fun play(audioFilePath: String)
 }
 

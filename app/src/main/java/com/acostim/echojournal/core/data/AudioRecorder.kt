@@ -5,7 +5,7 @@ import android.media.MediaRecorder
 import android.os.Build
 import android.util.Log
 import com.acostim.echojournal.core.database.AudioDao
-import com.acostim.echojournal.core.database.AudioEntity
+import com.acostim.echojournal.core.database.MoodRecordingEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
@@ -22,7 +22,7 @@ interface AudioRecorderContract {
 
     fun resume()
 
-    fun stop()
+    fun stop(saveRecording: (MoodRecordingEntity) -> Unit)
 
     val elapsedTimeFlow: StateFlow<String>
 }
@@ -107,7 +107,7 @@ class AudioRecorder(
         }
     }
 
-    override fun stop() {
+    override fun stop(saveRecording: (MoodRecordingEntity) -> Unit) {
         Log.d("AudioRecorder", "Stopping recording")
         if (!isRecording) {
             throw IllegalStateException("No recording is currently active")
@@ -123,14 +123,14 @@ class AudioRecorder(
             resetElapsedTime()
             isRecording = false
 
-            applicationScope.launch {
-                val audioFile =
-                    AudioEntity(
-                        path = outputFile,
-                        addedTimestamp = System.currentTimeMillis(),
-                    )
-                audioDao.upsertAudio(audioFile)
-            }
+            saveRecording(
+                MoodRecordingEntity(
+                    path = outputFile,
+                    addedTimestamp = System.currentTimeMillis(),
+                    duration = "",
+                    title = "",
+                ),
+            )
         } catch (e: Exception) {
             e.printStackTrace()
             throw IllegalStateException("Failed to stop recording: ${e.message}")
