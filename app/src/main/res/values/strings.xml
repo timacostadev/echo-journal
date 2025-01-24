@@ -4,4 +4,6 @@
     <string name="start_recording">Start recording your first Echo</string>
     <string name="tpbar_title">Your Echo Journal</string>
     <string name="recording_your_memories">Recording your memories...</string>
+    <string name="pause">Pause</string>
+    <string name="play">Play</string>
 </resources>
