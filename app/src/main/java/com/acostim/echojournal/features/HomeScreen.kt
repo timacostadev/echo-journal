@@ -49,7 +49,10 @@ fun HomeScreen(
         }
 
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             itemsIndexed(recordings) { index, moodRecording ->
@@ -57,7 +60,7 @@ fun HomeScreen(
                     modifier = Modifier,
                     moodRecording = moodRecording,
                     showConnectingLineAbove = index != 0,
-                    showConnectingLineBelow = true, // Only show line for non-last items
+                    showConnectingLineBelow = true,
                 )
             }
         }
@@ -73,16 +76,16 @@ private fun PreviewTest() {
             recordings =
                 listOf(
                     MoodRecording(
-                        title = "My Entry",
-                        creationTime = "17:30",
-                        elapsedTime = "00:00",
-                        totalDuration = "12:30",
+                        title = "volutpat",
+                        createdAt = 6484,
+                        elapsedTime = "class",
+                        duration = 6484,
                     ),
                     MoodRecording(
-                        title = "My Entry",
-                        creationTime = "17:30",
-                        elapsedTime = "00:00",
-                        totalDuration = "12:30",
+                        title = "volutpat",
+                        createdAt = 6484,
+                        elapsedTime = "class",
+                        duration = 6484,
                     ),
                 ),
         )

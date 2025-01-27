@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface AudioDao {
     @Query("SELECT * FROM mood_recording")
-    fun getMoodRecordings(): Flow<MoodRecordingEntity>
+    fun getMoodRecordings(): Flow<List<MoodRecordingEntity>>
 
     @Upsert
-    fun upsertMoodRecording(recording: MoodRecordingEntity)
+    suspend fun upsertMoodRecording(recording: MoodRecordingEntity)
 }

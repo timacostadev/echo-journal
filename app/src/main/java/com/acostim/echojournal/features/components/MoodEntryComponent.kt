@@ -29,6 +29,7 @@ import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
 import com.acostim.echojournal.ui.theme.Primary_90
+import com.acostim.echojournal.utils.toHourFormat
 
 @Composable
 fun MoodEntryComponent(
@@ -52,14 +53,13 @@ fun MoodEntryComponent(
                     .fillMaxHeight(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-
             if (showConnectingLineAbove) {
                 VerticalDivider(
                     color = Neutral_Variant_90,
                     modifier =
-                    Modifier
-                        .width(1.dp)
-                        .height(16.dp),
+                        Modifier
+                            .width(1.dp)
+                            .height(16.dp),
                 )
             } else {
                 Spacer(Modifier.height(16.dp))
@@ -71,13 +71,13 @@ fun MoodEntryComponent(
                 modifier = Modifier.size(24.dp),
             )
 
-            if(showConnectingLineBelow) {
+            if (showConnectingLineBelow) {
                 VerticalDivider(
                     color = Neutral_Variant_90,
                     modifier =
-                    Modifier
-                        .width(1.dp)
-                        .weight(1f),
+                        Modifier
+                            .width(1.dp)
+                            .weight(1f),
                 )
             }
         }
@@ -98,7 +98,7 @@ fun MoodEntryComponent(
 
                     Spacer(Modifier.weight(1f))
 
-                    Text(moodRecording.creationTime)
+                    Text(moodRecording.createdAt.toHourFormat())
                 }
 
                 Spacer(Modifier.height(8.dp))
@@ -107,7 +107,7 @@ fun MoodEntryComponent(
                     isPlaying = false,
                     progress = 0.5f,
                     elapsedTime = moodRecording.elapsedTime,
-                    totalDuration = moodRecording.totalDuration,
+                    totalDuration = moodRecording.duration.toHourFormat(),
                     linearProgressColor =
                         LinearProgressColors(
                             color = Mood_Sad_35,
@@ -128,10 +128,10 @@ private fun PreviewMoodEntryCard() {
     MoodEntryComponent(
         moodRecording =
             MoodRecording(
-                title = "My Entry",
-                creationTime = "17:30",
-                elapsedTime = "00:00",
-                totalDuration = "12:30",
+                title = "montes",
+                createdAt = 8428,
+                elapsedTime = "0:00",
+                duration = 8428,
             ),
     )
 }

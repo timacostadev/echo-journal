@@ -6,15 +6,23 @@ import com.acostim.echojournal.core.data.AudioRepository
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.features.components.RecordingState
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
     private val repository: AudioRepository,
 ) : ViewModel() {
-    private val _recordings: MutableStateFlow<List<MoodRecording>> = MutableStateFlow(emptyList())
-    val recordings: StateFlow<List<MoodRecording>> = _recordings
+    val recordings: StateFlow<List<MoodRecording>> =
+        repository
+            .getMoodRecordings()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList(),
+            )
 
     private val _recordingState: MutableStateFlow<RecordingState> =
         MutableStateFlow(RecordingState.Idle)
@@ -31,7 +39,7 @@ class HomeViewModel(
 
     private fun collectElapsedTime() {
         viewModelScope.launch {
-            repository.getElapsedTime().collect {
+            repository.getElapsedRecordingTime().collect {
                 _elapsedTime.value = it
             }
         }

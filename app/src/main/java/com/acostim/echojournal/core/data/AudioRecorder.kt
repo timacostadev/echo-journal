@@ -4,7 +4,6 @@ import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
 import android.util.Log
-import com.acostim.echojournal.core.database.AudioDao
 import com.acostim.echojournal.core.database.MoodRecordingEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
@@ -30,7 +29,6 @@ interface AudioRecorderContract {
 class AudioRecorder(
     private val context: Context,
     private val applicationScope: CoroutineScope,
-    private val audioDao: AudioDao,
 ) : AudioRecorderContract {
     private var mediaRecorder: MediaRecorder? = null
     private var isRecording = false
@@ -126,9 +124,9 @@ class AudioRecorder(
             saveRecording(
                 MoodRecordingEntity(
                     path = outputFile,
-                    addedTimestamp = System.currentTimeMillis(),
-                    duration = "",
-                    title = "",
+                    createdAt = System.currentTimeMillis(),
+                    duration = totalElapsedTime,
+                    title = "", // FIXME
                 ),
             )
         } catch (e: Exception) {
