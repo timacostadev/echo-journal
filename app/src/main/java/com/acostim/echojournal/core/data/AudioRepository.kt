@@ -1,5 +1,6 @@
 package com.acostim.echojournal.core.data
 
+import android.util.Log
 import com.acostim.echojournal.core.database.AudioDao
 import com.acostim.echojournal.core.database.toDomain
 import com.acostim.echojournal.core.domain.MoodRecording
@@ -41,8 +42,16 @@ class AudioRepository(
     fun stopMoodRecording() {
         audioRecorder.stop {
             applicationScope.launch {
+                Log.d("TIMM", "saving record")
                 audioDao.upsertMoodRecording(it)
             }
+        }
+    }
+
+    suspend fun play(path: String) {
+        val recording = audioDao.getMoodRecordingByPath(path)
+        recording?.let {
+            audioPlayer.play(it.path)
         }
     }
 }

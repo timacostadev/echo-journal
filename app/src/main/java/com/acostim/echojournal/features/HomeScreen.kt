@@ -16,16 +16,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.features.components.AllMoodsFilterCard
 import com.acostim.echojournal.features.components.EchoFilterChip
 import com.acostim.echojournal.features.components.MoodEntryComponent
+import com.acostim.echojournal.features.components.RecordingState
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    recordings: List<MoodRecording>,
+    uiState: HomeUiState,
+    onPlayRecording: (String) -> Unit,
     allMoodsFilterSelected: Boolean = false,
 ) {
     var selected by remember { mutableStateOf(false) }
@@ -55,12 +56,14 @@ fun HomeScreen(
                     .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
-            itemsIndexed(recordings) { index, moodRecording ->
+            itemsIndexed(uiState.recordings) { index, moodRecording ->
                 MoodEntryComponent(
                     modifier = Modifier,
                     moodRecording = moodRecording,
+                    elapsedPlayingTime = uiState.elapsedPlayingTime,
                     showConnectingLineAbove = index != 0,
                     showConnectingLineBelow = true,
+                    onPlayRecording = onPlayRecording,
                 )
             }
         }
@@ -73,21 +76,13 @@ private fun PreviewTest() {
     EchojournalTheme {
         HomeScreen(
             modifier = Modifier.fillMaxSize(),
-            recordings =
-                listOf(
-                    MoodRecording(
-                        title = "volutpat",
-                        createdAt = 6484,
-                        elapsedTime = "class",
-                        duration = 6484,
-                    ),
-                    MoodRecording(
-                        title = "volutpat",
-                        createdAt = 6484,
-                        elapsedTime = "class",
-                        duration = 6484,
-                    ),
-                ),
+            onPlayRecording = {},
+            uiState = HomeUiState(
+                recordings = listOf(),
+                currentRecordingState = RecordingState.Recording,
+                elapsedRecordingTime = "recteque",
+                elapsedPlayingTime = 8877
+            )
         )
     }
 }

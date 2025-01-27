@@ -29,11 +29,14 @@ import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
 import com.acostim.echojournal.ui.theme.Primary_90
+import com.acostim.echojournal.utils.formatElapsedTime
 import com.acostim.echojournal.utils.toHourFormat
 
 @Composable
 fun MoodEntryComponent(
     moodRecording: MoodRecording,
+    elapsedPlayingTime: Long,
+    onPlayRecording: (String) -> Unit,
     showConnectingLineAbove: Boolean = true,
     showConnectingLineBelow: Boolean = true,
     modifier: Modifier = Modifier,
@@ -105,8 +108,13 @@ fun MoodEntryComponent(
 
                 AudioBar(
                     isPlaying = false,
-                    progress = 0.5f,
-                    elapsedTime = moodRecording.elapsedTime,
+                    progress =
+                        if (moodRecording.duration > 0) {
+                            (elapsedPlayingTime.toFloat() / moodRecording.duration).coerceIn(0f, 1f)
+                        } else {
+                            0f
+                        },
+                    elapsedTime = elapsedPlayingTime.formatElapsedTime(),
                     totalDuration = moodRecording.duration.toHourFormat(),
                     linearProgressColor =
                         LinearProgressColors(
@@ -115,7 +123,9 @@ fun MoodEntryComponent(
                             backgroundColor = Primary_90,
                             iconColor = Mood_Sad_35,
                         ),
-                    onPlay = {},
+                    onPlay = {
+                        onPlayRecording(moodRecording.path)
+                    },
                 )
             }
         }
@@ -128,10 +138,12 @@ private fun PreviewMoodEntryCard() {
     MoodEntryComponent(
         moodRecording =
             MoodRecording(
+                path = "",
                 title = "montes",
                 createdAt = 8428,
-                elapsedTime = "0:00",
                 duration = 8428,
             ),
+        elapsedPlayingTime = 8428,
+        onPlayRecording = {},
     )
 }

@@ -57,16 +57,14 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun HomeRoute(viewModel: HomeViewModel = koinViewModel()) {
     val context = LocalContext.current
-    val recordings by viewModel.recordings.collectAsStateWithLifecycle()
-    val recordingState by viewModel.recordingState.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val bottomSheetState = rememberModalBottomSheetState()
     val coroutineScope = rememberCoroutineScope()
-    val elapsedTime by viewModel.elapsedTime.collectAsStateWithLifecycle()
 
     val permissionLauncher =
         rememberAudioPermissionLauncher(
             onPermissionGranted = {
-                viewModel.start()
+                viewModel.startRecording()
             },
             onPermissionDenied = {
                 // do nothing
@@ -92,7 +90,7 @@ fun HomeRoute(viewModel: HomeViewModel = koinViewModel()) {
             )
         },
     ) { innerPadding ->
-        if (recordings.isEmpty()) {
+        if (uiState.recordings.isEmpty()) {
             EmptyHomeScreen(
                 modifier =
                     Modifier
@@ -105,7 +103,10 @@ fun HomeRoute(viewModel: HomeViewModel = koinViewModel()) {
                     Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
-                recordings = recordings,
+                uiState = uiState,
+                onPlayRecording = {
+                    viewModel.playRecording(it)
+                },
             )
         }
 
@@ -123,24 +124,24 @@ fun HomeRoute(viewModel: HomeViewModel = koinViewModel()) {
                 },
             ) {
                 RecordingBottomSheetContent(
-                    recordingState = recordingState,
-                    elapsedTime = elapsedTime,
+                    currentRecordingState = uiState.currentRecordingState,
+                    elapsedRecordingTime = uiState.elapsedRecordingTime,
                     onRecord = {
                         checkAndRequestPermission(
                             context = context,
                             permission = Manifest.permission.RECORD_AUDIO,
                             onGranted = {
-                                when (recordingState) {
+                                when (uiState.currentRecordingState) {
                                     is RecordingState.Idle -> {
-                                        viewModel.start()
+                                        viewModel.startRecording()
                                     }
 
                                     is RecordingState.Paused -> {
-                                        viewModel.resume()
+                                        viewModel.resumeRecording()
                                     }
 
                                     else -> {
-                                        viewModel.stop()
+                                        viewModel.stopRecording()
                                     }
                                 }
                             },
@@ -150,14 +151,14 @@ fun HomeRoute(viewModel: HomeViewModel = koinViewModel()) {
                         )
                     },
                     onPauseOrStop = {
-                        if (recordingState == RecordingState.Recording) {
-                            viewModel.pause()
+                        if (uiState.currentRecordingState == RecordingState.Recording) {
+                            viewModel.pauseRecording()
                         } else {
-                            viewModel.stop()
+                            viewModel.stopRecording()
                         }
                     },
                     onClose = {
-                        viewModel.stop()
+                        viewModel.stopRecording()
                         coroutineScope.launch {
                             bottomSheetState.hide()
                         }
@@ -183,8 +184,8 @@ fun rememberAudioPermissionLauncher(
 
 @Composable
 fun RecordingBottomSheetContent(
-    recordingState: RecordingState,
-    elapsedTime: String = "00:00:00",
+    currentRecordingState: RecordingState,
+    elapsedRecordingTime: String = "00:00:00",
     onRecord: () -> Unit,
     onPauseOrStop: () -> Unit,
     onClose: () -> Unit,
@@ -202,7 +203,7 @@ fun RecordingBottomSheetContent(
         )
 
         Text(
-            text = elapsedTime,
+            text = elapsedRecordingTime,
             modifier = Modifier.padding(bottom = 40.dp),
         )
 
@@ -226,7 +227,7 @@ fun RecordingBottomSheetContent(
             )
 
             RecordingButton(
-                state = recordingState,
+                state = currentRecordingState,
                 onRecording = {
                     onRecord()
                 },
@@ -240,7 +241,7 @@ fun RecordingBottomSheetContent(
                 },
                 containerColor = Primary_90,
                 contentColor = Primary_40,
-                imageVector = if (recordingState == RecordingState.Recording) Icons.Default.Pause else Icons.Default.Check,
+                imageVector = if (currentRecordingState == RecordingState.Recording) Icons.Default.Pause else Icons.Default.Check,
             )
         }
     }
@@ -260,7 +261,15 @@ private fun PreviewTest() {
     EchojournalTheme {
         HomeScreen(
             modifier = Modifier.fillMaxSize(),
-            recordings = emptyList(),
+            uiState =
+                HomeUiState(
+                    recordings = listOf(),
+                    currentRecordingState = RecordingState.Recording,
+                    elapsedRecordingTime = "altera",
+                    elapsedPlayingTime = 5562,
+                ),
+            onPlayRecording = {
+            },
         )
     }
 }

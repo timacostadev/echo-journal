@@ -3,16 +3,17 @@ package com.acostim.echojournal.core.data
 import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
+import android.text.format.DateUtils.formatElapsedTime
 import android.util.Log
 import com.acostim.echojournal.core.database.MoodRecordingEntity
+import com.acostim.echojournal.utils.formatElapsedTime
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
-import java.util.concurrent.TimeUnit
 
 interface AudioRecorderContract {
     fun start()
@@ -37,6 +38,8 @@ class AudioRecorder(
     private var totalElapsedTime: Long = 0L
     private val _elapsedTimeFlow: MutableStateFlow<String> = MutableStateFlow("00:00:00")
     override val elapsedTimeFlow: StateFlow<String> = _elapsedTimeFlow
+
+    private var job: Job? = null
 
     override fun start() {
         Log.d("AudioRecorder", "Starting recording")
@@ -108,7 +111,7 @@ class AudioRecorder(
     override fun stop(saveRecording: (MoodRecordingEntity) -> Unit) {
         Log.d("AudioRecorder", "Stopping recording")
         if (!isRecording) {
-            throw IllegalStateException("No recording is currently active")
+            return
         }
 
         try {
@@ -117,8 +120,6 @@ class AudioRecorder(
                 release()
             }
             mediaRecorder = null
-            stopUpdatingElapsedTime()
-            resetElapsedTime()
             isRecording = false
 
             saveRecording(
@@ -129,6 +130,8 @@ class AudioRecorder(
                     title = "", // FIXME
                 ),
             )
+            stopUpdatingElapsedTime()
+            resetElapsedTime()
         } catch (e: Exception) {
             e.printStackTrace()
             throw IllegalStateException("Failed to stop recording: ${e.message}")
@@ -136,29 +139,24 @@ class AudioRecorder(
     }
 
     private fun startUpdatingElapsedTime() {
-        applicationScope.launch {
-            while (isRecording) {
-                val currentElapsedTime = totalElapsedTime + (System.currentTimeMillis() - startTime)
-                Log.d("AudioRecorder", "Elapsed time: ${formatElapsedTime(currentElapsedTime)}")
-                _elapsedTimeFlow.value = formatElapsedTime(currentElapsedTime)
-                delay(1000)
+        job =
+            applicationScope.launch {
+                while (isRecording) {
+                    totalElapsedTime += (System.currentTimeMillis() - startTime)
+                    Log.d("TIMM", "totalElapsedTime: $totalElapsedTime")
+                    _elapsedTimeFlow.value = totalElapsedTime.formatElapsedTime()
+                    delay(1000)
+                }
             }
-        }
     }
 
     private fun stopUpdatingElapsedTime() {
-        applicationScope.coroutineContext.cancelChildren()
+        job?.cancel()
+        Log.d("TIMM", "cancel coroutine")
     }
 
     private fun resetElapsedTime() {
         totalElapsedTime = 0L
-        _elapsedTimeFlow.value = formatElapsedTime(0L)
-    }
-
-    private fun formatElapsedTime(milliseconds: Long): String {
-        val hours = TimeUnit.MILLISECONDS.toHours(milliseconds)
-        val minutes = TimeUnit.MILLISECONDS.toMinutes(milliseconds) % 60
-        val seconds = TimeUnit.MILLISECONDS.toSeconds(milliseconds) % 60
-        return String.format("%02d:%02d:%02d", hours, minutes, seconds)
+        _elapsedTimeFlow.value = 0L.formatElapsedTime()
     }
 }

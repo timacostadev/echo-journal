@@ -6,57 +6,73 @@ import com.acostim.echojournal.core.data.AudioRepository
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.features.components.RecordingState
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+
+data class HomeUiState(
+    val recordings: List<MoodRecording> = emptyList(),
+    val currentRecordingState: RecordingState = RecordingState.Idle,
+    val elapsedRecordingTime: String = "00:00:00",
+    val elapsedPlayingTime: Long = 0L,
+)
 
 class HomeViewModel(
     private val repository: AudioRepository,
 ) : ViewModel() {
-    val recordings: StateFlow<List<MoodRecording>> =
-        repository
-            .getMoodRecordings()
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
-                initialValue = emptyList(),
-            )
+    private val _uiState = MutableStateFlow(HomeUiState())
+    val uiState: StateFlow<HomeUiState> = _uiState
 
-    private val _recordingState: MutableStateFlow<RecordingState> =
-        MutableStateFlow(RecordingState.Idle)
-    val recordingState: StateFlow<RecordingState> = _recordingState
-
-    private val _elapsedTime: MutableStateFlow<String> = MutableStateFlow("00:00:00")
-    val elapsedTime: StateFlow<String> = _elapsedTime
-
-    fun start() {
-        _recordingState.update { RecordingState.Recording }
-        repository.startMoodRecording()
-        collectElapsedTime()
-    }
-
-    private fun collectElapsedTime() {
+    init {
         viewModelScope.launch {
-            repository.getElapsedRecordingTime().collect {
-                _elapsedTime.value = it
+            combine(
+                repository.getMoodRecordings(),
+                repository.getElapsedRecordingTime(),
+                repository.getElapsedPlayingTime(),
+            ) { recordings, elapsedRecordingTime, elapsedPlayingTime ->
+                HomeUiState(
+                    recordings = recordings,
+                    elapsedRecordingTime = elapsedRecordingTime,
+                    elapsedPlayingTime = elapsedPlayingTime,
+                    currentRecordingState = _uiState.value.currentRecordingState,
+                )
+            }.collect { newState ->
+                _uiState.value = newState
             }
         }
     }
 
-    fun pause() {
-        _recordingState.update { RecordingState.Paused }
-        repository.pauseMoodRecording()
+    fun startRecording() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(currentRecordingState = RecordingState.Recording)
+            repository.startMoodRecording()
+        }
     }
 
-    fun resume() {
-        _recordingState.update { RecordingState.Recording }
-        repository.resumeMoodRecording()
+    fun pauseRecording() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(currentRecordingState = RecordingState.Paused)
+            repository.pauseMoodRecording()
+        }
     }
 
-    fun stop() {
-        _recordingState.update { RecordingState.Idle }
-        repository.stopMoodRecording()
+    fun resumeRecording() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(currentRecordingState = RecordingState.Recording)
+            repository.resumeMoodRecording()
+        }
+    }
+
+    fun stopRecording() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(currentRecordingState = RecordingState.Idle)
+            repository.stopMoodRecording()
+        }
+    }
+
+    fun playRecording(path: String) {
+        viewModelScope.launch {
+            repository.play(path)
+        }
     }
 }

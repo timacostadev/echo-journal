@@ -3,7 +3,6 @@ package com.acostim.echojournal.core.database
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.acostim.echojournal.core.domain.MoodRecording
-import com.acostim.echojournal.utils.toDate
 
 @Entity(tableName = "mood_recording")
 data class MoodRecordingEntity(
@@ -15,8 +14,8 @@ data class MoodRecordingEntity(
 
 fun MoodRecordingEntity.toDomain() =
     MoodRecording(
+        path = path,
         title = title,
         createdAt = createdAt,
-        elapsedTime = "",
         duration = duration,
     )
