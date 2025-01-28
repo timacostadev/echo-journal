@@ -1,0 +1,10 @@
+package com.acostim.echojournal.features.home.presentation
+
+import com.acostim.echojournal.core.domain.MoodRecording
+import com.acostim.echojournal.features.home.presentation.components.RecordingState
+
+data class HomeUiState(
+    val recordings: List<MoodRecording> = emptyList(),
+    val canRecord: Boolean = false,
+    val recordingState: RecordingState = RecordingState.Idle,
+)

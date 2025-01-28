@@ -4,27 +4,20 @@ import com.acostim.echojournal.core.data.AudioPlayer
 import com.acostim.echojournal.core.data.AudioRecorder
 import com.acostim.echojournal.core.database.MoodRecordingDao
 import com.acostim.echojournal.core.domain.MoodRecording
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 
 class HomeRepository(
     private val audioRecorder: AudioRecorder,
     private val audioPlayer: AudioPlayer,
-    private val moodRecordingDao: MoodRecordingDao,
-    private val applicationScope: CoroutineScope,
+    private val dao: MoodRecordingDao,
 ) {
     fun getMoodRecordings(): Flow<List<MoodRecording>> =
-        moodRecordingDao.getMoodRecordings().map { moodRecordingEntities ->
+        dao.getMoodRecordings().map { moodRecordingEntities ->
             moodRecordingEntities.map {
                 it.toMoodRecording()
             }
         }
-
-    fun getElapsedRecordingTime(): StateFlow<String> = audioRecorder.elapsedTimeFlow
-
-    fun getElapsedPlayingTime(): StateFlow<Long> = audioPlayer.elapsedTimeFlow
 
     fun startMoodRecording() {
         audioRecorder.start()
@@ -43,7 +36,7 @@ class HomeRepository(
     }
 
     suspend fun play(path: String) {
-        val recording = moodRecordingDao.getMoodRecordingByPath(path)
+        val recording = dao.getMoodRecordingByPath(path)
         recording?.let {
             audioPlayer.play(it.path)
         }

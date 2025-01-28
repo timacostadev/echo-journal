@@ -1,6 +1,7 @@
 package com.acostim.echojournal.features.home.presentation
 
 import android.Manifest
+import android.content.Context
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -56,7 +58,7 @@ import org.koin.androidx.compose.koinViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeRoute(
-    navigateToCreate: () -> Unit,
+    navigateToCreate: (String) -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val context = LocalContext.current
@@ -67,10 +69,12 @@ fun HomeRoute(
     val permissionLauncher =
         rememberAudioPermissionLauncher(
             onPermissionGranted = {
-                viewModel.startRecording()
+                if (uiState.canRecord) {
+                    viewModel.onAction(HomeAction.OnStartRecording)
+                }
             },
             onPermissionDenied = {
-                // do nothing
+                viewModel.onAction(HomeAction.OnRecordAudioPermissionGranted)
             },
         )
 
@@ -95,16 +99,16 @@ fun HomeRoute(
         if (uiState.recordings.isEmpty()) {
             EmptyHomeScreen(
                 modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
             )
         } else {
             HomeScreen(
                 modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
                 uiState = uiState,
                 onPlayRecording = {
                     viewModel.playRecording(it)
@@ -113,61 +117,14 @@ fun HomeRoute(
         }
 
         if (bottomSheetState.isVisible) {
-            ModalBottomSheet(
+            HomeModalBottomSheet(
                 sheetState = bottomSheetState,
-                modifier =
-                    Modifier
-                        .fillMaxHeight()
-                        .windowInsetsPadding(WindowInsets(0.dp)),
-                onDismissRequest = {
-                    coroutineScope.launch {
-                        bottomSheetState.hide()
-                    }
-                },
-            ) {
-                RecordingBottomSheetContent(
-                    currentRecordingState = uiState.currentRecordingState,
-                    elapsedRecordingTime = uiState.elapsedRecordingTime,
-                    onRecord = {
-                        checkAndRequestPermission(
-                            context = context,
-                            permission = Manifest.permission.RECORD_AUDIO,
-                            onGranted = {
-                                when (uiState.currentRecordingState) {
-                                    is RecordingState.Idle -> {
-                                        viewModel.startRecording()
-                                    }
-
-                                    is RecordingState.Paused -> {
-                                        viewModel.resumeRecording()
-                                    }
-
-                                    else -> {
-                                        viewModel.stopRecording()
-                                        navigateToCreate()
-                                    }
-                                }
-                            },
-                            onDenied = {
-                                permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                            },
-                        )
-                    },
-                    onPauseOrStop = {
-                        if (uiState.currentRecordingState == RecordingState.Recording) {
-                            viewModel.pauseRecording()
-                        } else {
-                            viewModel.stopRecording()
-                        }
-                    },
-                    onClose = {
-                        viewModel.stopRecording()
-                        coroutineScope.launch {
-                            bottomSheetState.hide()
-                        }
-                    },
-                )
-            }
+                permissionLauncher = permissionLauncher,
+                recordingState = uiState.recordingState,
+                elapsedRecordingTime = "",
+                context = context,
+                onAction = viewModel::onAction,
+            )
         }
     }
 }
@@ -184,6 +141,69 @@ fun rememberAudioPermissionLauncher(
             onPermissionDenied()
         }
     }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HomeModalBottomSheet(
+    sheetState: SheetState,
+    recordingState: RecordingState,
+    permissionLauncher: ManagedActivityResultLauncher<String, Boolean>,
+    elapsedRecordingTime: String,
+    context: Context,
+    onAction: (HomeAction) -> Unit,
+) {
+    ModalBottomSheet(
+        sheetState = sheetState,
+        modifier =
+        Modifier
+            .fillMaxHeight()
+            .windowInsetsPadding(WindowInsets(0.dp)),
+        onDismissRequest = {
+            onAction(HomeAction.OnDismissBottomSheet)
+        },
+    ) {
+        RecordingBottomSheetContent(
+            currentRecordingState = recordingState,
+            elapsedRecordingTime = elapsedRecordingTime,
+            onRecord = {
+                checkAndRequestPermission(
+                    context = context,
+                    permission = Manifest.permission.RECORD_AUDIO,
+                    onGranted = {
+                        when (recordingState) {
+                            is RecordingState.Idle -> {
+                                onAction(HomeAction.OnStartRecording)
+                            }
+
+                            is RecordingState.Paused -> {
+                                onAction(HomeAction.OnResumeRecording)
+                            }
+
+                            else -> {
+                                onAction(HomeAction.OnStopRecording)
+                            }
+                        }
+                    },
+                    onDenied = {
+                        onAction(HomeAction.OnRequestRecordAudioPermission)
+                        permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    },
+                )
+            },
+            onPauseOrStop = {
+                if (recordingState == RecordingState.Recording) {
+                    onAction(HomeAction.OnPauseRecording)
+                } else {
+                    onAction(HomeAction.OnStopRecording)
+                }
+            },
+            onClose = {
+                onAction(HomeAction.OnStopRecording)
+                onAction(HomeAction.OnDismissBottomSheet)
+            },
+        )
+    }
+}
 
 @Composable
 fun RecordingBottomSheetContent(
@@ -213,10 +233,10 @@ fun RecordingBottomSheetContent(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement =
-                Arrangement.spacedBy(
-                    40.dp,
-                    Alignment.CenterHorizontally,
-                ),
+            Arrangement.spacedBy(
+                40.dp,
+                Alignment.CenterHorizontally,
+            ),
             modifier = Modifier.fillMaxWidth(),
         ) {
             CircularActionButton(
@@ -255,24 +275,5 @@ fun RecordingBottomSheetContent(
 private fun PreviewEmptyHomeScreen() {
     EchojournalTheme {
         EmptyHomeScreen()
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewTest() {
-    EchojournalTheme {
-        HomeScreen(
-            modifier = Modifier.fillMaxSize(),
-            uiState =
-                HomeUiState(
-                    recordings = listOf(),
-                    currentRecordingState = RecordingState.Recording,
-                    elapsedRecordingTime = "altera",
-                    elapsedPlayingTime = 5562,
-                ),
-            onPlayRecording = {
-            },
-        )
     }
 }

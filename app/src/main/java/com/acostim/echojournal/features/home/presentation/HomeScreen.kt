@@ -60,30 +60,12 @@ fun HomeScreen(
                 MoodEntryComponent(
                     modifier = Modifier,
                     moodRecording = moodRecording,
-                    elapsedPlayingTime = uiState.elapsedPlayingTime,
+                    elapsedPlayingTime = 0,
                     showConnectingLineAbove = index != 0,
                     showConnectingLineBelow = true,
                     onPlayRecording = onPlayRecording,
                 )
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewTest() {
-    EchojournalTheme {
-        HomeScreen(
-            modifier = Modifier.fillMaxSize(),
-            onPlayRecording = {},
-            uiState =
-                HomeUiState(
-                    recordings = listOf(),
-                    currentRecordingState = RecordingState.Recording,
-                    elapsedRecordingTime = "recteque",
-                    elapsedPlayingTime = 8877,
-                ),
-        )
     }
 }

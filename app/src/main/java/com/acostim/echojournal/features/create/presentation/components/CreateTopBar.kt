@@ -14,7 +14,7 @@ fun CreateTopBar(onNavigateUp: () -> Unit) {
     EchoTopbar(
         title = {
             Text(
-                text = stringResource(R.string.tpbar_title),
+                text = stringResource(R.string.my_entry),
                 fontWeight = FontWeight.Bold,
             )
         },

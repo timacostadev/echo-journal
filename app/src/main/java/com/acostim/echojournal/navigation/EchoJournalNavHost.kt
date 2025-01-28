@@ -15,7 +15,9 @@ sealed interface Destinations {
     data object Home : Destinations
 
     @Serializable
-    data object Create : Destinations
+    data class Create(
+        val recordingPath: String,
+    ) : Destinations
 }
 
 @Composable
@@ -30,13 +32,13 @@ fun EchoJournalNavHost(
     ) {
         composable<Destinations.Home> {
             HomeRoute(
-                navigateToCreate = {
-                    navController.navigateToCreate()
+                navigateToCreate = { recordingPath ->
+                    navController.navigateToCreate(recordingPath)
                 },
             )
         }
 
-        composable<Destinations.Create> {
+        composable<Destinations.Create> { backStackEntry ->
             CreateRoute(
                 onNavigateUp = {
                     navController.navigateUp()
