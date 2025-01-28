@@ -29,7 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,7 +51,6 @@ import com.acostim.echojournal.ui.theme.Primary_40
 import com.acostim.echojournal.ui.theme.Primary_60
 import com.acostim.echojournal.ui.theme.Primary_90
 import com.acostim.echojournal.utils.checkAndRequestPermission
-import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,17 +62,14 @@ fun HomeRoute(
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val bottomSheetState = rememberModalBottomSheetState()
-    val coroutineScope = rememberCoroutineScope()
 
     val permissionLauncher =
         rememberAudioPermissionLauncher(
             onPermissionGranted = {
-                if (uiState.canRecord) {
-                    viewModel.onAction(HomeAction.OnStartRecording)
-                }
+                viewModel.onAction(HomeAction.OnStartRecording)
             },
             onPermissionDenied = {
-                viewModel.onAction(HomeAction.OnRecordAudioPermissionGranted)
+                //do nothing
             },
         )
 
@@ -89,9 +84,7 @@ fun HomeRoute(
                 contentColor = Color.White,
                 imageVector = Icons.Default.Add,
                 onClick = {
-                    coroutineScope.launch {
-                        bottomSheetState.show()
-                    }
+                    viewModel.onAction(HomeAction.OnToggleBottomSheet(true))
                 },
             )
         },
@@ -116,12 +109,12 @@ fun HomeRoute(
             )
         }
 
-        if (bottomSheetState.isVisible) {
+        if (uiState.onToggleBottomSheet) {
             HomeModalBottomSheet(
                 sheetState = bottomSheetState,
                 permissionLauncher = permissionLauncher,
                 recordingState = uiState.recordingState,
-                elapsedRecordingTime = "",
+                elapsedRecordingTime = uiState.recordingDuration.toString(),
                 context = context,
                 onAction = viewModel::onAction,
             )
@@ -159,7 +152,7 @@ private fun HomeModalBottomSheet(
             .fillMaxHeight()
             .windowInsetsPadding(WindowInsets(0.dp)),
         onDismissRequest = {
-            onAction(HomeAction.OnDismissBottomSheet)
+            onAction(HomeAction.OnToggleBottomSheet(false))
         },
     ) {
         RecordingBottomSheetContent(
@@ -185,7 +178,6 @@ private fun HomeModalBottomSheet(
                         }
                     },
                     onDenied = {
-                        onAction(HomeAction.OnRequestRecordAudioPermission)
                         permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                     },
                 )
@@ -199,7 +191,7 @@ private fun HomeModalBottomSheet(
             },
             onClose = {
                 onAction(HomeAction.OnStopRecording)
-                onAction(HomeAction.OnDismissBottomSheet)
+                onAction(HomeAction.OnToggleBottomSheet(false))
             },
         )
     }

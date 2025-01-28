@@ -5,6 +5,7 @@ import com.acostim.echojournal.features.home.presentation.components.RecordingSt
 
 data class HomeUiState(
     val recordings: List<MoodRecording> = emptyList(),
-    val canRecord: Boolean = false,
+    val onToggleBottomSheet: Boolean = false,
     val recordingState: RecordingState = RecordingState.Idle,
+    val recordingDuration: Long = 0L,
 )

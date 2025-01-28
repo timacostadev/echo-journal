@@ -12,6 +12,7 @@ class HomeRepository(
     private val audioPlayer: AudioPlayer,
     private val dao: MoodRecordingDao,
 ) {
+    val elapsedRecordingTime = audioRecorder.elapsedTimeFlow
     fun getMoodRecordings(): Flow<List<MoodRecording>> =
         dao.getMoodRecordings().map { moodRecordingEntities ->
             moodRecordingEntities.map {

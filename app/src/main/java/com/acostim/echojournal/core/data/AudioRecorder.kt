@@ -22,7 +22,7 @@ interface AudioRecorderContract {
 
     fun stop()
 
-    val elapsedTimeFlow: StateFlow<String>
+    val elapsedTimeFlow: StateFlow<Long>
 }
 
 class AudioRecorder(
@@ -34,8 +34,8 @@ class AudioRecorder(
     private var outputFile: String = ""
     private var startTime: Long = 0L
     private var totalElapsedTime: Long = 0L
-    private val _elapsedTimeFlow: MutableStateFlow<String> = MutableStateFlow("00:00:00")
-    override val elapsedTimeFlow: StateFlow<String> = _elapsedTimeFlow
+    private val _elapsedTimeFlow: MutableStateFlow<Long> = MutableStateFlow(0L)
+    override val elapsedTimeFlow: StateFlow<Long> = _elapsedTimeFlow
 
     private var job: Job? = null
 
@@ -133,7 +133,7 @@ class AudioRecorder(
                 while (isRecording) {
                     totalElapsedTime += (System.currentTimeMillis() - startTime)
                     Log.d("TIMM", "totalElapsedTime: $totalElapsedTime")
-                    _elapsedTimeFlow.value = totalElapsedTime.formatElapsedTime()
+                    _elapsedTimeFlow.value = totalElapsedTime
                     delay(1000)
                 }
             }
@@ -145,6 +145,6 @@ class AudioRecorder(
 
     private fun resetElapsedTime() {
         totalElapsedTime = 0L
-        _elapsedTimeFlow.value = 0L.formatElapsedTime()
+        _elapsedTimeFlow.value = 0L
     }
 }

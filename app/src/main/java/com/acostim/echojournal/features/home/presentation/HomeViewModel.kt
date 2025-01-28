@@ -7,6 +7,7 @@ import com.acostim.echojournal.features.home.data.HomeRepository
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -16,18 +17,22 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState
 
+    init {
+        repository.elapsedRecordingTime.onEach { duration ->
+            _uiState.update {
+                it.copy(recordingDuration = duration)
+            }
+        }
+    }
+
     fun onAction(action: HomeAction) {
         when (action) {
-            HomeAction.OnRequestRecordAudioPermission -> {
-
-            }
-
             HomeAction.OnStartRecording -> {
                 startRecording()
             }
 
             HomeAction.OnPauseRecording -> {
-                stopRecording()
+                pauseRecording()
             }
 
             HomeAction.OnResumeRecording -> {
@@ -39,25 +44,21 @@ class HomeViewModel(
                 stopRecording()
             }
 
-            HomeAction.OnDismissBottomSheet -> {
-
-            }
-
-            HomeAction.OnRecordAudioPermissionGranted -> {
-                _uiState.update { it.copy(canRecord = true) }
+            is HomeAction.OnToggleBottomSheet -> {
+                _uiState.update { it.copy(onToggleBottomSheet = action.isShown) }
             }
         }
     }
 
-    fun startRecording() {
+    private fun startRecording() {
         viewModelScope.launch {
             Log.d("TIMM", "startRecording")
-            _uiState.value = _uiState.value.copy(recordingState = RecordingState.Recording)
             repository.startMoodRecording()
+            _uiState.update { it.copy(recordingState = RecordingState.Recording) }
         }
     }
 
-    fun pauseRecording() {
+    private fun pauseRecording() {
         viewModelScope.launch {
             Log.d("TIMM", "pauseRecording")
             _uiState.value = _uiState.value.copy(recordingState = RecordingState.Paused)
@@ -65,7 +66,7 @@ class HomeViewModel(
         }
     }
 
-    fun resumeRecording() {
+    private fun resumeRecording() {
         viewModelScope.launch {
             Log.d("TIMM", "stopRecording")
             _uiState.value = _uiState.value.copy(recordingState = RecordingState.Recording)
@@ -73,7 +74,7 @@ class HomeViewModel(
         }
     }
 
-    fun stopRecording() {
+    private fun stopRecording() {
         viewModelScope.launch {
             Log.d("TIMM", "stopRecording")
             _uiState.value = _uiState.value.copy(recordingState = RecordingState.Idle)
