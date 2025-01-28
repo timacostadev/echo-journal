@@ -5,5 +5,5 @@ import androidx.room.RoomDatabase
 
 @Database(entities = [MoodRecordingEntity::class], version = 1)
 abstract class EchoJournalDatabase : RoomDatabase() {
-    abstract val audioDao: AudioDao
+    abstract val moodRecordingDao: MoodRecordingDao
 }

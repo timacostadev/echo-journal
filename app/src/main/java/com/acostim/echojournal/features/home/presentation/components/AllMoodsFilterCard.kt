@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.components
+package com.acostim.echojournal.features.home.presentation.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
@@ -19,28 +19,30 @@ import com.acostim.echojournal.R
 
 data class Mood(
     @DrawableRes val image: Int,
-    val text: String
+    val text: String,
 )
 
-val moods = listOf(
-    Mood(R.drawable.mood_excited_active_on, "Excited"),
-    Mood(R.drawable.mood_peaceful_active_on, "Peaceful"),
-    Mood(R.drawable.mood_neutral_active_on, "Neutral"),
-    Mood(R.drawable.mood_sad_active_on, "Sad"),
-    Mood(R.drawable.mood_stressed_active_on, "Stressed")
-)
+val moods =
+    listOf(
+        Mood(R.drawable.mood_excited_active_on, "Excited"),
+        Mood(R.drawable.mood_peaceful_active_on, "Peaceful"),
+        Mood(R.drawable.mood_neutral_active_on, "Neutral"),
+        Mood(R.drawable.mood_sad_active_on, "Sad"),
+        Mood(R.drawable.mood_stressed_active_on, "Stressed"),
+    )
 
 @Composable
 fun AllMoodsFilterCard() {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
+        colors =
+            CardDefaults.cardColors(
+                containerColor = Color.White,
+            ),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             moods.forEach { mood ->
                 MoodItem(mood.image, mood.text)
@@ -50,13 +52,16 @@ fun AllMoodsFilterCard() {
 }
 
 @Composable
-fun MoodItem(@DrawableRes image: Int, text: String) {
+fun MoodItem(
+    @DrawableRes image: Int,
+    text: String,
+) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Image(
             painter = painterResource(image),
-            contentDescription = null
+            contentDescription = null,
         )
 
         Text(text)

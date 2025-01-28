@@ -5,27 +5,43 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.acostim.echojournal.features.HomeRoute
+import com.acostim.echojournal.features.create.presentation.CreateRoute
+import com.acostim.echojournal.features.home.navigation.navigateToCreate
+import com.acostim.echojournal.features.home.presentation.HomeRoute
 import kotlinx.serialization.Serializable
-
 
 sealed interface Destinations {
     @Serializable
-    data object Home: Destinations
+    data object Home : Destinations
+
+    @Serializable
+    data object Create : Destinations
 }
 
 @Composable
 fun EchoJournalNavHost(
     navController: NavHostController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     NavHost(
         navController = navController,
         startDestination = Destinations.Home,
-        modifier = modifier
+        modifier = modifier,
     ) {
         composable<Destinations.Home> {
-            HomeRoute()
+            HomeRoute(
+                navigateToCreate = {
+                    navController.navigateToCreate()
+                },
+            )
+        }
+
+        composable<Destinations.Create> {
+            CreateRoute(
+                onNavigateUp = {
+                    navController.navigateUp()
+                },
+            )
         }
     }
 }

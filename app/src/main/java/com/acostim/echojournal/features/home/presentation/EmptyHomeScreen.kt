@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features
+package com.acostim.echojournal.features.home.presentation
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -20,15 +20,13 @@ import com.acostim.echojournal.R
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 
 @Composable
-fun EmptyHomeScreen(
-    modifier: Modifier = Modifier
-) {
+fun EmptyHomeScreen(modifier: Modifier = Modifier) {
     Box(
-        modifier.fillMaxSize()
+        modifier.fillMaxSize(),
     ) {
         Column(
             modifier = Modifier.align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_empty),
@@ -40,13 +38,13 @@ fun EmptyHomeScreen(
             Text(
                 text = stringResource(R.string.no_entries),
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
 
             Spacer(Modifier.height(8.dp))
 
             Text(
-                text = stringResource(R.string.start_recording)
+                text = stringResource(R.string.start_recording),
             )
         }
     }

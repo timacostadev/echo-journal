@@ -6,9 +6,9 @@ import com.acostim.echojournal.core.data.AudioPlayer
 import com.acostim.echojournal.core.data.AudioPlayerContract
 import com.acostim.echojournal.core.data.AudioRecorder
 import com.acostim.echojournal.core.data.AudioRecorderContract
-import com.acostim.echojournal.core.data.AudioRepository
 import com.acostim.echojournal.core.database.EchoJournalDatabase
-import com.acostim.echojournal.features.HomeViewModel
+import com.acostim.echojournal.features.home.data.HomeRepository
+import com.acostim.echojournal.features.home.presentation.HomeViewModel
 import kotlinx.coroutines.CoroutineScope
 import org.koin.android.ext.koin.androidApplication
 import org.koin.androidx.viewmodel.dsl.viewModelOf
@@ -22,7 +22,7 @@ val appModule =
         viewModelOf(::HomeViewModel)
         factoryOf(::AudioRecorder) bind AudioRecorderContract::class
         factoryOf(::AudioPlayer) bind AudioPlayerContract::class
-        singleOf(::AudioRepository)
+        singleOf(::HomeRepository)
         single<CoroutineScope> {
             (androidApplication() as App).applicationScope
         }
@@ -36,5 +36,5 @@ val appModule =
                 .build()
         }
 
-        single { get<EchoJournalDatabase>().audioDao }
+        single { get<EchoJournalDatabase>().moodRecordingDao }
     }

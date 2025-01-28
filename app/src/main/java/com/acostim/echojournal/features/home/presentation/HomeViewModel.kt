@@ -1,10 +1,10 @@
-package com.acostim.echojournal.features
+package com.acostim.echojournal.features.home.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.acostim.echojournal.core.data.AudioRepository
 import com.acostim.echojournal.core.domain.MoodRecording
-import com.acostim.echojournal.features.components.RecordingState
+import com.acostim.echojournal.features.home.data.HomeRepository
+import com.acostim.echojournal.features.home.presentation.components.RecordingState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -18,7 +18,7 @@ data class HomeUiState(
 )
 
 class HomeViewModel(
-    private val repository: AudioRepository,
+    private val repository: HomeRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState

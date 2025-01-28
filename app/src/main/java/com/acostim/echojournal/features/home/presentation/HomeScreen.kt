@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features
+package com.acostim.echojournal.features.home.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,10 +16,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.acostim.echojournal.features.components.AllMoodsFilterCard
-import com.acostim.echojournal.features.components.EchoFilterChip
-import com.acostim.echojournal.features.components.MoodEntryComponent
-import com.acostim.echojournal.features.components.RecordingState
+import com.acostim.echojournal.features.home.presentation.components.AllMoodsFilterCard
+import com.acostim.echojournal.features.home.presentation.components.EchoFilterChip
+import com.acostim.echojournal.features.home.presentation.components.MoodEntryComponent
+import com.acostim.echojournal.features.home.presentation.components.RecordingState
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 
 @Composable
@@ -77,12 +77,13 @@ private fun PreviewTest() {
         HomeScreen(
             modifier = Modifier.fillMaxSize(),
             onPlayRecording = {},
-            uiState = HomeUiState(
-                recordings = listOf(),
-                currentRecordingState = RecordingState.Recording,
-                elapsedRecordingTime = "recteque",
-                elapsedPlayingTime = 8877
-            )
+            uiState =
+                HomeUiState(
+                    recordings = listOf(),
+                    currentRecordingState = RecordingState.Recording,
+                    elapsedRecordingTime = "recteque",
+                    elapsedPlayingTime = 8877,
+                ),
         )
     }
 }

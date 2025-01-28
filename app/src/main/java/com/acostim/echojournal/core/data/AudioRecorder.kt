@@ -3,9 +3,7 @@ package com.acostim.echojournal.core.data
 import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
-import android.text.format.DateUtils.formatElapsedTime
 import android.util.Log
-import com.acostim.echojournal.core.database.MoodRecordingEntity
 import com.acostim.echojournal.utils.formatElapsedTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -22,7 +20,7 @@ interface AudioRecorderContract {
 
     fun resume()
 
-    fun stop(saveRecording: (MoodRecordingEntity) -> Unit)
+    fun stop()
 
     val elapsedTimeFlow: StateFlow<String>
 }
@@ -108,7 +106,7 @@ class AudioRecorder(
         }
     }
 
-    override fun stop(saveRecording: (MoodRecordingEntity) -> Unit) {
+    override fun stop() {
         Log.d("AudioRecorder", "Stopping recording")
         if (!isRecording) {
             return
@@ -121,15 +119,6 @@ class AudioRecorder(
             }
             mediaRecorder = null
             isRecording = false
-
-            saveRecording(
-                MoodRecordingEntity(
-                    path = outputFile,
-                    createdAt = System.currentTimeMillis(),
-                    duration = totalElapsedTime,
-                    title = "", // FIXME
-                ),
-            )
             stopUpdatingElapsedTime()
             resetElapsedTime()
         } catch (e: Exception) {
@@ -152,7 +141,6 @@ class AudioRecorder(
 
     private fun stopUpdatingElapsedTime() {
         job?.cancel()
-        Log.d("TIMM", "cancel coroutine")
     }
 
     private fun resetElapsedTime() {

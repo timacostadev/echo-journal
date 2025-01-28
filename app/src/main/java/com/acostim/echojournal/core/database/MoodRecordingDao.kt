@@ -6,7 +6,7 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface AudioDao {
+interface MoodRecordingDao {
     @Query("SELECT * FROM mood_recording")
     fun getMoodRecordings(): Flow<List<MoodRecordingEntity>>
 

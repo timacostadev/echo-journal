@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.components
+package com.acostim.echojournal.features.home.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -20,28 +20,28 @@ fun CircularActionButton(
     brush: Brush,
     contentColor: Color,
     imageVector: ImageVector,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = CircleShape
+        shape = CircleShape,
     ) {
         Box(
-            modifier = Modifier
-                .defaultMinSize(
-                    minWidth = 54.dp,
-                    minHeight = 54.dp
-                )
-                .background(
-                    brush = brush
-                ),
-            contentAlignment = Alignment.Center
+            modifier =
+                Modifier
+                    .defaultMinSize(
+                        minWidth = 54.dp,
+                        minHeight = 54.dp,
+                    ).background(
+                        brush = brush,
+                    ),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 tint = contentColor,
                 imageVector = imageVector,
-                contentDescription = null
+                contentDescription = null,
             )
         }
     }
@@ -53,26 +53,26 @@ fun CircularActionButton(
     containerColor: Color,
     contentColor: Color,
     imageVector: ImageVector,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = CircleShape
+        shape = CircleShape,
     ) {
         Box(
-            modifier = Modifier
-                .defaultMinSize(
-                    minWidth = 56.dp,
-                    minHeight = 56.dp
-                )
-                .background(containerColor),
-            contentAlignment = Alignment.Center
+            modifier =
+                Modifier
+                    .defaultMinSize(
+                        minWidth = 56.dp,
+                        minHeight = 56.dp,
+                    ).background(containerColor),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 tint = contentColor,
                 imageVector = imageVector,
-                contentDescription = null
+                contentDescription = null,
             )
         }
     }

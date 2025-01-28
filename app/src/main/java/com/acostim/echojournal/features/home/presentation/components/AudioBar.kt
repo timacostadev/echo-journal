@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.components
+package com.acostim.echojournal.features.home.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row

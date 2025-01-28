@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.components
+package com.acostim.echojournal.features.home.presentation.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
@@ -35,18 +35,20 @@ fun EchoFilterChip(
                 if (selected) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = null
+                        contentDescription = null,
                     )
                 }
             },
-            border = BorderStroke(
-                width = 1.dp,
-                color = if (selected) Primary_30 else Neutral_Variant_80
-            ),
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = Neutral_Variant_99,
-                disabledLabelColor = Secondary_95,
-            )
+            border =
+                BorderStroke(
+                    width = 1.dp,
+                    color = if (selected) Primary_30 else Neutral_Variant_80,
+                ),
+            colors =
+                FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = Neutral_Variant_99,
+                    disabledLabelColor = Secondary_95,
+                ),
         )
 
         if (selected) {

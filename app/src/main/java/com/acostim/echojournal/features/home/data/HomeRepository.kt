@@ -1,25 +1,24 @@
-package com.acostim.echojournal.core.data
+package com.acostim.echojournal.features.home.data
 
-import android.util.Log
-import com.acostim.echojournal.core.database.AudioDao
-import com.acostim.echojournal.core.database.toDomain
+import com.acostim.echojournal.core.data.AudioPlayer
+import com.acostim.echojournal.core.data.AudioRecorder
+import com.acostim.echojournal.core.database.MoodRecordingDao
 import com.acostim.echojournal.core.domain.MoodRecording
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 
-class AudioRepository(
+class HomeRepository(
     private val audioRecorder: AudioRecorder,
     private val audioPlayer: AudioPlayer,
-    private val audioDao: AudioDao,
+    private val moodRecordingDao: MoodRecordingDao,
     private val applicationScope: CoroutineScope,
 ) {
     fun getMoodRecordings(): Flow<List<MoodRecording>> =
-        audioDao.getMoodRecordings().map { moodRecordingEntities ->
+        moodRecordingDao.getMoodRecordings().map { moodRecordingEntities ->
             moodRecordingEntities.map {
-                it.toDomain()
+                it.toMoodRecording()
             }
         }
 
@@ -40,16 +39,11 @@ class AudioRepository(
     }
 
     fun stopMoodRecording() {
-        audioRecorder.stop {
-            applicationScope.launch {
-                Log.d("TIMM", "saving record")
-                audioDao.upsertMoodRecording(it)
-            }
-        }
+        audioRecorder.stop()
     }
 
     suspend fun play(path: String) {
-        val recording = audioDao.getMoodRecordingByPath(path)
+        val recording = moodRecordingDao.getMoodRecordingByPath(path)
         recording?.let {
             audioPlayer.play(it.path)
         }

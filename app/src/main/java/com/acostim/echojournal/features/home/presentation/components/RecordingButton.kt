@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.components
+package com.acostim.echojournal.features.home.presentation.components
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -15,9 +15,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,10 +22,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.ui.theme.getLinearGradient
 
-
 sealed interface RecordingState {
     data object Idle : RecordingState
+
     data object Recording : RecordingState
+
     data object Paused : RecordingState
 }
 
@@ -37,34 +35,34 @@ fun RecordingButton(
     modifier: Modifier = Modifier,
     gradientColors: List<Color>,
     state: RecordingState = RecordingState.Idle,
-    onRecording: () -> Unit
+    onRecording: () -> Unit,
 ) {
-
     val infiniteTransition = rememberInfiniteTransition()
 
     val outerCircleSize by infiniteTransition.animateFloat(
         initialValue = 100f,
         targetValue = 120f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        )
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 1000, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
     )
 
     val innerCircleSize by infiniteTransition.animateFloat(
         initialValue = 80f,
         targetValue = 100f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        )
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 1000, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
     )
 
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier.size(120.dp)
+        modifier = modifier.size(120.dp),
     ) {
-
         if (state == RecordingState.Recording) {
             Box(
                 Modifier
@@ -73,9 +71,9 @@ fun RecordingButton(
                     .background(
                         getLinearGradient(
                             colors = gradientColors,
-                            alpha = 0.5f
-                        )
-                    )
+                            alpha = 0.5f,
+                        ),
+                    ),
             )
 
             Box(
@@ -85,26 +83,25 @@ fun RecordingButton(
                     .background(
                         getLinearGradient(
                             colors = gradientColors,
-                            alpha = 0.7f
-                        )
-                    )
+                            alpha = 0.7f,
+                        ),
+                    ),
             )
         }
-
 
         CircularActionButton(
             modifier = modifier.size(80.dp),
             brush = getLinearGradient(gradientColors),
             contentColor = Color.White,
             imageVector = if (state == RecordingState.Recording) Icons.Default.Check else Icons.Default.Mic,
-            onClick = onRecording
+            onClick = onRecording,
         )
     }
 }
 
-//@Preview(showBackground = true)
-//@Composable
-//fun RecordingButtonPreview() {
+// @Preview(showBackground = true)
+// @Composable
+// fun RecordingButtonPreview() {
 //    EchojournalTheme {
 //        Column(
 //            horizontalAlignment = Alignment.CenterHorizontally,
@@ -118,5 +115,4 @@ fun RecordingButton(
 //            )
 //        }
 //    }
-//}
-
+// }

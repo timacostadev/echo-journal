@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features
+package com.acostim.echojournal.features.home.presentation
 
 import android.Manifest
 import androidx.activity.compose.ManagedActivityResultLauncher
@@ -38,10 +38,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acostim.echojournal.R
-import com.acostim.echojournal.features.components.CircularActionButton
-import com.acostim.echojournal.features.components.EchoTopbar
-import com.acostim.echojournal.features.components.RecordingButton
-import com.acostim.echojournal.features.components.RecordingState
+import com.acostim.echojournal.features.home.presentation.components.CircularActionButton
+import com.acostim.echojournal.features.home.presentation.components.HomeTopBar
+import com.acostim.echojournal.features.home.presentation.components.RecordingButton
+import com.acostim.echojournal.features.home.presentation.components.RecordingState
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 import com.acostim.echojournal.ui.theme.Error_20
 import com.acostim.echojournal.ui.theme.Error_95
@@ -55,7 +55,10 @@ import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeRoute(viewModel: HomeViewModel = koinViewModel()) {
+fun HomeRoute(
+    navigateToCreate: () -> Unit,
+    viewModel: HomeViewModel = koinViewModel(),
+) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val bottomSheetState = rememberModalBottomSheetState()
@@ -73,7 +76,7 @@ fun HomeRoute(viewModel: HomeViewModel = koinViewModel()) {
 
     Scaffold(
         topBar = {
-            EchoTopbar()
+            HomeTopBar()
         },
         floatingActionButton = {
             CircularActionButton(
@@ -82,7 +85,6 @@ fun HomeRoute(viewModel: HomeViewModel = koinViewModel()) {
                 contentColor = Color.White,
                 imageVector = Icons.Default.Add,
                 onClick = {
-                    // viewModel.showBottomSheet(true)
                     coroutineScope.launch {
                         bottomSheetState.show()
                     }
@@ -142,6 +144,7 @@ fun HomeRoute(viewModel: HomeViewModel = koinViewModel()) {
 
                                     else -> {
                                         viewModel.stopRecording()
+                                        navigateToCreate()
                                     }
                                 }
                             },
