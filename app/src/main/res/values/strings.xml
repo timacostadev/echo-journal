@@ -7,4 +7,5 @@
     <string name="pause">Pause</string>
     <string name="play">Play</string>
     <string name="my_entry">My Entry</string>
+    <string name="add_title">Add Title...</string>
 </resources>

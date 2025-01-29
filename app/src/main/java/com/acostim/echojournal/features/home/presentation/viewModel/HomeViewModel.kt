@@ -1,9 +1,12 @@
-package com.acostim.echojournal.features.home.presentation
+package com.acostim.echojournal.features.home.presentation.viewModel
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.features.home.data.HomeRepository
+import com.acostim.echojournal.features.home.presentation.state.HomeAction
+import com.acostim.echojournal.features.home.presentation.state.HomeEvent
+import com.acostim.echojournal.features.home.presentation.state.HomeUiState
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow

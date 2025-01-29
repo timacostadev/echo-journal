@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.home.presentation
+package com.acostim.echojournal.features.home.presentation.state
 
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.features.home.presentation.components.RecordingState

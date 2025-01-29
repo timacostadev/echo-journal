@@ -20,12 +20,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.acostim.echojournal.R
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar
+import com.acostim.echojournal.features.create.presentation.state.CreateUiState
 import com.acostim.echojournal.features.home.presentation.components.AudioBar
 import com.acostim.echojournal.features.home.presentation.components.LinearProgressColors
 import com.acostim.echojournal.ui.theme.EchojournalTheme
@@ -33,9 +40,25 @@ import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
 import com.acostim.echojournal.ui.theme.Primary_90
 import com.acostim.echojournal.ui.theme.Secondary_70
+import com.acostim.echojournal.utils.toFormattedDuration
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun CreateRoute(onNavigateUp: () -> Unit) {
+fun CreateRoute(
+    onNavigateUp: () -> Unit,
+    filePath: String,
+    viewModel: CreateViewModel = koinViewModel()
+) {
+
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+
+    LifecycleEventEffect(
+        Lifecycle.Event.ON_START
+    ) {
+        viewModel.onArgumentReceived(filePath)
+    }
+
     Scaffold(
         topBar = {
             CreateTopBar(
@@ -45,8 +68,9 @@ fun CreateRoute(onNavigateUp: () -> Unit) {
     ) { innerPadding ->
         CreateScreen(
             modifier = Modifier.padding(innerPadding),
-            entryTitle = "",
+            uiState = uiState,
             onEntryTitleChange = {
+
             },
         )
     }
@@ -55,7 +79,7 @@ fun CreateRoute(onNavigateUp: () -> Unit) {
 @Composable
 fun CreateScreen(
     modifier: Modifier = Modifier,
-    entryTitle: String,
+    uiState: CreateUiState,
     onEntryTitleChange: (String) -> Unit,
 ) {
     Column(
@@ -70,16 +94,16 @@ fun CreateScreen(
         ) {
             Icon(
                 modifier =
-                    Modifier
-                        .clip(CircleShape)
-                        .background(Primary_90),
+                Modifier
+                    .clip(CircleShape)
+                    .background(Primary_90),
                 imageVector = Icons.Default.Add,
                 contentDescription = null,
                 tint = Secondary_70,
             )
 
             BasicTextField(
-                value = entryTitle,
+                value = uiState.title,
                 onValueChange = {
                     onEntryTitleChange(it)
                 },
@@ -88,9 +112,9 @@ fun CreateScreen(
                     Box(
                         modifier = Modifier.weight(1f),
                     ) {
-                        if (entryTitle.isBlank()) {
+                        if (uiState.title.isBlank()) {
                             Text(
-                                text = "Add Title...",
+                                text = stringResource(R.string.add_title),
                                 style = MaterialTheme.typography.headlineLarge,
                                 color = Secondary_70,
                             )
@@ -106,8 +130,8 @@ fun CreateScreen(
         AudioBar(
             isPlaying = false,
             progress = 0.0f,
-            elapsedTime = "0:00",
-            totalDuration = "12:30",
+            elapsedTime = uiState.elapsedTime.toFormattedDuration(),
+            totalDuration = uiState.totalDuration.toFormattedDuration(),
             linearProgressColor =
             LinearProgressColors(
                 color = Mood_Sad_35,
@@ -128,7 +152,7 @@ private fun PreviewCreateScreen() {
     EchojournalTheme {
         Surface {
             CreateScreen(
-                entryTitle = "",
+                uiState = CreateUiState(),
                 onEntryTitleChange = {
                 },
             )

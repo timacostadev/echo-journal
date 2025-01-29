@@ -5,9 +5,10 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.acostim.echojournal.features.create.presentation.CreateRoute
 import com.acostim.echojournal.features.home.navigation.navigateToCreate
-import com.acostim.echojournal.features.home.presentation.HomeRoute
+import com.acostim.echojournal.features.home.presentation.view.HomeRoute
 import kotlinx.serialization.Serializable
 
 sealed interface Destinations {
@@ -39,7 +40,9 @@ fun EchoJournalNavHost(
         }
 
         composable<Destinations.Create> { backStackEntry ->
+            val route = backStackEntry.toRoute<Destinations.Create>()
             CreateRoute(
+                filePath = route.recordingPath,
                 onNavigateUp = {
                     navController.navigateUp()
                 },

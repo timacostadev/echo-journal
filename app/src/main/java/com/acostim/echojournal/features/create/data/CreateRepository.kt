@@ -4,7 +4,6 @@ import com.acostim.echojournal.core.database.MoodRecordingDao
 import com.acostim.echojournal.core.domain.FileManager
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.features.home.data.toEntity
-import java.io.File
 
 class CreateRepository(
     private val fileManager: FileManager,
@@ -14,7 +13,7 @@ class CreateRepository(
         dao.upsertMoodRecording(moodRecording.toEntity())
     }
 
-    fun getMoodRecordingFilePath(path: String): File = fileManager.getAudioFile(path)
-
-    fun getTotalDuration(path: String): Long = fileManager.getTotalDuration(path)
+    fun getTotalAudioDuration(path: String): Long {
+        return fileManager.getTotalDuration(path)
+    }
 }

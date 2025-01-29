@@ -128,8 +128,11 @@ class AudioRecorder(
         job?.cancel()
         job = applicationScope.launch {
             while (isRecording) {
-                _elapsedTimeFlow.value = System.currentTimeMillis() - startTime
-                delay(1000)
+                val currentTime = System.currentTimeMillis()
+                val elapsedTime = currentTime - startTime
+                _elapsedTimeFlow.value = elapsedTime
+                Log.d("TIMM", "Elapsed Time: $elapsedTime ms") // Debugging
+                delay(100) // Update every 100ms for accurate milliseconds tracking
             }
         }
     }

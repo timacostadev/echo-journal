@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.home.presentation
+package com.acostim.echojournal.features.home.presentation.view
 
 import android.Manifest
 import android.content.Context
@@ -40,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acostim.echojournal.R
 import com.acostim.echojournal.features.common.ObserveAsEvent
+import com.acostim.echojournal.features.home.presentation.state.HomeAction
+import com.acostim.echojournal.features.home.presentation.state.HomeEvent
+import com.acostim.echojournal.features.home.presentation.viewModel.HomeViewModel
 import com.acostim.echojournal.features.home.presentation.components.CircularActionButton
 import com.acostim.echojournal.features.home.presentation.components.HomeTopBar
 import com.acostim.echojournal.features.home.presentation.components.RecordingButton
@@ -116,7 +119,7 @@ fun HomeRoute(
                 sheetState = sheetState,
                 permissionLauncher = permissionLauncher,
                 recordingState = uiState.recordingState,
-                elapsedRecordingTime = uiState.recordingDuration.toFormattedDuration(),
+                elapsedRecordingTime = uiState.recordingDuration.toFormattedDuration(showMillis = true),
                 context = context,
                 onAction = viewModel::onAction,
             )
