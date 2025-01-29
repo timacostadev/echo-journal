@@ -30,8 +30,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.acostim.echojournal.R
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar
+import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
 import com.acostim.echojournal.features.home.presentation.components.AudioBar
 import com.acostim.echojournal.features.home.presentation.components.LinearProgressColors
@@ -69,6 +71,7 @@ fun CreateRoute(
         CreateScreen(
             modifier = Modifier.padding(innerPadding),
             uiState = uiState,
+            onAction = viewModel::onAction,
             onEntryTitleChange = {
 
             },
@@ -80,6 +83,7 @@ fun CreateRoute(
 fun CreateScreen(
     modifier: Modifier = Modifier,
     uiState: CreateUiState,
+    onAction: (CreateAction) -> Unit,
     onEntryTitleChange: (String) -> Unit,
 ) {
     Column(
@@ -105,7 +109,7 @@ fun CreateScreen(
             BasicTextField(
                 value = uiState.title,
                 onValueChange = {
-                    onEntryTitleChange(it)
+                    onAction(CreateAction.UpdateTitle(it))
                 },
                 textStyle = MaterialTheme.typography.headlineLarge,
                 decorationBox = { innerBox ->
@@ -117,6 +121,7 @@ fun CreateScreen(
                                 text = stringResource(R.string.add_title),
                                 style = MaterialTheme.typography.headlineLarge,
                                 color = Secondary_70,
+                                maxLines = 1,
                             )
                         }
                         innerBox()
@@ -139,7 +144,9 @@ fun CreateScreen(
                 backgroundColor = Primary_90,
                 iconColor = Mood_Sad_35,
             ),
-            onPlay = {},
+            onPlay = {
+                onAction(CreateAction.PlayAudio)
+            },
         )
 
 
@@ -153,6 +160,9 @@ private fun PreviewCreateScreen() {
         Surface {
             CreateScreen(
                 uiState = CreateUiState(),
+                onAction = {
+
+                },
                 onEntryTitleChange = {
                 },
             )

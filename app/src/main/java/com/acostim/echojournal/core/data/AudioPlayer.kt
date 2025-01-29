@@ -28,8 +28,7 @@ class AudioPlayer(
 ) : AudioPlayerContract {
     private val exoPlayer = ExoPlayer.Builder(context).build()
     private val _elapsedTimeFlow = MutableStateFlow(0L)
-    override val elapsedTimeFlow: StateFlow<Long>
-        get() = _elapsedTimeFlow
+    override val elapsedTimeFlow: StateFlow<Long> = _elapsedTimeFlow
     private var elapsedTimeJob: Job? = null
 
     init {
