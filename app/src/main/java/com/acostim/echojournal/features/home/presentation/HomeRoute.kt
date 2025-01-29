@@ -39,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acostim.echojournal.R
+import com.acostim.echojournal.features.common.ObserveAsEvent
 import com.acostim.echojournal.features.home.presentation.components.CircularActionButton
 import com.acostim.echojournal.features.home.presentation.components.HomeTopBar
 import com.acostim.echojournal.features.home.presentation.components.RecordingButton
@@ -62,7 +63,7 @@ fun HomeRoute(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val bottomSheetState = rememberModalBottomSheetState()
+    val sheetState = rememberModalBottomSheetState()
 
     val permissionLauncher =
         rememberAudioPermissionLauncher(
@@ -112,13 +113,21 @@ fun HomeRoute(
 
         if (uiState.onToggleBottomSheet) {
             HomeModalBottomSheet(
-                sheetState = bottomSheetState,
+                sheetState = sheetState,
                 permissionLauncher = permissionLauncher,
                 recordingState = uiState.recordingState,
                 elapsedRecordingTime = uiState.recordingDuration.toFormattedDuration(),
                 context = context,
                 onAction = viewModel::onAction,
             )
+        }
+
+        ObserveAsEvent(viewModel.events) { event ->
+            when (event) {
+                is HomeEvent.OnNavigateToCreateMood -> {
+                    navigateToCreate(event.filePath)
+                }
+            }
         }
     }
 }

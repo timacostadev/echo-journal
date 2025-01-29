@@ -13,6 +13,7 @@ class HomeRepository(
     private val dao: MoodRecordingDao,
 ) {
     val elapsedRecordingTime = audioRecorder.elapsedTimeFlow
+
     fun getMoodRecordings(): Flow<List<MoodRecording>> =
         dao.getMoodRecordings().map { moodRecordingEntities ->
             moodRecordingEntities.map {
@@ -32,9 +33,10 @@ class HomeRepository(
         audioRecorder.pause()
     }
 
-    fun stopMoodRecording() {
-        audioRecorder.stop()
+    fun stopMoodRecording(): String? {
+        return audioRecorder.stop()
     }
+
 
     suspend fun play(path: String) {
         val recording = dao.getMoodRecordingByPath(path)

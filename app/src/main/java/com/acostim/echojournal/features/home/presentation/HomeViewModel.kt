@@ -5,10 +5,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.features.home.data.HomeRepository
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -17,6 +19,11 @@ class HomeViewModel(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState
+
+    private val _events: Channel<HomeEvent> = Channel()
+    val events = _events.receiveAsFlow()
+
+    private var newRecordingPath: String? = null
 
     init {
         repository.elapsedRecordingTime.onEach { duration ->
@@ -40,9 +47,14 @@ class HomeViewModel(
                 resumeRecording()
             }
 
-
             HomeAction.OnStopRecording -> {
-                stopRecording()
+                viewModelScope.launch {
+                    newRecordingPath = stopRecording()
+                    Log.d("TIMM", "newRecordingPath: $newRecordingPath")
+                    newRecordingPath?.let {
+                        _events.send(HomeEvent.OnNavigateToCreateMood(it))
+                    }
+                }
             }
 
             is HomeAction.OnToggleBottomSheet -> {
@@ -75,11 +87,13 @@ class HomeViewModel(
         }
     }
 
-    private fun stopRecording() {
+    private fun stopRecording(): String? {
         viewModelScope.launch {
             Log.d("TIMM", "stopRecording")
             _uiState.value = _uiState.value.copy(recordingState = RecordingState.Idle)
-            repository.stopMoodRecording()
+        }
+        return repository.stopMoodRecording().also {
+            Log.d("TIMM", "$it")
         }
     }
 

@@ -21,7 +21,7 @@ interface AudioRecorderContract {
 
     fun resume()
 
-    fun stop()
+    fun stop(): String?
 }
 
 class AudioRecorder(
@@ -101,10 +101,10 @@ class AudioRecorder(
         }
     }
 
-    override fun stop() {
+    override fun stop(): String? {
         Log.d("AudioRecorder", "Stopping recording")
         if (!isRecording) {
-            return
+            return null
         }
 
         try {
@@ -120,6 +120,8 @@ class AudioRecorder(
             e.printStackTrace()
             throw IllegalStateException("Failed to stop recording: ${e.message}")
         }
+
+        return outputFile
     }
 
     private fun updateElapsedTime() {
