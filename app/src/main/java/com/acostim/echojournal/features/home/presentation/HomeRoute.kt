@@ -51,6 +51,7 @@ import com.acostim.echojournal.ui.theme.Primary_40
 import com.acostim.echojournal.ui.theme.Primary_60
 import com.acostim.echojournal.ui.theme.Primary_90
 import com.acostim.echojournal.utils.checkAndRequestPermission
+import com.acostim.echojournal.utils.toFormattedDuration
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -114,7 +115,7 @@ fun HomeRoute(
                 sheetState = bottomSheetState,
                 permissionLauncher = permissionLauncher,
                 recordingState = uiState.recordingState,
-                elapsedRecordingTime = uiState.recordingDuration.toString(),
+                elapsedRecordingTime = uiState.recordingDuration.toFormattedDuration(),
                 context = context,
                 onAction = viewModel::onAction,
             )

@@ -13,9 +13,9 @@ fun Long.toHourFormat(): String {
     return format.format(date)
 }
 
-fun Long.formatElapsedTime(): String {
+fun Long.toFormattedDuration(): String {
     val hours = TimeUnit.MILLISECONDS.toHours(this)
     val minutes = TimeUnit.MILLISECONDS.toMinutes(this) % 60
     val seconds = TimeUnit.MILLISECONDS.toSeconds(this) % 60
-    return String.format("%02d:%02d:%02d", hours, minutes, seconds)
+    return String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds)
 }

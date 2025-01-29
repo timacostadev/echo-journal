@@ -29,7 +29,7 @@ import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
 import com.acostim.echojournal.ui.theme.Primary_90
-import com.acostim.echojournal.utils.formatElapsedTime
+import com.acostim.echojournal.utils.toFormattedDuration
 import com.acostim.echojournal.utils.toHourFormat
 
 @Composable
@@ -114,7 +114,7 @@ fun MoodEntryComponent(
                         } else {
                             0f
                         },
-                    elapsedTime = elapsedPlayingTime.formatElapsedTime(),
+                    elapsedTime = elapsedPlayingTime.toFormattedDuration(),
                     totalDuration = moodRecording.duration.toHourFormat(),
                     linearProgressColor =
                         LinearProgressColors(

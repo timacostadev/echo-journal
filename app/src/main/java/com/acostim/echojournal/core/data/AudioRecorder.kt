@@ -4,7 +4,6 @@ import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
 import android.util.Log
-import com.acostim.echojournal.utils.formatElapsedTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -14,6 +13,8 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 interface AudioRecorderContract {
+    val elapsedTimeFlow: StateFlow<Long>
+
     fun start()
 
     fun pause()
@@ -21,8 +22,6 @@ interface AudioRecorderContract {
     fun resume()
 
     fun stop()
-
-    val elapsedTimeFlow: StateFlow<Long>
 }
 
 class AudioRecorder(
@@ -33,7 +32,6 @@ class AudioRecorder(
     private var isRecording = false
     private var outputFile: String = ""
     private var startTime: Long = 0L
-    private var totalElapsedTime: Long = 0L
     private val _elapsedTimeFlow: MutableStateFlow<Long> = MutableStateFlow(0L)
     override val elapsedTimeFlow: StateFlow<Long> = _elapsedTimeFlow
 
@@ -41,9 +39,7 @@ class AudioRecorder(
 
     override fun start() {
         Log.d("AudioRecorder", "Starting recording")
-        if (isRecording) {
-            throw IllegalStateException("Recording is already in progress")
-        }
+        check(!isRecording) { "Recording is already in progress" }
 
         outputFile =
             File(context.filesDir, "recording_${System.currentTimeMillis()}.m4a").absolutePath
@@ -71,7 +67,7 @@ class AudioRecorder(
             mediaRecorder?.start()
             isRecording = true
             startTime = System.currentTimeMillis()
-            startUpdatingElapsedTime()
+            updateElapsedTime()
         } catch (e: Exception) {
             e.printStackTrace()
             throw IllegalStateException("Failed to start recording: ${e.message}")
@@ -84,7 +80,6 @@ class AudioRecorder(
         try {
             Log.d("AudioRecorder", "Pausing recording")
             mediaRecorder?.pause()
-            totalElapsedTime += System.currentTimeMillis() - startTime
             stopUpdatingElapsedTime()
         } catch (e: Exception) {
             e.printStackTrace()
@@ -99,7 +94,7 @@ class AudioRecorder(
             mediaRecorder?.resume()
             isRecording = true
             startTime = System.currentTimeMillis()
-            startUpdatingElapsedTime()
+            updateElapsedTime()
         } catch (e: Exception) {
             e.printStackTrace()
             throw IllegalStateException("Failed to resume recording: ${e.message}")
@@ -127,16 +122,14 @@ class AudioRecorder(
         }
     }
 
-    private fun startUpdatingElapsedTime() {
-        job =
-            applicationScope.launch {
-                while (isRecording) {
-                    totalElapsedTime += (System.currentTimeMillis() - startTime)
-                    Log.d("TIMM", "totalElapsedTime: $totalElapsedTime")
-                    _elapsedTimeFlow.value = totalElapsedTime
-                    delay(1000)
-                }
+    private fun updateElapsedTime() {
+        job?.cancel()
+        job = applicationScope.launch {
+            while (isRecording) {
+                _elapsedTimeFlow.value = System.currentTimeMillis() - startTime
+                delay(1000)
             }
+        }
     }
 
     private fun stopUpdatingElapsedTime() {
@@ -144,7 +137,6 @@ class AudioRecorder(
     }
 
     private fun resetElapsedTime() {
-        totalElapsedTime = 0L
         _elapsedTimeFlow.value = 0L
     }
 }
