@@ -13,9 +13,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import androidx.core.net.toUri
 
 interface AudioPlayerContract {
-    fun play(audioFilePath: String)
+    fun play(audioFilePath: String, onComplete: () -> Unit)
 
     fun stop()
 
@@ -30,13 +31,23 @@ class AudioPlayer(
     private val _elapsedTimeFlow = MutableStateFlow(0L)
     override val elapsedTimeFlow: StateFlow<Long> = _elapsedTimeFlow
     private var elapsedTimeJob: Job? = null
+    private var onCompleteCallback: (() -> Unit)? = null
 
     init {
         exoPlayer.addListener(
             object : Player.Listener {
                 override fun onPlaybackStateChanged(playbackState: Int) {
-                    if (playbackState == Player.STATE_READY && exoPlayer.isPlaying) {
-                        startUpdatingElapsedTime()
+                    when (playbackState) {
+                        Player.STATE_READY -> {
+                            if (exoPlayer.isPlaying) {
+                                startUpdatingElapsedTime()
+                            }
+                        }
+
+                        Player.STATE_ENDED -> {
+                            stopUpdatingElapsedTime()
+                            onCompleteCallback?.invoke()
+                        }
                     }
                 }
 
@@ -49,9 +60,11 @@ class AudioPlayer(
         )
     }
 
-    override fun play(audioFilePath: String) {
-        val uri = Uri.parse(audioFilePath)
+    override fun play(audioFilePath: String, onComplete: () -> Unit) {
+        val uri = audioFilePath.toUri()
         val mediaItem = MediaItem.fromUri(uri)
+
+        onCompleteCallback = onComplete
 
         exoPlayer.apply {
             setMediaItem(mediaItem)
@@ -69,7 +82,7 @@ class AudioPlayer(
             applicationScope.launch(Dispatchers.Main) {
                 while (exoPlayer.isPlaying) {
                     _elapsedTimeFlow.value = exoPlayer.currentPosition
-                    delay(1000)
+                    delay(100)
                 }
             }
     }

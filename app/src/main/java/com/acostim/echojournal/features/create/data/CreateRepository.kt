@@ -22,7 +22,7 @@ class CreateRepository(
         return fileManager.getTotalDuration(path)
     }
 
-    fun playAudio(path: String) {
-        audioPlayer.play(path)
+    fun playAudio(path: String, onComplete: () -> Unit) {
+        audioPlayer.play(path, onComplete)
     }
 }

@@ -2,6 +2,7 @@ package com.acostim.echojournal.features.create.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.data.CreateRepository
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
@@ -9,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
@@ -52,15 +54,28 @@ class CreateViewModel(
 
     fun onAction(action: CreateAction) {
         when (action) {
-            CreateAction.PlayAudio -> {
-                filePath?.let {
-                    repository.playAudio(it)
+            is CreateAction.PlayPauseAudio -> {
+                _uiState.update { it.copy(isPlaying = action.isPlaying) }
+                filePath?.let { filePath ->
+                    if (action.isPlaying) {
+                        repository.playAudio(path = filePath, onComplete = {
+                            _uiState.update { it.copy(isPlaying = false) }
+                        })
+                    } else {
+                        //repository.stopAudio(it)
+                    }
                 }
             }
 
             is CreateAction.UpdateTitle -> {
                 _uiState.update {
                     it.copy(title = action.text)
+                }
+            }
+
+            is CreateAction.UpdateTopic -> {
+                _uiState.update {
+                    it.copy(topics = listOf(Topic(name = action.topicName)))
                 }
             }
         }

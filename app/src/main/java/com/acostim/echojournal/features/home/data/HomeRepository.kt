@@ -41,7 +41,7 @@ class HomeRepository(
     suspend fun play(path: String) {
         val recording = dao.getMoodRecordingByPath(path)
         recording?.let {
-            audioPlayer.play(it.path)
+            //audioPlayer.play(it.path)
         }
     }
 }
