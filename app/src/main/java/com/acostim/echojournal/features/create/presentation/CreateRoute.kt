@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acostim.echojournal.R
+import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar
 import com.acostim.echojournal.features.create.presentation.components.TopicChip
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
@@ -44,6 +46,7 @@ import com.acostim.echojournal.features.home.presentation.components.LinearProgr
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
+import com.acostim.echojournal.ui.theme.Neutral_Variant_50
 import com.acostim.echojournal.ui.theme.Primary_90
 import com.acostim.echojournal.ui.theme.Secondary_70
 import com.acostim.echojournal.utils.toFormattedDuration
@@ -98,9 +101,9 @@ fun CreateScreen(
         ) {
             Icon(
                 modifier =
-                    Modifier
-                        .clip(CircleShape)
-                        .background(Primary_90),
+                Modifier
+                    .clip(CircleShape)
+                    .background(Primary_90),
                 imageVector = Icons.Default.Add,
                 contentDescription = null,
                 tint = Secondary_70,
@@ -138,18 +141,20 @@ fun CreateScreen(
             elapsedTime = uiState.elapsedTime.toFormattedDuration(),
             totalDuration = uiState.totalDuration.toFormattedDuration(),
             linearProgressColor =
-                LinearProgressColors(
-                    color = Mood_Sad_35,
-                    trackColor = Mood_Sad_80,
-                    backgroundColor = Primary_90,
-                    iconColor = Mood_Sad_35,
-                ),
+            LinearProgressColors(
+                color = Mood_Sad_35,
+                trackColor = Mood_Sad_80,
+                backgroundColor = Primary_90,
+                iconColor = Mood_Sad_35,
+            ),
             onPlay = {
                 onAction(CreateAction.PlayPauseAudio(isPlaying = true))
             },
         )
 
         Spacer(Modifier.height(16.dp))
+
+        val topicsHeight = with(LocalDensity.current) { 81.toDp() }
 
         FlowRow(
             modifier = Modifier
@@ -160,19 +165,50 @@ fun CreateScreen(
             Column(
                 modifier = Modifier
                     .width(16.dp)
-                    .background(Color.Red),
+                    .height(topicsHeight),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
                     text = "#",
+                    style = MaterialTheme.typography.bodySmall.copy(color = Neutral_Variant_50)
                 )
+            }
 
-                uiState.topics.forEach { topic ->
-                    TopicChip(topic) {
-                        //TODO:
-                    }
+            uiState.topics.forEach { topic ->
+                TopicChip(topic) {
+                    //TODO:
                 }
+            }
+
+            Column(
+                modifier = Modifier
+                    .height(topicsHeight),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                BasicTextField(
+                    value = uiState.newTopic?.name ?: "",
+                    onValueChange = {
+                        //TODO
+                    },
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    decorationBox = { innerBox ->
+                        Box(
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            if (uiState.title.isBlank()) {
+                                Text(
+                                    text = stringResource(R.string.topic),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Secondary_70,
+                                    maxLines = 1,
+                                )
+                            }
+                            innerBox()
+                        }
+                    },
+                )
             }
 
         }
@@ -186,7 +222,7 @@ private fun PreviewCreateScreen() {
         Surface {
             CreateScreen(
                 uiState = CreateUiState(
-
+                    topics = listOf(Topic(name = "test"))
                 ),
                 onAction = {
 
