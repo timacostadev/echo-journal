@@ -75,7 +75,8 @@ class CreateViewModel(
 
             is CreateAction.UpdateTopic -> {
                 _uiState.update {
-                    it.copy(topics = listOf(Topic(name = action.topicName)))
+                    it.copy(newTopic = action.topicName)
+                    //it.copy(topics = listOf(Topic(name = action.topicName)))
                 }
             }
         }

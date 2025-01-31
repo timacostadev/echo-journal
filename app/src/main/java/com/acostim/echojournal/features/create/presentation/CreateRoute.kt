@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -27,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,6 +39,7 @@ import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar
 import com.acostim.echojournal.features.create.presentation.components.TopicChip
+import com.acostim.echojournal.features.create.presentation.components.TopicTextField
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
 import com.acostim.echojournal.features.home.presentation.components.AudioBar
@@ -82,7 +83,7 @@ fun CreateRoute(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun CreateScreen(
     modifier: Modifier = Modifier,
@@ -187,30 +188,13 @@ fun CreateScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                BasicTextField(
-                    value = uiState.newTopic?.name ?: "",
+                TopicTextField(
+                    topicName = uiState.newTopic ?: "",
                     onValueChange = {
-                        //TODO
-                    },
-                    textStyle = MaterialTheme.typography.bodyMedium,
-                    decorationBox = { innerBox ->
-                        Box(
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            if (uiState.title.isBlank()) {
-                                Text(
-                                    text = stringResource(R.string.topic),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = Secondary_70,
-                                    maxLines = 1,
-                                )
-                            }
-                            innerBox()
-                        }
-                    },
+                        onAction(CreateAction.UpdateTopic(it))
+                    }
                 )
             }
-
         }
     }
 }
