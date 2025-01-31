@@ -9,6 +9,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.acostim.echojournal.ui.theme.Neutral_Variant_99
 import com.acostim.echojournal.ui.theme.Secondary_95
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -16,7 +17,7 @@ import com.acostim.echojournal.ui.theme.Secondary_95
 fun EchoTopbar(
     colors: TopAppBarColors =
         TopAppBarDefaults.topAppBarColors(
-            containerColor = Secondary_95,
+            containerColor = Neutral_Variant_99,
         ),
     title: @Composable () -> Unit,
     isBackButtonEnabled: Boolean = false,

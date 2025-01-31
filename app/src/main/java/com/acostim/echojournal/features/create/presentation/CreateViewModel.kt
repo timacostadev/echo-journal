@@ -2,7 +2,6 @@ package com.acostim.echojournal.features.create.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.data.CreateRepository
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
@@ -10,11 +9,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class CreateViewModel(
     private val repository: CreateRepository,
@@ -31,6 +30,12 @@ class CreateViewModel(
         repository.elapsedTime.onEach { elapsedTime ->
             _uiState.update {
                 it.copy(elapsedTime = elapsedTime)
+            }
+        }.launchIn(viewModelScope)
+
+        repository.topics.onEach { topics ->
+            _uiState.update {
+                it.copy(topics = topics)
             }
         }.launchIn(viewModelScope)
     }
@@ -73,9 +78,15 @@ class CreateViewModel(
                 }
             }
 
-            is CreateAction.UpdateTopic -> {
+            is CreateAction.UpdateNewTopicName -> {
                 _uiState.update {
                     it.copy(newTopic = action.topicName)
+                }
+            }
+
+            is CreateAction.AddNewTopic -> {
+                viewModelScope.launch {
+                    repository.upsertTopic(action.topic)
                 }
             }
         }

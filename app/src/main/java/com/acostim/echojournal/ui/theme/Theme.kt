@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 
 private val colorScheme = lightColorScheme(
     surface = Primary_100,
-    surfaceVariant = Color(0xFFE1E2EC),
+    surfaceVariant = Neutral_Variant_90,
     inverseOnSurface = Secondary_95,
     onSurface = Neutral_Variant_10,
     onSurfaceVariant = Neutral_Variant_30,
@@ -20,7 +20,7 @@ private val colorScheme = lightColorScheme(
     secondary = Secondary_30,
     secondaryContainer = Secondary_50,
     surfaceTint = Color(0xFF475D92),
-    background = Secondary_95,
+    background = Neutral_Variant_99,
     onError = Error_100,
     onErrorContainer = Error_20,
     errorContainer = Error_95,

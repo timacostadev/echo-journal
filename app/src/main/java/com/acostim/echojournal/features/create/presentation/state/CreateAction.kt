@@ -1,7 +1,10 @@
 package com.acostim.echojournal.features.create.presentation.state
 
+import com.acostim.echojournal.core.domain.Topic
+
 sealed interface CreateAction {
     data class PlayPauseAudio(val isPlaying: Boolean): CreateAction
     data class UpdateTitle(val text: String): CreateAction
-    data class UpdateTopic(val topicName: String): CreateAction
+    data class UpdateNewTopicName(val topicName: String): CreateAction
+    data class AddNewTopic(val topic: Topic): CreateAction
 }
