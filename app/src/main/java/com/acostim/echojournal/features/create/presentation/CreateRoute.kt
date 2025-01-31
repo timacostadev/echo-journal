@@ -40,6 +40,8 @@ import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar
 import com.acostim.echojournal.features.create.presentation.components.ExpandableDropDown
+import com.acostim.echojournal.features.create.presentation.components.TopicChip
+import com.acostim.echojournal.features.create.presentation.components.TopicSection
 import com.acostim.echojournal.features.create.presentation.components.TopicTextField
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
@@ -94,49 +96,18 @@ fun CreateScreen(
     Box(
         modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp),
+            .padding(top = 16.dp, start = 16.dp, end = 16.dp),
     ) {
         Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Icon(
-                    modifier =
-                        Modifier
-                            .clip(CircleShape)
-                            .background(Primary_90),
-                    imageVector = Icons.Default.Add,
-                    contentDescription = null,
-                    tint = Secondary_70,
-                )
 
-                BasicTextField(
-                    value = uiState.title,
-                    onValueChange = {
-                        onAction(CreateAction.UpdateTitle(it))
-                    },
-                    textStyle = MaterialTheme.typography.headlineLarge,
-                    decorationBox = { innerBox ->
-                        Box(
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            if (uiState.title.isBlank()) {
-                                Text(
-                                    text = stringResource(R.string.add_title),
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    color = Secondary_70,
-                                    maxLines = 1,
-                                )
-                            }
-                            innerBox()
-                        }
-                    },
-                )
-            }
+            AddTitleTextField(
+                title = uiState.title,
+                onUpdateTitle = { newTitle ->
+                    onAction(CreateAction.UpdateTitle(newTitle))
+                }
+            )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(20.dp))
 
             AudioBar(
                 isPlaying = uiState.isPlaying,
@@ -163,80 +134,98 @@ fun CreateScreen(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Column(
+                TopicIcon(
                     modifier = Modifier
                         .width(16.dp)
-                        .height(topicsHeight),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Text(
-                        text = "#",
-                        style = MaterialTheme.typography.bodyMedium.copy(color = Neutral_Variant_50)
-                    )
-                }
+                        .height(topicsHeight)
+                )
 
                 uiState.topics.forEach { topic ->
-//                    TopicChip(topic) {
-//                        //TODO:
-//                    }
+                    TopicChip(topic = topic, onRemove = {
+
+                    })
                 }
 
-                Column(
-                    modifier = Modifier
-                        .height(topicsHeight),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    TopicTextField(
-                        topicName = uiState.newTopic,
-                        onValueChange = {
-                            onAction(CreateAction.UpdateNewTopicName(it))
-                        }
-                    )
+                TopicSection(
+                    modifier = Modifier.height(topicsHeight),
+                    topics = uiState.topics,
+                    newTopicName = uiState.newTopicName,
+                    onUpdateTopicName = { newTopicName ->
+                        onAction(CreateAction.UpdateNewTopicName(newTopicName))
+                    },
+                    onAddNewTopic = { newTopicName ->
+                        onAction(CreateAction.AddNewTopic(newTopicName))
+                    }
+                )
 
-                    ExpandableDropDown(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 12.dp),
-                        expanded = uiState.newTopic.isNotBlank(),
-                        content = {
-                            uiState.topics.forEach {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Text(
-                                        modifier = Modifier.padding(10.dp),
-                                        text = "#",
-                                        style = MaterialTheme.typography.bodySmall.copy(color = Neutral_Variant_50)
-                                    )
-                                    Text(it.name)
-                                }
-                            }
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        onAction(CreateAction.AddNewTopic(Topic(name = uiState.newTopic)))
-                                    },
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    modifier = Modifier.padding(10.dp),
-                                    text = "+",
-                                    style = MaterialTheme.typography.bodyLarge.copy(color = Neutral_Variant_50)
-                                )
-                                Text("Create '${uiState.newTopic}'")
-                            }
-                        }
-                    )
-                }
             }
         }
     }
 }
+
+@Composable
+private fun AddTitleTextField(
+    modifier: Modifier = Modifier,
+    title: String,
+    onUpdateTitle: (String) -> Unit,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(
+            modifier =
+                Modifier
+                    .clip(CircleShape)
+                    .background(Primary_90),
+            imageVector = Icons.Default.Add,
+            contentDescription = null,
+            tint = Secondary_70,
+        )
+
+        BasicTextField(
+            value = title,
+            onValueChange = {
+                onUpdateTitle(it)
+            },
+            textStyle = MaterialTheme.typography.headlineLarge,
+            decorationBox = { innerBox ->
+                Box(
+                    modifier = Modifier.weight(1f),
+                ) {
+                    if (title.isBlank()) {
+                        Text(
+                            text = stringResource(R.string.add_title),
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = Secondary_70,
+                            maxLines = 1,
+                        )
+                    }
+                    innerBox()
+                }
+            },
+        )
+    }
+}
+
+@Composable
+fun TopicIcon(
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = "#",
+            style = MaterialTheme.typography.bodyMedium.copy(color = Neutral_Variant_50)
+        )
+    }
+}
+
+
 
 @Preview
 @Composable

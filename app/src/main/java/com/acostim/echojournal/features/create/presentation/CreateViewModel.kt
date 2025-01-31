@@ -2,6 +2,7 @@ package com.acostim.echojournal.features.create.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.data.CreateRepository
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
@@ -80,13 +81,13 @@ class CreateViewModel(
 
             is CreateAction.UpdateNewTopicName -> {
                 _uiState.update {
-                    it.copy(newTopic = action.topicName)
+                    it.copy(newTopicName = action.topicName)
                 }
             }
 
             is CreateAction.AddNewTopic -> {
                 viewModelScope.launch {
-                    repository.upsertTopic(action.topic)
+                    repository.upsertTopic(Topic(name = action.topicName))
                 }
             }
         }
