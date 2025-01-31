@@ -7,6 +7,6 @@ data class CreateUiState(
     val elapsedTime: Long = 0L,
     val totalDuration: Long = 0L,
     val topics: List<Topic> = emptyList(),
-    val newTopic: String? = null,
+    val newTopic: String = "",
     val isPlaying: Boolean = false,
 )

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,9 +29,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -38,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar
+import com.acostim.echojournal.features.create.presentation.components.ExpandableDropDown
 import com.acostim.echojournal.features.create.presentation.components.TopicChip
 import com.acostim.echojournal.features.create.presentation.components.TopicTextField
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
@@ -90,110 +94,122 @@ fun CreateScreen(
     uiState: CreateUiState,
     onAction: (CreateAction) -> Unit
 ) {
-    Column(
+    Box(
         modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(horizontal = 16.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Icon(
-                modifier =
-                Modifier
-                    .clip(CircleShape)
-                    .background(Primary_90),
-                imageVector = Icons.Default.Add,
-                contentDescription = null,
-                tint = Secondary_70,
-            )
-
-            BasicTextField(
-                value = uiState.title,
-                onValueChange = {
-                    onAction(CreateAction.UpdateTitle(it))
-                },
-                textStyle = MaterialTheme.typography.headlineLarge,
-                decorationBox = { innerBox ->
-                    Box(
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        if (uiState.title.isBlank()) {
-                            Text(
-                                text = stringResource(R.string.add_title),
-                                style = MaterialTheme.typography.headlineLarge,
-                                color = Secondary_70,
-                                maxLines = 1,
-                            )
-                        }
-                        innerBox()
-                    }
-                },
-            )
-        }
-
-        Spacer(Modifier.height(16.dp))
-
-        AudioBar(
-            isPlaying = uiState.isPlaying,
-            progress = 0.0f,
-            elapsedTime = uiState.elapsedTime.toFormattedDuration(),
-            totalDuration = uiState.totalDuration.toFormattedDuration(),
-            linearProgressColor =
-            LinearProgressColors(
-                color = Mood_Sad_35,
-                trackColor = Mood_Sad_80,
-                backgroundColor = Primary_90,
-                iconColor = Mood_Sad_35,
-            ),
-            onPlay = {
-                onAction(CreateAction.PlayPauseAudio(isPlaying = true))
-            },
-        )
-
-        Spacer(Modifier.height(16.dp))
-
-        val topicsHeight = with(LocalDensity.current) { 81.toDp() }
-
-        FlowRow(
-            modifier = Modifier
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Column(
-                modifier = Modifier
-                    .width(16.dp)
-                    .height(topicsHeight),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(
-                    text = "#",
-                    style = MaterialTheme.typography.bodySmall.copy(color = Neutral_Variant_50)
+                Icon(
+                    modifier =
+                        Modifier
+                            .clip(CircleShape)
+                            .background(Primary_90),
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    tint = Secondary_70,
                 )
-            }
 
-            uiState.topics.forEach { topic ->
-                TopicChip(topic) {
-                    //TODO:
-                }
-            }
-
-            Column(
-                modifier = Modifier
-                    .height(topicsHeight),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                TopicTextField(
-                    topicName = uiState.newTopic ?: "",
+                BasicTextField(
+                    value = uiState.title,
                     onValueChange = {
-                        onAction(CreateAction.UpdateTopic(it))
-                    }
+                        onAction(CreateAction.UpdateTitle(it))
+                    },
+                    textStyle = MaterialTheme.typography.headlineLarge,
+                    decorationBox = { innerBox ->
+                        Box(
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            if (uiState.title.isBlank()) {
+                                Text(
+                                    text = stringResource(R.string.add_title),
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    color = Secondary_70,
+                                    maxLines = 1,
+                                )
+                            }
+                            innerBox()
+                        }
+                    },
                 )
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            AudioBar(
+                isPlaying = uiState.isPlaying,
+                progress = 0.0f,
+                elapsedTime = uiState.elapsedTime.toFormattedDuration(),
+                totalDuration = uiState.totalDuration.toFormattedDuration(),
+                linearProgressColor =
+                    LinearProgressColors(
+                        color = Mood_Sad_35,
+                        trackColor = Mood_Sad_80,
+                        backgroundColor = Primary_90,
+                        iconColor = Mood_Sad_35,
+                    ),
+                onPlay = {
+                    onAction(CreateAction.PlayPauseAudio(isPlaying = true))
+                },
+            )
+
+            Spacer(Modifier.height(16.dp))
+
+            val topicsHeight = with(LocalDensity.current) { 81.toDp() }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .width(16.dp)
+                        .height(topicsHeight),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = "#",
+                        style = MaterialTheme.typography.bodyMedium.copy(color = Neutral_Variant_50)
+                    )
+                }
+
+                uiState.topics.forEach { topic ->
+//                    TopicChip(topic) {
+//                        //TODO:
+//                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .height(topicsHeight),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    TopicTextField(
+                        topicName = uiState.newTopic,
+                        onValueChange = {
+                            onAction(CreateAction.UpdateTopic(it))
+                        }
+                    )
+
+                    ExpandableDropDown(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp),
+                        topics = uiState.topics,
+                        expanded = uiState.newTopic.isNotBlank(),
+                        newTopicName = uiState.newTopic,
+                        onCreateTopic = {
+
+                        },
+                    )
+                }
             }
         }
     }
@@ -203,10 +219,11 @@ fun CreateScreen(
 @Composable
 private fun PreviewCreateScreen() {
     EchojournalTheme {
-        Surface {
+        Surface(Modifier.fillMaxSize()) {
             CreateScreen(
+                modifier = Modifier.fillMaxSize(),
                 uiState = CreateUiState(
-                    topics = listOf(Topic(name = "test"))
+                    topics = listOf(Topic(name = "test")),
                 ),
                 onAction = {
 

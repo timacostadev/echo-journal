@@ -17,13 +17,14 @@ import com.acostim.echojournal.ui.theme.Secondary_70
 
 @Composable
 fun TopicTextField(
+    modifier: Modifier = Modifier,
     topicName: String,
     onValueChange: (String) -> Unit,
 ) {
     var isFocused by remember { mutableStateOf(false) }
 
     BasicTextField(
-        modifier = Modifier.onFocusChanged {focusState ->
+        modifier = modifier.onFocusChanged {focusState ->
             isFocused = focusState.isFocused
         } ,
         value = topicName,
@@ -45,6 +46,4 @@ fun TopicTextField(
             }
         },
     )
-
-
 }
