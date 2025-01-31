@@ -1,6 +1,7 @@
 package com.acostim.echojournal.core.database
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
@@ -12,4 +13,7 @@ interface TopicDao {
 
     @Upsert
     suspend fun upsertTopic(topic: TopicEntity)
+
+    @Delete
+    suspend fun deleteTopic(topic: TopicEntity)
 }

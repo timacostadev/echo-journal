@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.Topic
+import com.acostim.echojournal.features.create.presentation.components.AddTitleTextField
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar
 import com.acostim.echojournal.features.create.presentation.components.ExpandableDropDown
 import com.acostim.echojournal.features.create.presentation.components.TopicChip
@@ -51,6 +52,8 @@ import com.acostim.echojournal.ui.theme.EchojournalTheme
 import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
 import com.acostim.echojournal.ui.theme.Neutral_Variant_50
+import com.acostim.echojournal.ui.theme.Neutral_Variant_80
+import com.acostim.echojournal.ui.theme.Neutral_Variant_90
 import com.acostim.echojournal.ui.theme.Primary_90
 import com.acostim.echojournal.ui.theme.Secondary_70
 import com.acostim.echojournal.utils.toFormattedDuration
@@ -107,7 +110,7 @@ fun CreateScreen(
                 }
             )
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(32.dp))
 
             AudioBar(
                 isPlaying = uiState.isPlaying,
@@ -126,7 +129,7 @@ fun CreateScreen(
                 },
             )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(32.dp))
 
             val topicsHeight = with(LocalDensity.current) { 81.toDp() }
 
@@ -141,9 +144,12 @@ fun CreateScreen(
                 )
 
                 uiState.topics.forEach { topic ->
-                    TopicChip(topic = topic, onRemove = {
-
-                    })
+                    TopicChip(
+                        topic = topic,
+                        onRemove = {
+                            onAction(CreateAction.DeleteTopic(it))
+                        }
+                    )
                 }
 
                 TopicSection(
@@ -163,51 +169,7 @@ fun CreateScreen(
     }
 }
 
-@Composable
-private fun AddTitleTextField(
-    modifier: Modifier = Modifier,
-    title: String,
-    onUpdateTitle: (String) -> Unit,
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Icon(
-            modifier =
-                Modifier
-                    .clip(CircleShape)
-                    .background(Primary_90),
-            imageVector = Icons.Default.Add,
-            contentDescription = null,
-            tint = Secondary_70,
-        )
 
-        BasicTextField(
-            value = title,
-            onValueChange = {
-                onUpdateTitle(it)
-            },
-            textStyle = MaterialTheme.typography.headlineLarge,
-            decorationBox = { innerBox ->
-                Box(
-                    modifier = Modifier.weight(1f),
-                ) {
-                    if (title.isBlank()) {
-                        Text(
-                            text = stringResource(R.string.add_title),
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = Secondary_70,
-                            maxLines = 1,
-                        )
-                    }
-                    innerBox()
-                }
-            },
-        )
-    }
-}
 
 @Composable
 fun TopicIcon(
@@ -220,11 +182,10 @@ fun TopicIcon(
     ) {
         Text(
             text = "#",
-            style = MaterialTheme.typography.bodyMedium.copy(color = Neutral_Variant_50)
+            style = MaterialTheme.typography.bodyLarge.copy(color = Neutral_Variant_80)
         )
     }
 }
-
 
 
 @Preview

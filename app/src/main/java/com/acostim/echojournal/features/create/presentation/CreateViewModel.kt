@@ -88,6 +88,13 @@ class CreateViewModel(
             is CreateAction.AddNewTopic -> {
                 viewModelScope.launch {
                     repository.upsertTopic(Topic(name = action.topicName))
+                    _uiState.update { it.copy(newTopicName = "") }
+                }
+            }
+
+            is CreateAction.DeleteTopic -> {
+                viewModelScope.launch {
+                    repository.deleteTopic(action.topic)
                 }
             }
         }

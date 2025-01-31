@@ -1,0 +1,89 @@
+package com.acostim.echojournal.features.create.presentation.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.acostim.echojournal.R
+import com.acostim.echojournal.ui.theme.Primary_90
+import com.acostim.echojournal.ui.theme.Secondary_70
+
+@Composable
+fun AddTitleTextField(
+    modifier: Modifier = Modifier,
+    title: String,
+    onUpdateTitle: (String) -> Unit,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        IconButton(
+            onClick = {
+
+            }) {
+            Icon(
+                modifier =
+                    Modifier.size(48.dp)
+                        .clip(CircleShape)
+                        .background(Primary_90),
+                imageVector = Icons.Default.Add,
+                contentDescription = null,
+                tint = Secondary_70,
+            )
+        }
+
+        BasicTextField(
+            value = title,
+            onValueChange = {
+                onUpdateTitle(it)
+            },
+            textStyle = MaterialTheme.typography.headlineLarge,
+            decorationBox = { innerBox ->
+                Box(
+                    modifier = Modifier.weight(1f),
+                ) {
+                    if (title.isBlank()) {
+                        Text(
+                            text = stringResource(id = R.string.add_title),
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = Secondary_70,
+                            maxLines = 1,
+                        )
+                    }
+                    innerBox()
+                }
+            },
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewAddTitleTextField() {
+    Surface {
+        AddTitleTextField(
+            title = "Sad day", onUpdateTitle = {
+
+            })
+    }
+}
