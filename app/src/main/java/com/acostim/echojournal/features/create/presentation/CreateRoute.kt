@@ -1,7 +1,5 @@
 package com.acostim.echojournal.features.create.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,12 +11,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.filled.Create
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -26,24 +23,19 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.presentation.components.AddTitleTextField
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar
-import com.acostim.echojournal.features.create.presentation.components.ExpandableDropDown
 import com.acostim.echojournal.features.create.presentation.components.TopicChip
+import com.acostim.echojournal.features.create.presentation.components.TopicIcon
 import com.acostim.echojournal.features.create.presentation.components.TopicSection
-import com.acostim.echojournal.features.create.presentation.components.TopicTextField
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
 import com.acostim.echojournal.features.home.presentation.components.AudioBar
@@ -51,11 +43,8 @@ import com.acostim.echojournal.features.home.presentation.components.LinearProgr
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
-import com.acostim.echojournal.ui.theme.Neutral_Variant_50
 import com.acostim.echojournal.ui.theme.Neutral_Variant_80
-import com.acostim.echojournal.ui.theme.Neutral_Variant_90
 import com.acostim.echojournal.ui.theme.Primary_90
-import com.acostim.echojournal.ui.theme.Secondary_70
 import com.acostim.echojournal.utils.toFormattedDuration
 import org.koin.androidx.compose.koinViewModel
 
@@ -89,7 +78,7 @@ fun CreateRoute(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CreateScreen(
     modifier: Modifier = Modifier,
@@ -118,12 +107,12 @@ fun CreateScreen(
                 elapsedTime = uiState.elapsedTime.toFormattedDuration(),
                 totalDuration = uiState.totalDuration.toFormattedDuration(),
                 linearProgressColor =
-                    LinearProgressColors(
-                        color = Mood_Sad_35,
-                        trackColor = Mood_Sad_80,
-                        backgroundColor = Primary_90,
-                        iconColor = Mood_Sad_35,
-                    ),
+                LinearProgressColors(
+                    color = Mood_Sad_35,
+                    trackColor = Mood_Sad_80,
+                    backgroundColor = Primary_90,
+                    iconColor = Mood_Sad_35,
+                ),
                 onPlay = {
                     onAction(CreateAction.PlayPauseAudio(isPlaying = true))
                 },
@@ -163,30 +152,63 @@ fun CreateScreen(
                         onAction(CreateAction.AddNewTopic(newTopicName))
                     }
                 )
-
             }
+
+            Spacer(Modifier.height(16.dp))
+
+            DescriptionTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = uiState.description,
+                onValueChange = { newDescription ->
+                    onAction(CreateAction.UpdateDescription(newDescription))
+                }
+            )
         }
     }
 }
 
-
-
 @Composable
-fun TopicIcon(
+fun DescriptionTextField(
     modifier: Modifier = Modifier,
+    value: String,
+    onValueChange: (String) -> Unit,
 ) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = "#",
-            style = MaterialTheme.typography.bodyLarge.copy(color = Neutral_Variant_80)
+
+    Row(modifier = modifier) {
+        Icon(
+            modifier = Modifier.size(16.dp),
+            imageVector = Icons.Default.Create,
+            tint = Neutral_Variant_80,
+            contentDescription = null
+        )
+
+        Spacer(Modifier.width(8.dp))
+
+        BasicTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = value,
+            onValueChange = {
+                onValueChange(it)
+            },
+            decorationBox = { innerTextField ->
+                if (value.isBlank()) {
+                    Box(
+                        Modifier
+                            .weight(1f)
+                    ) {
+                        Text(
+                            text = "Description",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Neutral_Variant_80,
+                        )
+                    }
+                }
+
+                innerTextField()
+            }
         )
     }
 }
-
 
 @Preview
 @Composable

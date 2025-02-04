@@ -8,4 +8,5 @@ sealed interface CreateAction {
     data class UpdateNewTopicName(val topicName: String): CreateAction
     data class AddNewTopic(val topicName: String): CreateAction
     data class DeleteTopic(val topic: Topic): CreateAction
+    data class UpdateDescription(val description: String): CreateAction
 }

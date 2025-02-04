@@ -97,6 +97,12 @@ class CreateViewModel(
                     repository.deleteTopic(action.topic)
                 }
             }
+
+            is CreateAction.UpdateDescription -> {
+                _uiState.update {
+                    it.copy(description = action.description)
+                }
+            }
         }
     }
 }

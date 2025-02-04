@@ -9,4 +9,5 @@ data class CreateUiState(
     val topics: List<Topic> = emptyList(),
     val newTopicName: String = "",
     val isPlaying: Boolean = false,
+    val description: String = ""
 )

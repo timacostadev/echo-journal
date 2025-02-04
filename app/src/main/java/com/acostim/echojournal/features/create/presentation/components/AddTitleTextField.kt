@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
+import com.acostim.echojournal.ui.theme.Neutral_Variant_80
 import com.acostim.echojournal.ui.theme.Primary_90
 import com.acostim.echojournal.ui.theme.Secondary_70
 
@@ -48,7 +49,7 @@ fun AddTitleTextField(
                         .background(Primary_90),
                 imageVector = Icons.Default.Add,
                 contentDescription = null,
-                tint = Secondary_70,
+                tint = Neutral_Variant_80,
             )
         }
 
@@ -66,7 +67,7 @@ fun AddTitleTextField(
                         Text(
                             text = stringResource(id = R.string.add_title),
                             style = MaterialTheme.typography.headlineLarge,
-                            color = Secondary_70,
+                            color = Neutral_Variant_80,
                             maxLines = 1,
                         )
                     }

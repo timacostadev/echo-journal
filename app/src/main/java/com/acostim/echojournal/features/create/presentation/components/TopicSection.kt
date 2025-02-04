@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 import com.acostim.echojournal.ui.theme.Neutral_Variant_50
+import com.acostim.echojournal.ui.theme.Neutral_Variant_80
 
 @Composable
 fun TopicSection(
@@ -53,7 +54,7 @@ fun TopicSection(
                     ) {
                         Text(
                             text = "#",
-                            style = MaterialTheme.typography.bodySmall.copy(color = Neutral_Variant_50)
+                            style = MaterialTheme.typography.bodySmall.copy(color = Neutral_Variant_80)
                         )
                         Text(it.name)
                     }
@@ -71,7 +72,7 @@ fun TopicSection(
                 ) {
                     Text(
                         text = "+",
-                        style = MaterialTheme.typography.bodyLarge.copy(color = Neutral_Variant_50)
+                        style = MaterialTheme.typography.bodyLarge.copy(color = Neutral_Variant_80)
                     )
                     Text(
                         modifier = Modifier,

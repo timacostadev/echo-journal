@@ -15,6 +15,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.acostim.echojournal.R
+import com.acostim.echojournal.ui.theme.Neutral_Variant_80
 import com.acostim.echojournal.ui.theme.Secondary_70
 
 @Composable
@@ -40,7 +41,7 @@ fun TopicTextField(
                     Text(
                         text = stringResource(R.string.topic),
                         style = MaterialTheme.typography.headlineSmall,
-                        color = Secondary_70,
+                        color = Neutral_Variant_80,
                         maxLines = 1,
                     )
                 }
