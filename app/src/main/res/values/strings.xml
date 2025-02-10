@@ -3,10 +3,12 @@
     <string name="no_entries">No Entries</string>
     <string name="start_recording">Start recording your first Echo</string>
     <string name="tpbar_title">Your Echo Journal</string>
-    <string name="recording_your_memories">Recording your memories...</string>
+    <string name="recording_your_memories">Recording your memories…</string>
     <string name="pause">Pause</string>
     <string name="play">Play</string>
     <string name="my_entry">My Entry</string>
-    <string name="add_title">Add Title...</string>
+    <string name="add_title">Add Title…</string>
     <string name="topic">Topic</string>
+    <string name="how_are_you_doing">How are you doing?</string>
+    <string name="confirm">Confirm</string>
 </resources>

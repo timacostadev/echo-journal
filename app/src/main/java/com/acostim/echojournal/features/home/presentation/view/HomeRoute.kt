@@ -8,13 +8,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -22,11 +19,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -40,13 +34,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acostim.echojournal.R
 import com.acostim.echojournal.features.common.ObserveAsEvent
-import com.acostim.echojournal.features.home.presentation.state.HomeAction
-import com.acostim.echojournal.features.home.presentation.state.HomeEvent
-import com.acostim.echojournal.features.home.presentation.viewModel.HomeViewModel
 import com.acostim.echojournal.features.home.presentation.components.CircularActionButton
 import com.acostim.echojournal.features.home.presentation.components.HomeTopBar
 import com.acostim.echojournal.features.home.presentation.components.RecordingButton
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
+import com.acostim.echojournal.features.home.presentation.state.HomeAction
+import com.acostim.echojournal.features.home.presentation.state.HomeEvent
+import com.acostim.echojournal.features.home.presentation.viewModel.HomeViewModel
+import com.acostim.echojournal.ui.components.EchoModalBottomSheet
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 import com.acostim.echojournal.ui.theme.Error_20
 import com.acostim.echojournal.ui.theme.Error_95
@@ -58,7 +53,6 @@ import com.acostim.echojournal.utils.checkAndRequestPermission
 import com.acostim.echojournal.utils.toFormattedDuration
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeRoute(
     navigateToCreate: (String) -> Unit,
@@ -66,7 +60,6 @@ fun HomeRoute(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val sheetState = rememberModalBottomSheetState()
 
     val permissionLauncher =
         rememberAudioPermissionLauncher(
@@ -116,7 +109,6 @@ fun HomeRoute(
 
         if (uiState.onToggleBottomSheet) {
             HomeModalBottomSheet(
-                sheetState = sheetState,
                 permissionLauncher = permissionLauncher,
                 recordingState = uiState.recordingState,
                 elapsedRecordingTime = uiState.recordingDuration.toFormattedDuration(showMillis = true),
@@ -151,22 +143,16 @@ fun rememberAudioPermissionLauncher(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeModalBottomSheet(
-    sheetState: SheetState,
     recordingState: RecordingState,
     permissionLauncher: ManagedActivityResultLauncher<String, Boolean>,
     elapsedRecordingTime: String,
     context: Context,
     onAction: (HomeAction) -> Unit,
 ) {
-    ModalBottomSheet(
-        sheetState = sheetState,
-        modifier =
-        Modifier
-            .fillMaxHeight()
-            .windowInsetsPadding(WindowInsets(0.dp)),
+    EchoModalBottomSheet(
         onDismissRequest = {
             onAction(HomeAction.OnToggleBottomSheet(false))
-        },
+        }
     ) {
         RecordingBottomSheetContent(
             currentRecordingState = recordingState,

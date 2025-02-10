@@ -60,6 +60,16 @@ class CreateViewModel(
 
     fun onAction(action: CreateAction) {
         when (action) {
+            CreateAction.OnMoodSelection -> {
+                _uiState.update { it.copy(isMoodSelectorVisible = true) }
+            }
+
+            is CreateAction.UpdateTitle -> {
+                _uiState.update {
+                    it.copy(title = action.text)
+                }
+            }
+
             is CreateAction.PlayPauseAudio -> {
                 _uiState.update { it.copy(isPlaying = action.isPlaying) }
                 filePath?.let { filePath ->
@@ -70,12 +80,6 @@ class CreateViewModel(
                     } else {
                         //repository.stopAudio(it)
                     }
-                }
-            }
-
-            is CreateAction.UpdateTitle -> {
-                _uiState.update {
-                    it.copy(title = action.text)
                 }
             }
 

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.sp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.ui.theme.Neutral_Variant_80
 import com.acostim.echojournal.ui.theme.Secondary_70

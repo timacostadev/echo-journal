@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -31,8 +32,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acostim.echojournal.core.domain.Topic
-import com.acostim.echojournal.features.create.presentation.components.AddTitleTextField
+import com.acostim.echojournal.features.create.presentation.components.AddMoodSection
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar
+import com.acostim.echojournal.features.create.presentation.components.DescriptionTextField
+import com.acostim.echojournal.features.create.presentation.components.MoodSelector
 import com.acostim.echojournal.features.create.presentation.components.TopicChip
 import com.acostim.echojournal.features.create.presentation.components.TopicIcon
 import com.acostim.echojournal.features.create.presentation.components.TopicSection
@@ -40,6 +43,7 @@ import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
 import com.acostim.echojournal.features.home.presentation.components.AudioBar
 import com.acostim.echojournal.features.home.presentation.components.LinearProgressColors
+import com.acostim.echojournal.ui.components.EchoModalBottomSheet
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
@@ -78,7 +82,7 @@ fun CreateRoute(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun CreateScreen(
     modifier: Modifier = Modifier,
@@ -91,9 +95,11 @@ fun CreateScreen(
             .padding(top = 16.dp, start = 16.dp, end = 16.dp),
     ) {
         Column {
-
-            AddTitleTextField(
+            AddMoodSection(
                 title = uiState.title,
+                onMoodSelection = {
+                    onAction(CreateAction.OnMoodSelection)
+                },
                 onUpdateTitle = { newTitle ->
                     onAction(CreateAction.UpdateTitle(newTitle))
                 }
@@ -123,6 +129,7 @@ fun CreateScreen(
             val topicsHeight = with(LocalDensity.current) { 81.toDp() }
 
             FlowRow(
+                modifier = Modifier.padding(horizontal = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -154,61 +161,27 @@ fun CreateScreen(
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(20.dp))
 
             DescriptionTextField(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp),
                 value = uiState.description,
                 onValueChange = { newDescription ->
                     onAction(CreateAction.UpdateDescription(newDescription))
                 }
             )
+
+            MoodSelector()
         }
     }
 }
 
-@Composable
-fun DescriptionTextField(
-    modifier: Modifier = Modifier,
-    value: String,
-    onValueChange: (String) -> Unit,
-) {
 
-    Row(modifier = modifier) {
-        Icon(
-            modifier = Modifier.size(16.dp),
-            imageVector = Icons.Default.Create,
-            tint = Neutral_Variant_80,
-            contentDescription = null
-        )
 
-        Spacer(Modifier.width(8.dp))
 
-        BasicTextField(
-            modifier = Modifier.fillMaxWidth(),
-            value = value,
-            onValueChange = {
-                onValueChange(it)
-            },
-            decorationBox = { innerTextField ->
-                if (value.isBlank()) {
-                    Box(
-                        Modifier
-                            .weight(1f)
-                    ) {
-                        Text(
-                            text = "Description",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Neutral_Variant_80,
-                        )
-                    }
-                }
 
-                innerTextField()
-            }
-        )
-    }
-}
 
 @Preview
 @Composable

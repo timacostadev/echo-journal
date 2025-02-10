@@ -25,12 +25,12 @@ import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.ui.theme.Neutral_Variant_80
 import com.acostim.echojournal.ui.theme.Primary_90
-import com.acostim.echojournal.ui.theme.Secondary_70
 
 @Composable
-fun AddTitleTextField(
+fun AddMoodSection(
     modifier: Modifier = Modifier,
     title: String,
+    onMoodSelection: () -> Unit,
     onUpdateTitle: (String) -> Unit,
 ) {
     Row(
@@ -40,7 +40,7 @@ fun AddTitleTextField(
     ) {
         IconButton(
             onClick = {
-
+                onMoodSelection()
             }) {
             Icon(
                 modifier =
@@ -82,9 +82,14 @@ fun AddTitleTextField(
 @Composable
 private fun PreviewAddTitleTextField() {
     Surface {
-        AddTitleTextField(
-            title = "Sad day", onUpdateTitle = {
+        AddMoodSection(
+            title = "Sad day",
+            onUpdateTitle = {
 
-            })
+            },
+            onMoodSelection = {
+                
+            }
+        )
     }
 }
