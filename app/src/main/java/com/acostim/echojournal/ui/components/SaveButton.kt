@@ -60,6 +60,8 @@ fun SaveButton(
             shape = RoundedCornerShape(100.dp),
         )
 
+    val color = if (enabled) Color.White else MaterialTheme.colorScheme.outline
+
     Box(
         modifier
             .then(if (enabled) enabledModifier else disabledModifier)
@@ -78,12 +80,18 @@ fun SaveButton(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(imageVector = Icons.Default.Check, contentDescription = null)
+            if (enabled) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null, tint = color
+                )
+            }
 
             Spacer(Modifier.width(10.dp))
 
             Text(
-                stringResource(R.string.confirm),
+                color = color,
+                text = stringResource(R.string.confirm),
             )
         }
     }

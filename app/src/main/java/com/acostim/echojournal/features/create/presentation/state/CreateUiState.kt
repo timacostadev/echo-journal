@@ -23,5 +23,7 @@ data class SelectableMood(
     @DrawableRes val offImage: Int,
     @DrawableRes val onImage: Int,
     @StringRes val title: Int,
-)
+) {
+    fun isSelected(type: MoodType?): Boolean = this.type == type
+}
 

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.presentation.components.AddMoodSection
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar
@@ -33,11 +35,25 @@ import com.acostim.echojournal.features.create.presentation.components.TopicIcon
 import com.acostim.echojournal.features.create.presentation.components.TopicSection
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
+import com.acostim.echojournal.features.create.presentation.state.SelectableMood
 import com.acostim.echojournal.features.home.presentation.components.AudioBar
 import com.acostim.echojournal.features.home.presentation.components.LinearProgressColors
 import com.acostim.echojournal.ui.theme.EchojournalTheme
+import com.acostim.echojournal.ui.theme.Mood_Excited_35
+import com.acostim.echojournal.ui.theme.Mood_Excited_80
+import com.acostim.echojournal.ui.theme.Mood_Excited_95
+import com.acostim.echojournal.ui.theme.Mood_Neutral_35
+import com.acostim.echojournal.ui.theme.Mood_Neutral_80
+import com.acostim.echojournal.ui.theme.Mood_Neutral_95
+import com.acostim.echojournal.ui.theme.Mood_Peaceful_35
+import com.acostim.echojournal.ui.theme.Mood_Peaceful_80
+import com.acostim.echojournal.ui.theme.Mood_Peaceful_95
 import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
+import com.acostim.echojournal.ui.theme.Mood_Sad_95
+import com.acostim.echojournal.ui.theme.Mood_Stressed_35
+import com.acostim.echojournal.ui.theme.Mood_Stressed_80
+import com.acostim.echojournal.ui.theme.Mood_Stressed_95
 import com.acostim.echojournal.ui.theme.Primary_90
 import com.acostim.echojournal.utils.toFormattedDuration
 import org.koin.androidx.compose.koinViewModel
@@ -87,6 +103,7 @@ fun CreateScreen(
         Column {
             AddMoodSection(
                 title = uiState.title,
+                selectedMood = uiState.selectedMood,
                 onMoodSelection = {
                     onAction(CreateAction.OnMoodSelection(true))
                 },
@@ -99,16 +116,10 @@ fun CreateScreen(
 
             AudioBar(
                 isPlaying = uiState.isPlaying,
-                progress = 0.0f,
+                progress = (uiState.elapsedTime.toFloat() / uiState.totalDuration.toFloat()).coerceIn(0f, 1f),
                 elapsedTime = uiState.elapsedTime.toFormattedDuration(),
                 totalDuration = uiState.totalDuration.toFormattedDuration(),
-                linearProgressColor =
-                LinearProgressColors(
-                    color = Mood_Sad_35,
-                    trackColor = Mood_Sad_80,
-                    backgroundColor = Primary_90,
-                    iconColor = Mood_Sad_35,
-                ),
+                linearProgressColor = getAudioBarColor (uiState.selectedMood?.type),
                 onPlay = {
                     onAction(CreateAction.PlayPauseAudio(isPlaying = true))
                 },
@@ -172,6 +183,9 @@ fun CreateScreen(
                     },
                     onDismiss = {
                         onAction(CreateAction.OnMoodSelection(false))
+                    },
+                    onSave = {
+                        onAction(CreateAction.OnConfirmMood)
                     }
                 )
             }
@@ -179,10 +193,61 @@ fun CreateScreen(
     }
 }
 
+@Composable
+fun getAudioBarColor(type: MoodType?): LinearProgressColors {
+    return when(type) {
+        MoodType.EXCITED -> {
+            LinearProgressColors(
+                color = Mood_Excited_35,
+                trackColor = Mood_Excited_80,
+                backgroundColor = Mood_Excited_95,
+                iconColor = Mood_Excited_35,
+            )
+        }
+        MoodType.PEACEFUL ->{
+            LinearProgressColors(
+                color = Mood_Peaceful_35,
+                trackColor = Mood_Peaceful_80,
+                backgroundColor = Mood_Peaceful_95,
+                iconColor = Mood_Peaceful_35,
+            )
+        }
+        MoodType.NEUTRAL -> {
+            LinearProgressColors(
+                color = Mood_Neutral_35,
+                trackColor = Mood_Neutral_80,
+                backgroundColor = Mood_Neutral_95,
+                iconColor = Mood_Neutral_35,
+            )
+        }
+        MoodType.SAD -> {
+            LinearProgressColors(
+                color = Mood_Sad_35,
+                trackColor = Mood_Sad_80,
+                backgroundColor = Mood_Sad_95,
+                iconColor = Mood_Sad_35,
+            )
+        }
+        MoodType.STRESSED -> {
+            LinearProgressColors(
+                color = Mood_Stressed_35,
+                trackColor = Mood_Stressed_80,
+                backgroundColor = Mood_Stressed_95,
+                iconColor = Mood_Stressed_35,
+            )
+        }
 
+        null -> {
+            LinearProgressColors(
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.inversePrimary,
+                backgroundColor = MaterialTheme.colorScheme.inverseOnSurface,
+                iconColor = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
 
-
-
+}
 
 @Preview
 @Composable

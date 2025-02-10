@@ -103,6 +103,10 @@ class CreateViewModel(
         when (action) {
             is CreateAction.OnMoodSelection -> {
                 _uiState.update { it.copy(isMoodSelectorVisible = action.isVisible) }
+
+                if (!action.isVisible) {
+                    _uiState.update { it.copy(selectedMood = null) }
+                }
             }
 
             is CreateAction.OnSelectedMood -> {
@@ -111,6 +115,12 @@ class CreateViewModel(
                         selectedMood = action.mood
                     )
                 }
+            }
+
+            CreateAction.OnConfirmMood -> {
+                _uiState.update { it.copy(
+                    isMoodSelectorVisible = false
+                ) }
             }
 
             is CreateAction.UpdateTitle -> {

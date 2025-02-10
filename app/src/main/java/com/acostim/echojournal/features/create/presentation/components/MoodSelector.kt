@@ -32,6 +32,7 @@ import com.acostim.echojournal.features.create.presentation.state.SelectableMood
 import com.acostim.echojournal.ui.components.EchoModalBottomSheet
 import com.acostim.echojournal.ui.components.SaveButton
 import com.acostim.echojournal.ui.theme.EchojournalTheme
+import com.acostim.echojournal.ui.theme.Neutral_Variant_50
 import com.acostim.echojournal.ui.theme.Primary_30
 import com.acostim.echojournal.ui.theme.Primary_90
 
@@ -43,6 +44,7 @@ fun MoodSelector(
     selectedMood: SelectableMood?,
     onMoodSelected: (SelectableMood) -> Unit,
     onDismiss: () -> Unit,
+    onSave: () -> Unit
 ) {
     EchoModalBottomSheet(
         sheetState = sheetState,
@@ -58,6 +60,9 @@ fun MoodSelector(
             },
             onCancel = {
                 onDismiss()
+            },
+            onSave = {
+                onSave()
             }
         )
     }
@@ -70,6 +75,7 @@ private fun MoodSelectorContent(
     selectedMood: SelectableMood?,
     onMoodSelected: (SelectableMood) -> Unit,
     onCancel: () -> Unit,
+    onSave: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -97,7 +103,7 @@ private fun MoodSelectorContent(
                         onMoodSelected(mood)
                     }) {
                         Image(
-                            painter = if (mood.type == selectedMood?.type) painterResource(mood.onImage) else painterResource(
+                            painter = if (mood.isSelected(selectedMood?.type)) painterResource(mood.onImage) else painterResource(
                                 mood.offImage
                             ),
                             contentDescription = null
@@ -106,7 +112,9 @@ private fun MoodSelectorContent(
 
                     Text(
                         text = stringResource(mood.title),
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall.copy(color =
+                            if (mood.isSelected(selectedMood?.type)) MaterialTheme.colorScheme.onSurface else Neutral_Variant_50
+                        )
                     )
                 }
 
@@ -133,8 +141,10 @@ private fun MoodSelectorContent(
 
             SaveButton(
                 modifier = Modifier.weight(1f),
-                enabled = true,
-                onClick = {},
+                enabled = selectedMood != null,
+                onClick = {
+                    onSave()
+                },
             )
         }
     }
@@ -191,6 +201,9 @@ private fun PreviewMoodSelector() {
 
                 },
                 onCancel = {
+
+                },
+                onSave = {
 
                 }
             )

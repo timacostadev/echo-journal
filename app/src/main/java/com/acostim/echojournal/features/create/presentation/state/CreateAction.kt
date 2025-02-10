@@ -11,4 +11,5 @@ sealed interface CreateAction {
     data class UpdateDescription(val description: String): CreateAction
     data class OnMoodSelection(val isVisible: Boolean): CreateAction
     data class OnSelectedMood(val mood: SelectableMood): CreateAction
+    data object OnConfirmMood: CreateAction
 }
