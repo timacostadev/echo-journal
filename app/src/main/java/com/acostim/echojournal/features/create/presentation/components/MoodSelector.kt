@@ -9,13 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
@@ -31,11 +27,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
+import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.features.create.presentation.state.SelectableMood
 import com.acostim.echojournal.ui.components.EchoModalBottomSheet
 import com.acostim.echojournal.ui.components.SaveButton
 import com.acostim.echojournal.ui.theme.EchojournalTheme
-import com.acostim.echojournal.ui.theme.PrimaryGradient
 import com.acostim.echojournal.ui.theme.Primary_30
 import com.acostim.echojournal.ui.theme.Primary_90
 
@@ -43,24 +39,25 @@ import com.acostim.echojournal.ui.theme.Primary_90
 @Composable
 fun MoodSelector(
     sheetState: SheetState = rememberModalBottomSheetState(),
+    availableMoods: List<SelectableMood>,
+    selectedMood: SelectableMood?,
+    onMoodSelected: (SelectableMood) -> Unit,
+    onDismiss: () -> Unit,
 ) {
     EchoModalBottomSheet(
         sheetState = sheetState,
         onDismissRequest = {
-
+            onDismiss()
         }
     ) {
         MoodSelectorContent(
-            availableMoods = listOf(
-                SelectableMood(
-                    offImage = R.drawable.mood_excited_off,
-                    onImage = R.drawable.mood_excited_active_on,
-                    title = "Excited",
-                    isSelected = false
-                )
-            ),
+            availableMoods = availableMoods,
+            selectedMood = selectedMood,
             onMoodSelected = {
-
+                onMoodSelected(it)
+            },
+            onCancel = {
+                onDismiss()
             }
         )
     }
@@ -70,7 +67,9 @@ fun MoodSelector(
 @Composable
 private fun MoodSelectorContent(
     availableMoods: List<SelectableMood>,
+    selectedMood: SelectableMood?,
     onMoodSelected: (SelectableMood) -> Unit,
+    onCancel: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -91,16 +90,26 @@ private fun MoodSelectorContent(
             horizontalArrangement = Arrangement.SpaceAround
         ) {
             availableMoods.forEach { mood ->
-                IconButton(onClick = {
-                    onMoodSelected(mood)
-                }) {
-                    Image(
-                        painter = if (mood.isSelected) painterResource(mood.onImage) else painterResource(
-                            mood.offImage
-                        ),
-                        contentDescription = null
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    IconButton(onClick = {
+                        onMoodSelected(mood)
+                    }) {
+                        Image(
+                            painter = if (mood.type == selectedMood?.type) painterResource(mood.onImage) else painterResource(
+                                mood.offImage
+                            ),
+                            contentDescription = null
+                        )
+                    }
+
+                    Text(
+                        text = stringResource(mood.title),
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
+
             }
         }
 
@@ -117,9 +126,9 @@ private fun MoodSelectorContent(
                     contentColor = Primary_30
                 ),
                 onClick = {
-
+                    onCancel()
             }) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
 
             SaveButton(
@@ -139,37 +148,49 @@ private fun PreviewMoodSelector() {
             MoodSelectorContent(
                 availableMoods = listOf(
                     SelectableMood(
+                        type = MoodType.STRESSED,
                         offImage = R.drawable.mood_stressed_active_off,
                         onImage = R.drawable.mood_stressed_active_on,
-                        title = "Excited",
-                        isSelected = false
+                        title = R.string.stressed,
                     ),
                     SelectableMood(
+                        type = MoodType.SAD,
                         offImage = R.drawable.mood_sad_active_off,
                         onImage = R.drawable.mood_sad_active_on,
-                        title = "Excited",
-                        isSelected = false
+                        title = R.string.sad,
+
                     ),
                     SelectableMood(
+                        type = MoodType.NEUTRAL,
                         offImage = R.drawable.mood_neutral_active_off,
                         onImage = R.drawable.mood_neutral_active_on,
-                        title = "Excited",
-                        isSelected = false
+                        title = R.string.neutral,
+
                     ),
                     SelectableMood(
+                        type = MoodType.PEACEFUL,
                         offImage = R.drawable.mood_peaceful_active_off,
                         onImage = R.drawable.mood_peaceful_active_on,
-                        title = "Excited",
-                        isSelected = false
+                        title = R.string.peaceful,
+
                     ),
                     SelectableMood(
+                        type = MoodType.EXCITED,
                         offImage = R.drawable.mood_excited_off,
                         onImage = R.drawable.mood_excited_active_on,
-                        title = "Excited",
-                        isSelected = false
+                        title = R.string.excited,
                     )
                 ),
+                selectedMood = SelectableMood(
+                    type = MoodType.EXCITED,
+                    offImage = R.drawable.mood_excited_off,
+                    onImage = R.drawable.mood_excited_active_on,
+                    title = R.string.excited,
+                ),
                 onMoodSelected = {
+
+                },
+                onCancel = {
 
                 }
             )

@@ -84,7 +84,6 @@ fun SaveButton(
 
             Text(
                 stringResource(R.string.confirm),
-
             )
         }
     }

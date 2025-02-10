@@ -11,4 +11,10 @@
     <string name="topic">Topic</string>
     <string name="how_are_you_doing">How are you doing?</string>
     <string name="confirm">Confirm</string>
+    <string name="excited">Excited</string>
+    <string name="stressed">Stressed</string>
+    <string name="sad">Sad</string>
+    <string name="neutral">Neutral</string>
+    <string name="peaceful">Peaceful</string>
+    <string name="cancel">Cancel</string>
 </resources>

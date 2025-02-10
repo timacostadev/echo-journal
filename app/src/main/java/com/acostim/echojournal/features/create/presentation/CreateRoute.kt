@@ -5,23 +5,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Create
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -43,11 +35,9 @@ import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
 import com.acostim.echojournal.features.home.presentation.components.AudioBar
 import com.acostim.echojournal.features.home.presentation.components.LinearProgressColors
-import com.acostim.echojournal.ui.components.EchoModalBottomSheet
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
-import com.acostim.echojournal.ui.theme.Neutral_Variant_80
 import com.acostim.echojournal.ui.theme.Primary_90
 import com.acostim.echojournal.utils.toFormattedDuration
 import org.koin.androidx.compose.koinViewModel
@@ -98,7 +88,7 @@ fun CreateScreen(
             AddMoodSection(
                 title = uiState.title,
                 onMoodSelection = {
-                    onAction(CreateAction.OnMoodSelection)
+                    onAction(CreateAction.OnMoodSelection(true))
                 },
                 onUpdateTitle = { newTitle ->
                     onAction(CreateAction.UpdateTitle(newTitle))
@@ -173,7 +163,18 @@ fun CreateScreen(
                 }
             )
 
-            MoodSelector()
+            if (uiState.isMoodSelectorVisible) {
+                MoodSelector(
+                    availableMoods = uiState.availableMoods,
+                    selectedMood = uiState.selectedMood,
+                    onMoodSelected = {
+                        onAction(CreateAction.OnSelectedMood(it))
+                    },
+                    onDismiss = {
+                        onAction(CreateAction.OnMoodSelection(false))
+                    }
+                )
+            }
         }
     }
 }

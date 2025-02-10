@@ -2,10 +2,13 @@ package com.acostim.echojournal.features.create.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.acostim.echojournal.R
+import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.data.CreateRepository
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
+import com.acostim.echojournal.features.create.presentation.state.SelectableMood
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +25,38 @@ class CreateViewModel(
     private val _uiState: MutableStateFlow<CreateUiState> = MutableStateFlow(CreateUiState())
 
     private var filePath: String? = null
+    private val availableMoods = listOf(
+            SelectableMood(
+                type = MoodType.STRESSED,
+                offImage = R.drawable.mood_stressed_active_off,
+                onImage = R.drawable.mood_stressed_active_on,
+                title = R.string.stressed,
+            ),
+            SelectableMood(
+                type = MoodType.SAD,
+                offImage = R.drawable.mood_sad_active_off,
+                onImage = R.drawable.mood_sad_active_on,
+                title = R.string.sad,
+            ),
+            SelectableMood(
+                type = MoodType.NEUTRAL,
+                offImage = R.drawable.mood_neutral_active_off,
+                onImage = R.drawable.mood_neutral_active_on,
+                title = R.string.neutral,
+            ),
+            SelectableMood(
+                type = MoodType.PEACEFUL,
+                offImage = R.drawable.mood_peaceful_active_off,
+                onImage = R.drawable.mood_peaceful_active_on,
+                title = R.string.peaceful,
+            ),
+            SelectableMood(
+                type = MoodType.EXCITED,
+                offImage = R.drawable.mood_excited_off,
+                onImage = R.drawable.mood_excited_active_on,
+                title = R.string.excited,
+            )
+        )
 
     fun onArgumentReceived(arg: String) {
         filePath = arg
@@ -39,6 +74,12 @@ class CreateViewModel(
                 it.copy(topics = topics)
             }
         }.launchIn(viewModelScope)
+
+        _uiState.update {
+            it.copy(
+                availableMoods = availableMoods,
+            )
+        }
     }
 
     val uiState: StateFlow<CreateUiState> =
@@ -60,8 +101,16 @@ class CreateViewModel(
 
     fun onAction(action: CreateAction) {
         when (action) {
-            CreateAction.OnMoodSelection -> {
-                _uiState.update { it.copy(isMoodSelectorVisible = true) }
+            is CreateAction.OnMoodSelection -> {
+                _uiState.update { it.copy(isMoodSelectorVisible = action.isVisible) }
+            }
+
+            is CreateAction.OnSelectedMood -> {
+                _uiState.update {
+                    it.copy(
+                        selectedMood = action.mood
+                    )
+                }
             }
 
             is CreateAction.UpdateTitle -> {
