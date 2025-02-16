@@ -3,18 +3,22 @@ package com.acostim.echojournal.features.create.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.R
+import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.data.CreateRepository
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
+import com.acostim.echojournal.features.create.presentation.state.CreateEvent
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
 import com.acostim.echojournal.features.create.presentation.state.SelectableMood
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -23,40 +27,52 @@ class CreateViewModel(
     private val repository: CreateRepository,
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<CreateUiState> = MutableStateFlow(CreateUiState())
+    val uiState: StateFlow<CreateUiState> =
+        _uiState
+            .onStart {
+                loadAudioFileDuration()
+            }.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000L),
+                initialValue = CreateUiState(),
+            )
+
+    private val _events = Channel<CreateEvent>()
+    val events = _events.receiveAsFlow()
 
     private var filePath: String? = null
     private val availableMoods = listOf(
-            SelectableMood(
-                type = MoodType.STRESSED,
-                offImage = R.drawable.mood_stressed_active_off,
-                onImage = R.drawable.mood_stressed_active_on,
-                title = R.string.stressed,
-            ),
-            SelectableMood(
-                type = MoodType.SAD,
-                offImage = R.drawable.mood_sad_active_off,
-                onImage = R.drawable.mood_sad_active_on,
-                title = R.string.sad,
-            ),
-            SelectableMood(
-                type = MoodType.NEUTRAL,
-                offImage = R.drawable.mood_neutral_active_off,
-                onImage = R.drawable.mood_neutral_active_on,
-                title = R.string.neutral,
-            ),
-            SelectableMood(
-                type = MoodType.PEACEFUL,
-                offImage = R.drawable.mood_peaceful_active_off,
-                onImage = R.drawable.mood_peaceful_active_on,
-                title = R.string.peaceful,
-            ),
-            SelectableMood(
-                type = MoodType.EXCITED,
-                offImage = R.drawable.mood_excited_off,
-                onImage = R.drawable.mood_excited_active_on,
-                title = R.string.excited,
-            )
+        SelectableMood(
+            type = MoodType.STRESSED,
+            offImage = R.drawable.mood_stressed_active_off,
+            onImage = R.drawable.mood_stressed_active_on,
+            title = R.string.stressed,
+        ),
+        SelectableMood(
+            type = MoodType.SAD,
+            offImage = R.drawable.mood_sad_active_off,
+            onImage = R.drawable.mood_sad_active_on,
+            title = R.string.sad,
+        ),
+        SelectableMood(
+            type = MoodType.NEUTRAL,
+            offImage = R.drawable.mood_neutral_active_off,
+            onImage = R.drawable.mood_neutral_active_on,
+            title = R.string.neutral,
+        ),
+        SelectableMood(
+            type = MoodType.PEACEFUL,
+            offImage = R.drawable.mood_peaceful_active_off,
+            onImage = R.drawable.mood_peaceful_active_on,
+            title = R.string.peaceful,
+        ),
+        SelectableMood(
+            type = MoodType.EXCITED,
+            offImage = R.drawable.mood_excited_off,
+            onImage = R.drawable.mood_excited_active_on,
+            title = R.string.excited,
         )
+    )
 
     fun onArgumentReceived(arg: String) {
         filePath = arg
@@ -81,16 +97,6 @@ class CreateViewModel(
             )
         }
     }
-
-    val uiState: StateFlow<CreateUiState> =
-        _uiState
-            .onStart {
-                loadAudioFileDuration()
-            }.stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000L),
-                initialValue = CreateUiState(),
-            )
 
     private fun loadAudioFileDuration() {
         filePath?.let { path ->
@@ -118,9 +124,11 @@ class CreateViewModel(
             }
 
             CreateAction.OnConfirmMood -> {
-                _uiState.update { it.copy(
-                    isMoodSelectorVisible = false
-                ) }
+                _uiState.update {
+                    it.copy(
+                        isMoodSelectorVisible = false
+                    )
+                }
             }
 
             is CreateAction.UpdateTitle -> {
@@ -166,6 +174,56 @@ class CreateViewModel(
                     it.copy(description = action.description)
                 }
             }
+
+            is CreateAction.OnDismissMoodEntry -> {
+                filePath?.let {
+                    repository.deleteAudioFile(it)
+                }
+
+                viewModelScope.launch {
+                    _events.send(CreateEvent.OnNavigateBack)
+                }
+            }
+
+            is CreateAction.OnSaveMoodEntry -> {
+                viewModelScope.launch {
+                    if (validateInputs(
+                            title = _uiState.value.title,
+                            description = _uiState.value.description,
+                            moodType = _uiState.value.selectedMood?.type,
+                            topics = _uiState.value.topics
+                        )
+                    ) {
+                        filePath?.let {
+                            repository.upsertMoodRecordings(
+                                MoodRecording(
+                                    path = filePath!!,
+                                    title = _uiState.value.title,
+                                    description = _uiState.value.description,
+                                    mood = _uiState.value.selectedMood!!.type,
+                                    topics = _uiState.value.topics,
+                                    createdAt = System.currentTimeMillis(),
+                                    duration = repository.getTotalAudioDuration(filePath!!)
+                                )
+                            )
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    private fun validateInputs(
+        title: String,
+        description: String,
+        moodType: MoodType?,
+        topics: List<Topic>
+    ): Boolean {
+        val isTitleValid = title.isNotBlank()
+        val isDescriptionValid = description.isNotBlank()
+        val isMoodTypeValid = moodType != null
+        val isTopicsValid = topics.isNotEmpty()
+
+        return isTitleValid && isDescriptionValid && isMoodTypeValid && isTopicsValid
     }
 }

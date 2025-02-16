@@ -24,16 +24,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.acostim.echojournal.R
 import com.acostim.echojournal.ui.theme.PrimaryGradient
 
 @Composable
 fun SaveButton(
     modifier: Modifier = Modifier,
-    enabled: Boolean,
+    withIcon: Boolean = false,
+    enabled: Boolean = true,
+    saveBtnText: String,
     onClick: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -80,7 +80,7 @@ fun SaveButton(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (enabled) {
+            if (enabled && withIcon) {
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = null, tint = color
@@ -91,7 +91,7 @@ fun SaveButton(
 
             Text(
                 color = color,
-                text = stringResource(R.string.confirm),
+                text = saveBtnText,
             )
         }
     }
@@ -102,6 +102,7 @@ fun SaveButton(
 private fun PreviewGradientButton() {
     SaveButton(
         enabled = true,
+        saveBtnText = "Confirm",
         onClick = {
 
         }

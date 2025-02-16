@@ -142,6 +142,8 @@ private fun MoodSelectorContent(
             SaveButton(
                 modifier = Modifier.weight(1f),
                 enabled = selectedMood != null,
+                withIcon = true,
+                saveBtnText = stringResource(R.string.confirm),
                 onClick = {
                     onSave()
                 },

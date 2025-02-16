@@ -7,6 +7,9 @@ fun MoodRecordingEntity.toMoodRecording() =
         id = id,
         path = path,
         title = title,
+        description = description,
+        mood = mood,
+        topics = topics,
         createdAt = createdAt,
         duration = duration,
     )
@@ -16,6 +19,9 @@ fun MoodRecording.toEntity() =
         id = id,
         path = path,
         title = title,
+        description = description,
+        mood = mood,
+        topics = topics,
         createdAt = createdAt,
         duration = duration,
     )

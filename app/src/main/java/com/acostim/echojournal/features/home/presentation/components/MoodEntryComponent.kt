@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.MoodRecording
+import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
@@ -140,6 +141,9 @@ private fun PreviewMoodEntryCard() {
             MoodRecording(
                 path = "",
                 title = "montes",
+                description = "montes",
+                mood = MoodType.SAD,
+                topics = listOf(),
                 createdAt = 8428,
                 duration = 8428,
             ),

@@ -38,6 +38,10 @@ class CreateRepository(
         topicDao.deleteTopic(topic.toEntity())
     }
 
+    fun deleteAudioFile(path: String): Boolean {
+        return fileManager.deleteAudioFile(path)
+    }
+
     fun getTotalAudioDuration(path: String): Long {
         return fileManager.getTotalDuration(path)
     }

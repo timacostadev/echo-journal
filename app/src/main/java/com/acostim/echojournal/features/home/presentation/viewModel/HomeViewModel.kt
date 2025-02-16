@@ -1,13 +1,12 @@
 package com.acostim.echojournal.features.home.presentation.viewModel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.features.home.data.HomeRepository
+import com.acostim.echojournal.features.home.presentation.components.RecordingState
 import com.acostim.echojournal.features.home.presentation.state.HomeAction
 import com.acostim.echojournal.features.home.presentation.state.HomeEvent
 import com.acostim.echojournal.features.home.presentation.state.HomeUiState
-import com.acostim.echojournal.features.home.presentation.components.RecordingState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,7 +52,6 @@ class HomeViewModel(
             HomeAction.OnStopRecording -> {
                 viewModelScope.launch {
                     newRecordingPath = stopRecording()
-                    Log.d("TIMM", "newRecordingPath: $newRecordingPath")
                     newRecordingPath?.let {
                         _events.send(HomeEvent.OnNavigateToCreateMood(it))
                     }
@@ -68,7 +66,6 @@ class HomeViewModel(
 
     private fun startRecording() {
         viewModelScope.launch {
-            Log.d("TIMM", "startRecording")
             repository.startMoodRecording()
             _uiState.update { it.copy(recordingState = RecordingState.Recording) }
         }
@@ -76,7 +73,6 @@ class HomeViewModel(
 
     private fun pauseRecording() {
         viewModelScope.launch {
-            Log.d("TIMM", "pauseRecording")
             _uiState.value = _uiState.value.copy(recordingState = RecordingState.Paused)
             repository.pauseMoodRecording()
         }
@@ -84,7 +80,6 @@ class HomeViewModel(
 
     private fun resumeRecording() {
         viewModelScope.launch {
-            Log.d("TIMM", "stopRecording")
             _uiState.value = _uiState.value.copy(recordingState = RecordingState.Recording)
             repository.resumeMoodRecording()
         }
@@ -92,12 +87,9 @@ class HomeViewModel(
 
     private fun stopRecording(): String? {
         viewModelScope.launch {
-            Log.d("TIMM", "stopRecording")
             _uiState.value = _uiState.value.copy(recordingState = RecordingState.Idle)
         }
-        return repository.stopMoodRecording().also {
-            Log.d("TIMM", "$it")
-        }
+        return repository.stopMoodRecording()
     }
 
     fun playRecording(path: String) {

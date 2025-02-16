@@ -7,6 +7,16 @@ import java.io.File
 class AudioFileManager : FileManager {
     override fun getAudioFile(path: String): File = File(path)
 
+    override fun deleteAudioFile(path: String): Boolean {
+        val file = getAudioFile(path)
+
+        return if (file.exists()) {
+            file.delete()
+        } else {
+            false
+        }
+    }
+
     override fun getTotalDuration(path: String): Long {
         val mediaMetadataRetrieve =
             MediaMetadataRetriever().apply {
