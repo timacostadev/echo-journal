@@ -1,10 +1,10 @@
 package com.acostim.echojournal.features.create.data
 
 import com.acostim.echojournal.core.data.AudioPlayer
-import com.acostim.echojournal.core.database.MoodRecordingDao
-import com.acostim.echojournal.core.database.TopicDao
-import com.acostim.echojournal.core.database.toEntity
-import com.acostim.echojournal.core.database.toTopic
+import com.acostim.echojournal.core.database.dao.MoodRecordingDao
+import com.acostim.echojournal.core.database.dao.TopicDao
+import com.acostim.echojournal.core.database.mapper.toEntity
+import com.acostim.echojournal.core.database.mapper.toTopic
 import com.acostim.echojournal.core.domain.FileManager
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.Topic

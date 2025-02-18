@@ -1,5 +1,6 @@
-package com.acostim.echojournal.core.database
+package com.acostim.echojournal.core.database.mapper
 
+import com.acostim.echojournal.core.database.model.MoodRecordingEntity
 import com.acostim.echojournal.core.domain.MoodRecording
 
 fun MoodRecordingEntity.toMoodRecording() =

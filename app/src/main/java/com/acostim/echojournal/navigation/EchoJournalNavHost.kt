@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navOptions
 import androidx.navigation.toRoute
 import com.acostim.echojournal.features.create.presentation.CreateRoute
 import com.acostim.echojournal.features.home.navigation.navigateToCreate
@@ -45,6 +46,15 @@ fun EchoJournalNavHost(
                 filePath = route.recordingPath,
                 onNavigateUp = {
                     navController.navigateUp()
+                },
+                onNavigateToTopics = {
+                    navController.navigate(
+                        route = Destinations.Home,
+                        navOptions = navOptions {
+                            popUpTo(Destinations.Home) {
+                                inclusive = true
+                            }
+                        })
                 },
             )
         }

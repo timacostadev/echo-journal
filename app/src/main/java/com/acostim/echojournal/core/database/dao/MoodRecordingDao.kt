@@ -1,8 +1,9 @@
-package com.acostim.echojournal.core.database
+package com.acostim.echojournal.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
+import com.acostim.echojournal.core.database.model.MoodRecordingEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao

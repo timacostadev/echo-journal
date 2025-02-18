@@ -17,7 +17,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.ui.theme.EchojournalTheme
-import com.acostim.echojournal.ui.theme.Neutral_Variant_50
 import com.acostim.echojournal.ui.theme.Neutral_Variant_80
 
 @Composable
@@ -26,6 +25,7 @@ fun TopicSection(
     topics: List<Topic>,
     newTopicName: String,
     onUpdateTopicName: (String) -> Unit,
+    onSelectTopic: (Topic) -> Unit,
     onAddNewTopic: (String) -> Unit,
 ) {
     Column(
@@ -48,7 +48,9 @@ fun TopicSection(
             content = {
                 topics.forEach {
                     Row(
-                        Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        Modifier.padding(horizontal = 12.dp, vertical = 8.dp).clickable {
+                            onSelectTopic(it)
+                        },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -95,6 +97,9 @@ private fun PreviewTopicSection() {
                 ),
                 newTopicName = "hi",
                 onUpdateTopicName = {
+
+                },
+                onSelectTopic = {
 
                 },
                 onAddNewTopic = {

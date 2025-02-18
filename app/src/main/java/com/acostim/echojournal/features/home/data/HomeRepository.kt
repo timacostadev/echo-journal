@@ -2,8 +2,8 @@ package com.acostim.echojournal.features.home.data
 
 import com.acostim.echojournal.core.data.AudioPlayer
 import com.acostim.echojournal.core.data.AudioRecorder
-import com.acostim.echojournal.core.database.MoodRecordingDao
-import com.acostim.echojournal.core.database.toMoodRecording
+import com.acostim.echojournal.core.database.dao.MoodRecordingDao
+import com.acostim.echojournal.core.database.mapper.toMoodRecording
 import com.acostim.echojournal.core.domain.MoodRecording
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

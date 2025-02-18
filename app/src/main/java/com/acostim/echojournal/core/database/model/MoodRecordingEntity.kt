@@ -1,4 +1,4 @@
-package com.acostim.echojournal.core.database
+package com.acostim.echojournal.core.database.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

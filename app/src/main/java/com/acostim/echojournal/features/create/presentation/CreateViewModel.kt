@@ -87,7 +87,7 @@ class CreateViewModel(
 
         repository.topics.onEach { topics ->
             _uiState.update {
-                it.copy(topics = topics)
+                it.copy(allTopics = topics)
             }
         }.launchIn(viewModelScope)
 
@@ -108,6 +108,7 @@ class CreateViewModel(
     fun onAction(action: CreateAction) {
         when (action) {
             is CreateAction.OnMoodSelection -> {
+                _uiState.update { it.copy(newTopicName = "") }
                 _uiState.update { it.copy(isMoodSelectorVisible = action.isVisible) }
 
                 if (!action.isVisible) {
@@ -156,16 +157,40 @@ class CreateViewModel(
                 }
             }
 
+            is CreateAction.AddNewTopicToSelection -> {
+                _uiState.update { it.copy(newTopicName = "") }
+                _uiState.update {
+                    it.copy(
+                        selectedTopics = it.selectedTopics.toMutableList().apply {
+                            add(action.topic)
+                        })
+                }
+            }
+
             is CreateAction.AddNewTopic -> {
                 viewModelScope.launch {
                     repository.upsertTopic(Topic(name = action.topicName))
                     _uiState.update { it.copy(newTopicName = "") }
+                    _uiState.update {
+                        it.copy(
+                            selectedTopics = it.selectedTopics.toMutableList().apply {
+                                add(Topic(name = action.topicName))
+                            }
+                        )
+                    }
                 }
             }
 
             is CreateAction.DeleteTopic -> {
                 viewModelScope.launch {
                     repository.deleteTopic(action.topic)
+                    repository.topics.collect { topics ->
+                        _uiState.update {
+                            it.copy(
+                                selectedTopics = it.selectedTopics.filter { topic -> topics.contains(topic) }
+                            )
+                        }
+                    }
                 }
             }
 
@@ -191,7 +216,7 @@ class CreateViewModel(
                             title = _uiState.value.title,
                             description = _uiState.value.description,
                             moodType = _uiState.value.selectedMood?.type,
-                            topics = _uiState.value.topics
+                            topics = _uiState.value.allTopics
                         )
                     ) {
                         filePath?.let {
@@ -201,12 +226,13 @@ class CreateViewModel(
                                     title = _uiState.value.title,
                                     description = _uiState.value.description,
                                     mood = _uiState.value.selectedMood!!.type,
-                                    topics = _uiState.value.topics,
+                                    topics = _uiState.value.allTopics,
                                     createdAt = System.currentTimeMillis(),
                                     duration = repository.getTotalAudioDuration(filePath!!)
                                 )
                             )
                         }
+                        _events.send(CreateEvent.OnNavigateToTopics)
                     }
                 }
             }
