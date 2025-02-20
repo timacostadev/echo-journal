@@ -22,6 +22,7 @@ fun ExpandableDropDown(
     expanded: Boolean = false,
     focusable: Boolean = false,
     content: @Composable () -> Unit,
+    onDismiss: () -> Unit = {},
 ) {
     AnimatedVisibility(
         visible = expanded,
@@ -30,7 +31,7 @@ fun ExpandableDropDown(
     ) {
         Popup(
             onDismissRequest = {
-                //TODO
+                onDismiss()
             },
             properties = PopupProperties(focusable = focusable),
         ) {

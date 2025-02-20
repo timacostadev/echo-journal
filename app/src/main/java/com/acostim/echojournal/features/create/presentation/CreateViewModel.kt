@@ -7,10 +7,10 @@ import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.data.CreateRepository
+import com.acostim.echojournal.features.create.domain.SelectableMood
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateEvent
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
-import com.acostim.echojournal.features.create.presentation.state.SelectableMood
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -142,11 +142,14 @@ class CreateViewModel(
                 _uiState.update { it.copy(isPlaying = action.isPlaying) }
                 filePath?.let { filePath ->
                     if (action.isPlaying) {
-                        repository.playAudio(path = filePath, onComplete = {
-                            _uiState.update { it.copy(isPlaying = false) }
-                        })
+                        repository.playAudio(
+                            path = filePath,
+                            onComplete = {
+                                _uiState.update { it.copy(isPlaying = false) }
+                            }
+                        )
                     } else {
-                        //repository.stopAudio(it)
+                        //repository.pauseAudio(it)
                     }
                 }
             }
@@ -163,7 +166,8 @@ class CreateViewModel(
                     it.copy(
                         selectedTopics = it.selectedTopics.toMutableList().apply {
                             add(action.topic)
-                        })
+                        }
+                    )
                 }
             }
 
@@ -187,7 +191,11 @@ class CreateViewModel(
                     repository.topics.collect { topics ->
                         _uiState.update {
                             it.copy(
-                                selectedTopics = it.selectedTopics.filter { topic -> topics.contains(topic) }
+                                selectedTopics = it.selectedTopics.filter { topic ->
+                                    topics.contains(
+                                        topic
+                                    )
+                                }
                             )
                         }
                     }
@@ -200,12 +208,18 @@ class CreateViewModel(
                 }
             }
 
-            is CreateAction.OnDismissMoodEntry -> {
-                filePath?.let {
-                    repository.deleteAudioFile(it)
-                }
+            is CreateAction.OnShowExitDialog -> {
+                _uiState.update { it.copy(shouldShowExitDialog = action.show) }
+            }
 
+            is CreateAction.OnExitScreen -> {
                 viewModelScope.launch {
+                    _uiState.update { it.copy(shouldShowExitDialog = false) }
+
+                    filePath?.let {
+                        repository.deleteAudioFile(it)
+                    }
+
                     _events.send(CreateEvent.OnNavigateBack)
                 }
             }

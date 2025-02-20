@@ -37,6 +37,7 @@ import com.acostim.echojournal.features.common.ObserveAsEvent
 import com.acostim.echojournal.features.create.presentation.components.AddMoodSection
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar
 import com.acostim.echojournal.features.create.presentation.components.DescriptionTextField
+import com.acostim.echojournal.features.create.presentation.components.ExitDialog
 import com.acostim.echojournal.features.create.presentation.components.MoodSelector
 import com.acostim.echojournal.features.create.presentation.components.TopicChip
 import com.acostim.echojournal.features.create.presentation.components.TopicIcon
@@ -87,10 +88,23 @@ fun CreateRoute(
     Scaffold(
         topBar = {
             CreateTopBar(
-                onNavigateUp = onNavigateUp,
-            )
+                onNavigateUp = {
+                    viewModel.onAction(CreateAction.OnShowExitDialog(true))
+                })
         },
     ) { innerPadding ->
+
+        if (uiState.shouldShowExitDialog) {
+            ExitDialog(
+                onDismiss = {
+                    viewModel.onAction(CreateAction.OnShowExitDialog(false))
+                },
+                onConfirm = {
+                    viewModel.onAction(CreateAction.OnExitScreen)
+                }
+            )
+        }
+
         CreateScreen(
             modifier = Modifier.padding(innerPadding),
             uiState = uiState,
@@ -218,7 +232,7 @@ fun CreateScreen(
                         contentColor = Primary_30
                     ),
                     onClick = {
-                        onAction(CreateAction.OnDismissMoodEntry)
+                        onAction(CreateAction.OnShowExitDialog(true))
                     }) {
                     Text(stringResource(R.string.cancel))
                 }

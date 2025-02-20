@@ -48,9 +48,11 @@ fun TopicSection(
             content = {
                 topics.forEach {
                     Row(
-                        Modifier.padding(horizontal = 12.dp, vertical = 8.dp).clickable {
-                            onSelectTopic(it)
-                        },
+                        Modifier
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                            .clickable {
+                                onSelectTopic(it)
+                            },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {

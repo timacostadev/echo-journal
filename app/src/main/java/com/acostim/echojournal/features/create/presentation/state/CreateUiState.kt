@@ -1,9 +1,7 @@
 package com.acostim.echojournal.features.create.presentation.state
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
-import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
+import com.acostim.echojournal.features.create.domain.SelectableMood
 
 data class CreateUiState(
     val title: String = "",
@@ -16,15 +14,7 @@ data class CreateUiState(
     val description: String = "",
     val isMoodSelectorVisible: Boolean = false,
     val availableMoods: List<SelectableMood> = emptyList(),
-    val selectedMood: SelectableMood? = null
+    val selectedMood: SelectableMood? = null,
+    val shouldShowExitDialog: Boolean = false
 )
-
-data class SelectableMood(
-    val type: MoodType,
-    @DrawableRes val offImage: Int,
-    @DrawableRes val onImage: Int,
-    @StringRes val title: Int,
-) {
-    fun isSelected(type: MoodType?): Boolean = this.type == type
-}
 
