@@ -200,7 +200,7 @@ fun CreateScreen(
                         onAction(CreateAction.AddNewTopicToSelection(it))
                     },
                     onAddNewTopic = { newTopicName ->
-                        onAction(CreateAction.AddNewTopic(newTopicName))
+                        onAction(CreateAction.AddNewTopicToDatabase(newTopicName))
                     }
                 )
             }

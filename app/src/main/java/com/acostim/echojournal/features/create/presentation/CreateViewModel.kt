@@ -41,38 +41,21 @@ class CreateViewModel(
     val events = _events.receiveAsFlow()
 
     private var filePath: String? = null
+
     private val availableMoods = listOf(
+        MoodType.STRESSED to R.string.stressed,
+        MoodType.SAD to R.string.sad,
+        MoodType.NEUTRAL to R.string.neutral,
+        MoodType.PEACEFUL to R.string.peaceful,
+        MoodType.EXCITED to R.string.excited
+    ).map { (type, title) ->
         SelectableMood(
-            type = MoodType.STRESSED,
-            offImage = R.drawable.mood_stressed_active_off,
-            onImage = R.drawable.mood_stressed_active_on,
-            title = R.string.stressed,
-        ),
-        SelectableMood(
-            type = MoodType.SAD,
-            offImage = R.drawable.mood_sad_active_off,
-            onImage = R.drawable.mood_sad_active_on,
-            title = R.string.sad,
-        ),
-        SelectableMood(
-            type = MoodType.NEUTRAL,
-            offImage = R.drawable.mood_neutral_active_off,
-            onImage = R.drawable.mood_neutral_active_on,
-            title = R.string.neutral,
-        ),
-        SelectableMood(
-            type = MoodType.PEACEFUL,
-            offImage = R.drawable.mood_peaceful_active_off,
-            onImage = R.drawable.mood_peaceful_active_on,
-            title = R.string.peaceful,
-        ),
-        SelectableMood(
-            type = MoodType.EXCITED,
-            offImage = R.drawable.mood_excited_off,
-            onImage = R.drawable.mood_excited_active_on,
-            title = R.string.excited,
+            type = type,
+            offImage = getOffImage(type),
+            onImage = getOnImage(type),
+            title = title
         )
-    )
+    }
 
     private var isPlaying = false
 
@@ -109,167 +92,122 @@ class CreateViewModel(
 
     fun onAction(action: CreateAction) {
         when (action) {
-            is CreateAction.OnMoodSelection -> {
-                _uiState.update { it.copy(newTopicName = "") }
-                _uiState.update { it.copy(isMoodSelectorVisible = action.isVisible) }
+            is CreateAction.OnMoodSelection -> updateMoodSelection(action.isVisible)
+            is CreateAction.OnSelectedMood -> _uiState.update { it.copy(selectedMood = action.mood) }
+            CreateAction.OnConfirmMood -> _uiState.update { it.copy(isMoodSelectorVisible = false) }
+            is CreateAction.UpdateTitle -> _uiState.update { it.copy(title = action.text) }
+            is CreateAction.PlayPauseAudio -> togglePlayPause()
+            is CreateAction.UpdateNewTopicName -> _uiState.update { it.copy(newTopicName = action.topicName) }
+            is CreateAction.AddNewTopicToSelection -> addNewTopic(action.topic)
+            is CreateAction.AddNewTopicToDatabase -> addNewTopicToDatabase(action.topicName)
+            is CreateAction.DeleteTopic -> deleteTopic(action.topic)
+            is CreateAction.UpdateDescription -> _uiState.update { it.copy(description = action.description) }
+            is CreateAction.OnShowExitDialog -> _uiState.update { it.copy(shouldShowExitDialog = action.show) }
+            is CreateAction.OnExitScreen -> exitScreen()
+            is CreateAction.OnSaveMoodEntry -> saveMoodEntry()
+        }
+    }
 
-                if (!action.isVisible) {
-                    _uiState.update { it.copy(selectedMood = null) }
-                }
-            }
+    private fun updateMoodSelection(isVisible: Boolean) {
+        _uiState.update {
+            it.copy(
+                newTopicName = "",
+                isMoodSelectorVisible = isVisible,
+                selectedMood = if (!isVisible) null else it.selectedMood
+            )
+        }
+    }
 
-            is CreateAction.OnSelectedMood -> {
-                _uiState.update {
-                    it.copy(
-                        selectedMood = action.mood
-                    )
-                }
-            }
-
-            CreateAction.OnConfirmMood -> {
-                _uiState.update {
-                    it.copy(
-                        isMoodSelectorVisible = false
-                    )
-                }
-            }
-
-            is CreateAction.UpdateTitle -> {
-                _uiState.update {
-                    it.copy(title = action.text)
-                }
-            }
-
-            is CreateAction.PlayPauseAudio -> {
-                isPlaying = !isPlaying
-                _uiState.update { it.copy(isPlaying = isPlaying) }
-                filePath?.let { filePath ->
-                    if (isPlaying) {
-                        repository.playAudio(
-                            path = filePath,
-                            onComplete = {
-                                isPlaying = false
-                                _uiState.update { it.copy(isPlaying = isPlaying) }
-                            }
-                        )
-                    } else {
-                        isPlaying = false
-                        repository.pauseAudio()
-                        _uiState.update { it.copy(isPlaying = isPlaying) }
-                    }
-                }
-            }
-
-            is CreateAction.UpdateNewTopicName -> {
-                _uiState.update {
-                    it.copy(newTopicName = action.topicName)
-                }
-            }
-
-            is CreateAction.AddNewTopicToSelection -> {
-                _uiState.update { it.copy(newTopicName = "") }
-                _uiState.update {
-                    it.copy(
-                        selectedTopics = it.selectedTopics.toMutableList().apply {
-                            add(action.topic)
-                        }
-                    )
-                }
-            }
-
-            is CreateAction.AddNewTopic -> {
-                viewModelScope.launch {
-                    repository.upsertTopic(Topic(name = action.topicName))
-                    _uiState.update { it.copy(newTopicName = "") }
-                    _uiState.update {
-                        it.copy(
-                            selectedTopics = it.selectedTopics.toMutableList().apply {
-                                add(Topic(name = action.topicName))
-                            }
-                        )
-                    }
-                }
-            }
-
-            is CreateAction.DeleteTopic -> {
-                viewModelScope.launch {
-                    repository.deleteTopic(action.topic)
-                    repository.topics.collect { topics ->
-                        _uiState.update {
-                            it.copy(
-                                selectedTopics = it.selectedTopics.filter { topic ->
-                                    topics.contains(
-                                        topic
-                                    )
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-
-            is CreateAction.UpdateDescription -> {
-                _uiState.update {
-                    it.copy(description = action.description)
-                }
-            }
-
-            is CreateAction.OnShowExitDialog -> {
-                _uiState.update { it.copy(shouldShowExitDialog = action.show) }
-            }
-
-            is CreateAction.OnExitScreen -> {
-                viewModelScope.launch {
-                    _uiState.update { it.copy(shouldShowExitDialog = false) }
-
-                    filePath?.let {
-                        repository.deleteAudioFile(it)
-                    }
-
-                    _events.send(CreateEvent.OnNavigateBack)
-                }
-            }
-
-            is CreateAction.OnSaveMoodEntry -> {
-                viewModelScope.launch {
-                    if (validateInputs(
-                            title = _uiState.value.title,
-                            description = _uiState.value.description,
-                            moodType = _uiState.value.selectedMood?.type,
-                            topics = _uiState.value.allTopics
-                        )
-                    ) {
-                        filePath?.let {
-                            repository.upsertMoodRecordings(
-                                MoodRecording(
-                                    path = filePath!!,
-                                    title = _uiState.value.title,
-                                    description = _uiState.value.description,
-                                    mood = _uiState.value.selectedMood!!.type,
-                                    topics = _uiState.value.allTopics,
-                                    createdAt = System.currentTimeMillis(),
-                                    duration = repository.getTotalAudioDuration(filePath!!)
-                                )
-                            )
-                        }
-                        _events.send(CreateEvent.OnNavigateToTopics)
-                    }
-                }
+    private fun togglePlayPause() {
+        isPlaying = !isPlaying
+        _uiState.update { it.copy(isPlaying = isPlaying) }
+        filePath?.let {
+            if (isPlaying) {
+                repository.playAudio(it) { resetPlayingState() }
+            } else {
+                repository.pauseAudio()
+                resetPlayingState()
             }
         }
     }
 
-    private fun validateInputs(
-        title: String,
-        description: String,
-        moodType: MoodType?,
-        topics: List<Topic>
-    ): Boolean {
-        val isTitleValid = title.isNotBlank()
-        val isDescriptionValid = description.isNotBlank()
-        val isMoodTypeValid = moodType != null
-        val isTopicsValid = topics.isNotEmpty()
+    private fun resetPlayingState() {
+        isPlaying = false
+        _uiState.update { it.copy(isPlaying = isPlaying) }
+    }
 
-        return isTitleValid && isDescriptionValid && isMoodTypeValid && isTopicsValid
+    private fun addNewTopic(topic: Topic) {
+        _uiState.update {
+            it.copy(
+                newTopicName = "",
+                selectedTopics = it.selectedTopics + topic
+            )
+        }
+    }
+
+    private fun addNewTopicToDatabase(topicName: String) {
+        viewModelScope.launch {
+            val topic = Topic(name = topicName)
+            repository.upsertTopic(topic)
+            addNewTopic(topic)
+        }
+    }
+
+    private fun deleteTopic(topic: Topic) {
+        viewModelScope.launch {
+            repository.deleteTopic(topic)
+            repository.topics.collect { topics ->
+                _uiState.update { it.copy(selectedTopics = it.selectedTopics.filter { it in topics }) }
+            }
+        }
+    }
+
+    private fun exitScreen() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(shouldShowExitDialog = false) }
+            filePath?.let { repository.deleteAudioFile(it) }
+            _events.send(CreateEvent.OnNavigateBack)
+        }
+    }
+
+    private fun saveMoodEntry() {
+        viewModelScope.launch {
+            if (validateInputs()) {
+                filePath?.let {
+                    repository.upsertMoodRecordings(
+                        MoodRecording(
+                            path = it,
+                            title = _uiState.value.title,
+                            description = _uiState.value.description,
+                            mood = _uiState.value.selectedMood!!.type,
+                            topics = _uiState.value.allTopics,
+                            createdAt = System.currentTimeMillis(),
+                            duration = repository.getTotalAudioDuration(it)
+                        )
+                    )
+                }
+                _events.send(CreateEvent.OnNavigateToTopics)
+            }
+        }
+    }
+
+    private fun validateInputs(): Boolean = with(_uiState.value) {
+        title.isNotBlank() && description.isNotBlank() && selectedMood?.type != null && allTopics.isNotEmpty()
+    }
+
+    private fun getOffImage(type: MoodType): Int = when (type) {
+        MoodType.STRESSED -> R.drawable.mood_stressed_active_off
+        MoodType.SAD -> R.drawable.mood_sad_active_off
+        MoodType.NEUTRAL -> R.drawable.mood_neutral_active_off
+        MoodType.PEACEFUL -> R.drawable.mood_peaceful_active_off
+        MoodType.EXCITED -> R.drawable.mood_excited_off
+    }
+
+    private fun getOnImage(type: MoodType): Int = when (type) {
+        MoodType.STRESSED -> R.drawable.mood_stressed_active_on
+        MoodType.SAD -> R.drawable.mood_sad_active_on
+        MoodType.NEUTRAL -> R.drawable.mood_neutral_active_on
+        MoodType.PEACEFUL -> R.drawable.mood_peaceful_active_on
+        MoodType.EXCITED -> R.drawable.mood_excited_active_on
     }
 }
