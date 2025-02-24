@@ -28,39 +28,18 @@ class HomeViewModel(
     private var newRecordingPath: String? = null
 
     init {
-        repository.elapsedRecordingTime.onEach { duration ->
-            _uiState.update {
-                it.copy(recordingDuration = duration)
-            }
-        }.launchIn(viewModelScope)
+        repository.elapsedRecordingTime
+            .onEach { duration -> _uiState.update { it.copy(recordingDuration = duration) } }
+            .launchIn(viewModelScope)
     }
 
     fun onAction(action: HomeAction) {
         when (action) {
-            HomeAction.OnStartRecording -> {
-                startRecording()
-            }
-
-            HomeAction.OnPauseRecording -> {
-                pauseRecording()
-            }
-
-            HomeAction.OnResumeRecording -> {
-                resumeRecording()
-            }
-
-            HomeAction.OnStopRecording -> {
-                viewModelScope.launch {
-                    newRecordingPath = stopRecording()
-                    newRecordingPath?.let {
-                        _events.send(HomeEvent.OnNavigateToCreateMood(it))
-                    }
-                }
-            }
-
-            is HomeAction.OnToggleBottomSheet -> {
-                _uiState.update { it.copy(onToggleBottomSheet = action.isShown) }
-            }
+            HomeAction.OnStartRecording -> startRecording()
+            HomeAction.OnPauseRecording -> pauseRecording()
+            HomeAction.OnResumeRecording -> resumeRecording()
+            HomeAction.OnStopRecording -> stopRecordingAndNavigate()
+            is HomeAction.OnToggleBottomSheet -> toggleBottomSheet(action.isShown)
         }
     }
 
@@ -73,28 +52,31 @@ class HomeViewModel(
 
     private fun pauseRecording() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(recordingState = RecordingState.Paused)
             repository.pauseMoodRecording()
+            _uiState.update { it.copy(recordingState = RecordingState.Paused) }
         }
     }
 
     private fun resumeRecording() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(recordingState = RecordingState.Recording)
             repository.resumeMoodRecording()
+            _uiState.update { it.copy(recordingState = RecordingState.Recording) }
         }
     }
 
-    private fun stopRecording(): String? {
+    private fun stopRecordingAndNavigate() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(recordingState = RecordingState.Idle)
+            newRecordingPath = repository.stopMoodRecording()
+            newRecordingPath?.let { _events.send(HomeEvent.OnNavigateToCreateMood(it)) }
+            _uiState.update { it.copy(recordingState = RecordingState.Idle, onToggleBottomSheet = false) }
         }
-        return repository.stopMoodRecording()
+    }
+
+    private fun toggleBottomSheet(isShown: Boolean) {
+        _uiState.update { it.copy(onToggleBottomSheet = isShown) }
     }
 
     fun playRecording(path: String) {
-        viewModelScope.launch {
-            repository.play(path)
-        }
+        viewModelScope.launch { repository.play(path) }
     }
 }
