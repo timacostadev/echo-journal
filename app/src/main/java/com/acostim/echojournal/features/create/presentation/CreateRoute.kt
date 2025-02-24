@@ -47,6 +47,7 @@ import com.acostim.echojournal.features.create.presentation.state.CreateEvent
 import com.acostim.echojournal.features.create.presentation.state.CreateUiState
 import com.acostim.echojournal.features.home.presentation.components.AudioBar
 import com.acostim.echojournal.features.home.presentation.components.LinearProgressColors
+import com.acostim.echojournal.features.home.presentation.components.getAudioBarColor
 import com.acostim.echojournal.ui.components.SaveButton
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 import com.acostim.echojournal.ui.theme.Mood_Excited_35
@@ -265,66 +266,6 @@ fun CreateScreen(
             }
         }
     }
-}
-
-@Composable
-fun getAudioBarColor(type: MoodType?): LinearProgressColors {
-    return when (type) {
-        MoodType.EXCITED -> {
-            LinearProgressColors(
-                color = Mood_Excited_35,
-                trackColor = Mood_Excited_80,
-                backgroundColor = Mood_Excited_95,
-                iconColor = Mood_Excited_35,
-            )
-        }
-
-        MoodType.PEACEFUL -> {
-            LinearProgressColors(
-                color = Mood_Peaceful_35,
-                trackColor = Mood_Peaceful_80,
-                backgroundColor = Mood_Peaceful_95,
-                iconColor = Mood_Peaceful_35,
-            )
-        }
-
-        MoodType.NEUTRAL -> {
-            LinearProgressColors(
-                color = Mood_Neutral_35,
-                trackColor = Mood_Neutral_80,
-                backgroundColor = Mood_Neutral_95,
-                iconColor = Mood_Neutral_35,
-            )
-        }
-
-        MoodType.SAD -> {
-            LinearProgressColors(
-                color = Mood_Sad_35,
-                trackColor = Mood_Sad_80,
-                backgroundColor = Mood_Sad_95,
-                iconColor = Mood_Sad_35,
-            )
-        }
-
-        MoodType.STRESSED -> {
-            LinearProgressColors(
-                color = Mood_Stressed_35,
-                trackColor = Mood_Stressed_80,
-                backgroundColor = Mood_Stressed_95,
-                iconColor = Mood_Stressed_35,
-            )
-        }
-
-        null -> {
-            LinearProgressColors(
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.inversePrimary,
-                backgroundColor = MaterialTheme.colorScheme.inverseOnSurface,
-                iconColor = MaterialTheme.colorScheme.primary,
-            )
-        }
-    }
-
 }
 
 @Preview

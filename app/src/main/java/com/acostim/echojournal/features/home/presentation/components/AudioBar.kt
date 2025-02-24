@@ -29,8 +29,22 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.acostim.echojournal.R
+import com.acostim.echojournal.core.domain.MoodType
+import com.acostim.echojournal.ui.theme.Mood_Excited_35
+import com.acostim.echojournal.ui.theme.Mood_Excited_80
+import com.acostim.echojournal.ui.theme.Mood_Excited_95
+import com.acostim.echojournal.ui.theme.Mood_Neutral_35
+import com.acostim.echojournal.ui.theme.Mood_Neutral_80
+import com.acostim.echojournal.ui.theme.Mood_Neutral_95
+import com.acostim.echojournal.ui.theme.Mood_Peaceful_35
+import com.acostim.echojournal.ui.theme.Mood_Peaceful_80
+import com.acostim.echojournal.ui.theme.Mood_Peaceful_95
 import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
+import com.acostim.echojournal.ui.theme.Mood_Sad_95
+import com.acostim.echojournal.ui.theme.Mood_Stressed_35
+import com.acostim.echojournal.ui.theme.Mood_Stressed_80
+import com.acostim.echojournal.ui.theme.Mood_Stressed_95
 import com.acostim.echojournal.ui.theme.Primary_90
 
 @Composable
@@ -111,6 +125,65 @@ data class LinearProgressColors(
     val backgroundColor: Color,
     val iconColor: Color = color,
 )
+
+@Composable
+fun getAudioBarColor(type: MoodType?): LinearProgressColors {
+    return when (type) {
+        MoodType.EXCITED -> {
+            LinearProgressColors(
+                color = Mood_Excited_35,
+                trackColor = Mood_Excited_80,
+                backgroundColor = Mood_Excited_95,
+                iconColor = Mood_Excited_35,
+            )
+        }
+
+        MoodType.PEACEFUL -> {
+            LinearProgressColors(
+                color = Mood_Peaceful_35,
+                trackColor = Mood_Peaceful_80,
+                backgroundColor = Mood_Peaceful_95,
+                iconColor = Mood_Peaceful_35,
+            )
+        }
+
+        MoodType.NEUTRAL -> {
+            LinearProgressColors(
+                color = Mood_Neutral_35,
+                trackColor = Mood_Neutral_80,
+                backgroundColor = Mood_Neutral_95,
+                iconColor = Mood_Neutral_35,
+            )
+        }
+
+        MoodType.SAD -> {
+            LinearProgressColors(
+                color = Mood_Sad_35,
+                trackColor = Mood_Sad_80,
+                backgroundColor = Mood_Sad_95,
+                iconColor = Mood_Sad_35,
+            )
+        }
+
+        MoodType.STRESSED -> {
+            LinearProgressColors(
+                color = Mood_Stressed_35,
+                trackColor = Mood_Stressed_80,
+                backgroundColor = Mood_Stressed_95,
+                iconColor = Mood_Stressed_35,
+            )
+        }
+
+        null -> {
+            LinearProgressColors(
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.inversePrimary,
+                backgroundColor = MaterialTheme.colorScheme.inverseOnSurface,
+                iconColor = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
 
 @Preview(showBackground = true)
 @Composable

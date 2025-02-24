@@ -26,8 +26,16 @@ import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
+import com.acostim.echojournal.ui.theme.Mood_Excited_35
+import com.acostim.echojournal.ui.theme.Mood_Excited_80
+import com.acostim.echojournal.ui.theme.Mood_Neutral_35
+import com.acostim.echojournal.ui.theme.Mood_Neutral_80
+import com.acostim.echojournal.ui.theme.Mood_Peaceful_35
+import com.acostim.echojournal.ui.theme.Mood_Peaceful_80
 import com.acostim.echojournal.ui.theme.Mood_Sad_35
 import com.acostim.echojournal.ui.theme.Mood_Sad_80
+import com.acostim.echojournal.ui.theme.Mood_Stressed_35
+import com.acostim.echojournal.ui.theme.Mood_Stressed_80
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
 import com.acostim.echojournal.ui.theme.Primary_90
 import com.acostim.echojournal.utils.toFormattedDuration
@@ -43,110 +51,103 @@ fun MoodEntryComponent(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min),
+        modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
         verticalAlignment = Alignment.Top,
     ) {
-        // Ensure full width
-        Column(
-            modifier =
-                Modifier
-                    .width(48.dp)
-                    .fillMaxHeight(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            if (showConnectingLineAbove) {
-                VerticalDivider(
-                    color = Neutral_Variant_90,
-                    modifier =
-                        Modifier
-                            .width(1.dp)
-                            .height(16.dp),
-                )
-            } else {
-                Spacer(Modifier.height(16.dp))
-            }
-
-            Image(
-                painter = painterResource(R.drawable.mood_sad_active_on),
-                contentDescription = "Timeline Icon",
-                modifier = Modifier.size(24.dp),
-            )
-
-            if (showConnectingLineBelow) {
-                VerticalDivider(
-                    color = Neutral_Variant_90,
-                    modifier =
-                        Modifier
-                            .width(1.dp)
-                            .weight(1f),
-                )
-            }
-        }
+        MoodTimeline(showConnectingLineAbove, showConnectingLineBelow, moodRecording.mood)
 
         Card(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         ) {
             Column(Modifier.padding(16.dp)) {
-                Row {
-                    Text(
-                        text = moodRecording.title,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-
-                    Spacer(Modifier.weight(1f))
-
-                    Text(moodRecording.createdAt.toHourFormat())
-                }
-
+                MoodEntryHeader(moodRecording)
                 Spacer(Modifier.height(8.dp))
-
-                AudioBar(
-                    isPlaying = true,
-                    progress =
-                        if (moodRecording.duration > 0) {
-                            (elapsedPlayingTime.toFloat() / moodRecording.duration).coerceIn(0f, 1f)
-                        } else {
-                            0f
-                        },
-                    elapsedTime = elapsedPlayingTime.toFormattedDuration(),
-                    totalDuration = moodRecording.duration.toHourFormat(),
-                    linearProgressColor =
-                        LinearProgressColors(
-                            color = Mood_Sad_35,
-                            trackColor = Mood_Sad_80,
-                            backgroundColor = Primary_90,
-                            iconColor = Mood_Sad_35,
-                        ),
-                    onPlay = {
-                        onPlayRecording(moodRecording.path)
-                    },
-                )
+                MoodAudioBar(moodRecording, elapsedPlayingTime, onPlayRecording)
             }
         }
     }
+}
+
+@Composable
+private fun MoodTimeline(
+    showAbove: Boolean,
+    showBelow: Boolean,
+    moodType: MoodType
+) {
+    Column(
+        modifier = Modifier.width(48.dp).fillMaxHeight(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (showAbove) ConnectingLine()
+        Image(
+            painter = getMoodImage(moodType),
+            contentDescription = "Mood Icon",
+            modifier = Modifier.size(24.dp),
+        )
+        if (showBelow) ConnectingLine(modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ConnectingLine(modifier: Modifier = Modifier.height(16.dp)) {
+    VerticalDivider(
+        color = Neutral_Variant_90,
+        modifier = modifier.width(1.dp),
+    )
+}
+
+@Composable
+private fun MoodEntryHeader(moodRecording: MoodRecording) {
+    Row {
+        Text(
+            text = moodRecording.title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(Modifier.weight(1f))
+        Text(moodRecording.createdAt.toHourFormat(), color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
+private fun MoodAudioBar(
+    moodRecording: MoodRecording,
+    elapsedPlayingTime: Long,
+    onPlayRecording: (String) -> Unit
+) {
+    AudioBar(
+        isPlaying = true,
+        progress = (elapsedPlayingTime.toFloat() / moodRecording.duration).coerceIn(0f, 1f),
+        elapsedTime = elapsedPlayingTime.toFormattedDuration(),
+        totalDuration = moodRecording.duration.toHourFormat(),
+        linearProgressColor = getAudioBarColor(moodRecording.mood),
+        onPlay = { onPlayRecording(moodRecording.path) },
+    )
+}
+
+@Composable
+private fun getMoodImage(moodType: MoodType) = when (moodType) {
+    MoodType.STRESSED -> painterResource(R.drawable.mood_stressed_active_on)
+    MoodType.SAD -> painterResource(R.drawable.mood_sad_active_on)
+    MoodType.PEACEFUL -> painterResource(R.drawable.mood_peaceful_active_on)
+    MoodType.NEUTRAL -> painterResource(R.drawable.mood_neutral_active_on)
+    MoodType.EXCITED -> painterResource(R.drawable.mood_excited_active_on)
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun PreviewMoodEntryCard() {
     MoodEntryComponent(
-        moodRecording =
-            MoodRecording(
-                path = "",
-                title = "montes",
-                description = "montes",
-                mood = MoodType.SAD,
-                topics = listOf(),
-                createdAt = 8428,
-                duration = 8428,
-            ),
+        moodRecording = MoodRecording(
+            path = "",
+            title = "Montes",
+            description = "Montes",
+            mood = MoodType.SAD,
+            topics = listOf(),
+            createdAt = 8428,
+            duration = 8428,
+        ),
         elapsedPlayingTime = 8428,
         onPlayRecording = {},
     )

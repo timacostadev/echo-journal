@@ -31,6 +31,12 @@ class HomeViewModel(
         repository.elapsedRecordingTime
             .onEach { duration -> _uiState.update { it.copy(recordingDuration = duration) } }
             .launchIn(viewModelScope)
+
+        viewModelScope.launch {
+            repository.getMoodRecordings().collect { recordings ->
+                _uiState.update { it.copy(recordings = recordings) }
+            }
+        }
     }
 
     fun onAction(action: HomeAction) {
@@ -68,7 +74,12 @@ class HomeViewModel(
         viewModelScope.launch {
             newRecordingPath = repository.stopMoodRecording()
             newRecordingPath?.let { _events.send(HomeEvent.OnNavigateToCreateMood(it)) }
-            _uiState.update { it.copy(recordingState = RecordingState.Idle, onToggleBottomSheet = false) }
+            _uiState.update {
+                it.copy(
+                    recordingState = RecordingState.Idle,
+                    onToggleBottomSheet = false
+                )
+            }
         }
     }
 
