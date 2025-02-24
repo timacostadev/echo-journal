@@ -157,7 +157,11 @@ class CreateViewModel(
         viewModelScope.launch {
             repository.deleteTopic(topic)
             repository.topics.collect { topics ->
-                _uiState.update { it.copy(selectedTopics = it.selectedTopics.filter { it in topics }) }
+                _uiState.update {
+                    it.copy(selectedTopics = it.selectedTopics.filter { topic ->
+                        topic in topics
+                    })
+                }
             }
         }
     }
