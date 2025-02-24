@@ -74,6 +74,8 @@ class CreateViewModel(
         )
     )
 
+    private var isPlaying = false
+
     fun onArgumentReceived(arg: String) {
         filePath = arg
     }
@@ -139,17 +141,21 @@ class CreateViewModel(
             }
 
             is CreateAction.PlayPauseAudio -> {
-                _uiState.update { it.copy(isPlaying = action.isPlaying) }
+                isPlaying = !isPlaying
+                _uiState.update { it.copy(isPlaying = isPlaying) }
                 filePath?.let { filePath ->
-                    if (action.isPlaying) {
+                    if (isPlaying) {
                         repository.playAudio(
                             path = filePath,
                             onComplete = {
-                                _uiState.update { it.copy(isPlaying = false) }
+                                isPlaying = false
+                                _uiState.update { it.copy(isPlaying = isPlaying) }
                             }
                         )
                     } else {
-                        //repository.pauseAudio(it)
+                        isPlaying = false
+                        repository.pauseAudio()
+                        _uiState.update { it.copy(isPlaying = isPlaying) }
                     }
                 }
             }

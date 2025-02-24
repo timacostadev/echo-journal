@@ -161,7 +161,7 @@ fun CreateScreen(
                 totalDuration = uiState.totalDuration.toFormattedDuration(),
                 linearProgressColor = getAudioBarColor(uiState.selectedMood?.type),
                 onPlay = {
-                    onAction(CreateAction.PlayPauseAudio(isPlaying = true))
+                    onAction(CreateAction.PlayPauseAudio)
                 },
             )
 

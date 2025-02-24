@@ -4,7 +4,7 @@ import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.domain.SelectableMood
 
 sealed interface CreateAction {
-    data class PlayPauseAudio(val isPlaying: Boolean): CreateAction
+    data object PlayPauseAudio: CreateAction
     data class UpdateTitle(val text: String): CreateAction
     data class UpdateNewTopicName(val topicName: String): CreateAction
     data class AddNewTopicToSelection(val topic: Topic): CreateAction

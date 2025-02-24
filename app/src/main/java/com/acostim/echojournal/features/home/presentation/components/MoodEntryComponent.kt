@@ -108,7 +108,7 @@ fun MoodEntryComponent(
                 Spacer(Modifier.height(8.dp))
 
                 AudioBar(
-                    isPlaying = false,
+                    isPlaying = true,
                     progress =
                         if (moodRecording.duration > 0) {
                             (elapsedPlayingTime.toFloat() / moodRecording.duration).coerceIn(0f, 1f)

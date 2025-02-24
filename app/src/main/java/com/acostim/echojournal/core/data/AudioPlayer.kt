@@ -18,6 +18,8 @@ import androidx.core.net.toUri
 interface AudioPlayerContract {
     fun play(audioFilePath: String, onComplete: () -> Unit)
 
+    fun pause()
+
     fun stop()
 
     val elapsedTimeFlow: Flow<Long>
@@ -32,6 +34,8 @@ class AudioPlayer(
     override val elapsedTimeFlow: StateFlow<Long> = _elapsedTimeFlow
     private var elapsedTimeJob: Job? = null
     private var onCompleteCallback: (() -> Unit)? = null
+    private var isPaused: Boolean = false
+    private var pausedPosition: Long = 0L
 
     init {
         exoPlayer.addListener(
@@ -45,15 +49,15 @@ class AudioPlayer(
                         }
 
                         Player.STATE_ENDED -> {
-                            stopUpdatingElapsedTime()
+                            stopUpdatingElapsedTime(reset = true)
                             onCompleteCallback?.invoke()
                         }
                     }
                 }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    if (!isPlaying) {
-                        stopUpdatingElapsedTime()
+                    if (!isPlaying && !isPaused) {
+                        stopUpdatingElapsedTime(reset = false)
                     }
                 }
             },
@@ -69,12 +73,26 @@ class AudioPlayer(
         exoPlayer.apply {
             setMediaItem(mediaItem)
             prepare()
+            seekTo(pausedPosition)
             play()
+        }
+        isPaused = false
+    }
+
+    override fun pause() {
+        if (exoPlayer.isPlaying) {
+            pausedPosition = exoPlayer.currentPosition
+            exoPlayer.pause()
+            isPaused = true
+            stopUpdatingElapsedTime(reset = false)
         }
     }
 
     override fun stop() {
         exoPlayer.stop()
+        pausedPosition = 0L
+        isPaused = false
+        stopUpdatingElapsedTime(reset = true)
     }
 
     private fun startUpdatingElapsedTime() {
@@ -87,8 +105,10 @@ class AudioPlayer(
             }
     }
 
-    private fun stopUpdatingElapsedTime() {
+    private fun stopUpdatingElapsedTime(reset: Boolean) {
         elapsedTimeJob?.cancel()
-        _elapsedTimeFlow.value = 0L
+        if (reset) {
+            _elapsedTimeFlow.value = 0L
+        }
     }
 }

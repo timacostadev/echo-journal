@@ -12,16 +12,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,7 +40,7 @@ fun AudioBar(
     elapsedTime: String,
     totalDuration: String,
     linearProgressColor: LinearProgressColors,
-    onPlay: (Boolean) -> Unit,
+    onPlay: () -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -60,11 +57,11 @@ fun AudioBar(
         ) {
             IconButton(
                 onClick = {
-                    onPlay(isPlaying)
+                    onPlay()
                 },
                 modifier = Modifier.size(24.dp),
             ) {
-                androidx.compose.material3.Icon(
+                Icon(
                     tint = linearProgressColor.iconColor,
                     imageVector =
                         if (isPlaying) {
@@ -118,9 +115,8 @@ data class LinearProgressColors(
 @Preview(showBackground = true)
 @Composable
 private fun AudioBarPreview() {
-    var isPlaying by remember { mutableStateOf(false) }
     AudioBar(
-        isPlaying = isPlaying,
+        isPlaying = false,
         progress = 0.5f,
         elapsedTime = "00:00",
         totalDuration = "12:30",
@@ -131,8 +127,6 @@ private fun AudioBarPreview() {
                 backgroundColor = Primary_90,
                 iconColor = Mood_Sad_35,
             ),
-        onPlay = {
-            isPlaying = !isPlaying
-        },
+        onPlay = {},
     )
 }
