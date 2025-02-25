@@ -2,8 +2,11 @@ package com.acostim.echojournal.features.home.presentation.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.acostim.echojournal.R
+import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.features.home.data.HomeRepository
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
+import com.acostim.echojournal.features.home.presentation.model.SelectableMood
 import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
 import com.acostim.echojournal.features.home.presentation.state.HomeAction
 import com.acostim.echojournal.features.home.presentation.state.HomeEvent
@@ -20,7 +23,15 @@ import kotlinx.coroutines.launch
 class HomeViewModel(
     private val repository: HomeRepository,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(HomeUiState())
+    private val moods = listOf(
+        SelectableMood(MoodType.EXCITED, R.drawable.mood_excited_active_on, R.string.excited),
+        SelectableMood(MoodType.PEACEFUL, R.drawable.mood_peaceful_active_on, R.string.peaceful),
+        SelectableMood(MoodType.NEUTRAL, R.drawable.mood_neutral_active_on, R.string.neutral),
+        SelectableMood(MoodType.SAD, R.drawable.mood_sad_active_on, R.string.sad),
+        SelectableMood(MoodType.STRESSED, R.drawable.mood_stressed_active_on, R.string.stressed)
+    )
+
+    private val _uiState = MutableStateFlow(HomeUiState(moods = moods))
     val uiState: StateFlow<HomeUiState> = _uiState
 
     private val _events: Channel<HomeEvent> = Channel()
@@ -58,6 +69,7 @@ class HomeViewModel(
     fun onAction(action: HomeAction) {
         when (action) {
             HomeAction.OnToggleAllMoodsFilter -> toggleAllMoodsFilter()
+            is HomeAction.OnSelectMood -> selectMood(action.mood)
             HomeAction.OnToggleAllTopicsFilter -> toggleAllTopicsFilter()
             is HomeAction.OnSelectTopic -> selectTopic(action.topic)
             HomeAction.OnStartRecording -> startRecording()
@@ -74,6 +86,19 @@ class HomeViewModel(
                 isAllMoodsFilterOpen = !it.isAllMoodsFilterOpen,
                 isAllTopicsFilterOpen = false
             )
+        }
+    }
+
+    private fun selectMood(mood: SelectableMood) {
+        _uiState.update {
+            it.copy(
+                moods = it.moods.map { selectableMood ->
+                    if (selectableMood.moodType == mood.moodType) {
+                        selectableMood.copy(isSelected = !selectableMood.isSelected)
+                    } else {
+                        selectableMood
+                    }
+                })
         }
     }
 

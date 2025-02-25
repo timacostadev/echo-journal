@@ -29,7 +29,7 @@ import com.acostim.echojournal.ui.theme.Secondary_95
 import com.acostim.echojournal.ui.theme.Surface_Tint_5
 
 @Composable
-fun AllTopicsFilterCard(
+fun AllTopicsExpandableFilter(
     expanded: Boolean,
     topics: List<SelectableTopic>,
     onSelectTopic: (SelectableTopic) -> Unit,
@@ -90,7 +90,7 @@ fun AllTopicsFilterCard(
 @Preview(showBackground = true)
 @Composable
 private fun PreviewAllTopicsFilterCard() {
-    AllTopicsFilterCard(
+    AllTopicsExpandableFilter(
         expanded = true,
         topics = listOf(
             SelectableTopic(topic = Topic(name = "Technology"), isSelected = false),

@@ -4,7 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.acostim.echojournal.core.domain.MoodType
 
-data class SelectableMood(
+data class MoodChoice(
     val type: MoodType,
     @DrawableRes val offImage: Int,
     @DrawableRes val onImage: Int,

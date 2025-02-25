@@ -2,9 +2,11 @@ package com.acostim.echojournal.features.home.presentation.state
 
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
+import com.acostim.echojournal.features.home.presentation.model.SelectableMood
 import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
 
 data class HomeUiState(
+    val moods: List<SelectableMood> = emptyList(),
     val isAllMoodsFilterOpen: Boolean = false,
     val topics: List<SelectableTopic> = emptyList(),
     val isAllTopicsFilterOpen: Boolean = false,

@@ -1,7 +1,7 @@
 package com.acostim.echojournal.features.create.presentation.state
 
 import com.acostim.echojournal.core.domain.Topic
-import com.acostim.echojournal.features.create.presentation.model.SelectableMood
+import com.acostim.echojournal.features.create.presentation.model.MoodChoice
 
 data class CreateUiState(
     val title: String = "",
@@ -13,8 +13,8 @@ data class CreateUiState(
     val isPlaying: Boolean = false,
     val description: String = "",
     val isMoodSelectorVisible: Boolean = false,
-    val availableMoods: List<SelectableMood> = emptyList(),
-    val selectedMood: SelectableMood? = null,
+    val availableMoods: List<MoodChoice> = emptyList(),
+    val selectedMood: MoodChoice? = null,
     val shouldShowExitDialog: Boolean = false
 )
 

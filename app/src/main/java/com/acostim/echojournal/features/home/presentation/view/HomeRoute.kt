@@ -104,6 +104,9 @@ fun HomeRoute(
                 onToggleAllMoodsFilter = {
                     viewModel.onAction(HomeAction.OnToggleAllMoodsFilter)
                 },
+                onSelectMood = {
+                    viewModel.onAction(HomeAction.OnSelectMood(it))
+                },
                 onToggleAllTopicsFilter = {
                     viewModel.onAction(HomeAction.OnToggleAllTopicsFilter)
                 },

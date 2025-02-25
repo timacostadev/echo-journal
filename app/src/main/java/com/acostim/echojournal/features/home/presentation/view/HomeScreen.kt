@@ -13,9 +13,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.features.home.presentation.components.AllMoodsExpandableFilter
-import com.acostim.echojournal.features.home.presentation.components.AllTopicsFilterCard
+import com.acostim.echojournal.features.home.presentation.components.AllTopicsExpandableFilter
 import com.acostim.echojournal.features.home.presentation.components.EchoFilterChip
 import com.acostim.echojournal.features.home.presentation.components.MoodEntryComponent
+import com.acostim.echojournal.features.home.presentation.model.SelectableMood
 import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
 import com.acostim.echojournal.features.home.presentation.state.HomeUiState
 
@@ -23,8 +24,9 @@ import com.acostim.echojournal.features.home.presentation.state.HomeUiState
 fun HomeScreen(
     modifier: Modifier = Modifier,
     uiState: HomeUiState,
-    onToggleAllTopicsFilter: () -> Unit,
     onToggleAllMoodsFilter: () -> Unit,
+    onSelectMood: (SelectableMood) -> Unit,
+    onToggleAllTopicsFilter: () -> Unit,
     onSelectTopic: (SelectableTopic) -> Unit,
     onPlayRecording: (String) -> Unit,
 ) {
@@ -43,7 +45,9 @@ fun HomeScreen(
                 },
                 content = {
                     AllMoodsExpandableFilter(
-                        expanded = uiState.isAllMoodsFilterOpen
+                        expanded = uiState.isAllMoodsFilterOpen,
+                        selectableMoods = uiState.moods,
+                        onSelectMood = onSelectMood
                     )
                 },
             )
@@ -55,7 +59,7 @@ fun HomeScreen(
                     onToggleAllTopicsFilter()
                 },
                 content = {
-                    AllTopicsFilterCard(
+                    AllTopicsExpandableFilter(
                         expanded = uiState.isAllTopicsFilterOpen,
                         topics = uiState.topics,
                         onSelectTopic = onSelectTopic

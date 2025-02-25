@@ -1,7 +1,7 @@
 package com.acostim.echojournal.features.create.presentation.state
 
 import com.acostim.echojournal.core.domain.Topic
-import com.acostim.echojournal.features.create.presentation.model.SelectableMood
+import com.acostim.echojournal.features.create.presentation.model.MoodChoice
 
 sealed interface CreateAction {
     data object PlayPauseAudio: CreateAction
@@ -12,7 +12,7 @@ sealed interface CreateAction {
     data class DeleteTopic(val topic: Topic): CreateAction
     data class UpdateDescription(val description: String): CreateAction
     data class OnMoodSelection(val isVisible: Boolean): CreateAction
-    data class OnSelectedMood(val mood: SelectableMood): CreateAction
+    data class OnSelectedMood(val mood: MoodChoice): CreateAction
     data object OnConfirmMood: CreateAction
     data object OnSaveMoodEntry: CreateAction
     data class OnShowExitDialog(val show: Boolean): CreateAction
