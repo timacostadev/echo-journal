@@ -101,6 +101,15 @@ fun HomeRoute(
                     .fillMaxSize()
                     .padding(innerPadding),
                 uiState = uiState,
+                onToggleAllMoodsFilter = {
+                    viewModel.onAction(HomeAction.OnToggleAllMoodsFilter)
+                },
+                onToggleAllTopicsFilter = {
+                    viewModel.onAction(HomeAction.OnToggleAllTopicsFilter)
+                },
+                onSelectTopic = {
+                    viewModel.onAction(HomeAction.OnSelectTopic(it))
+                },
                 onPlayRecording = {
                     viewModel.playRecording(it)
                 },

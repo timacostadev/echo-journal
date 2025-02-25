@@ -26,7 +26,9 @@ fun EchoFilterChip(
     Column {
         FilterChip(
             selected = selected,
-            onClick = onClick,
+            onClick = {
+                onClick()
+            },
             label = {
                 Text(label)
             },

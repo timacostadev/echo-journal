@@ -1,7 +1,12 @@
 package com.acostim.echojournal.features.home.presentation.state
 
+import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
+
 sealed interface HomeAction {
     data class OnToggleBottomSheet(val isShown: Boolean): HomeAction
+    data object OnToggleAllMoodsFilter: HomeAction
+    data object OnToggleAllTopicsFilter: HomeAction
+    data class OnSelectTopic(val topic: SelectableTopic): HomeAction
     data object OnStartRecording: HomeAction
     data object OnPauseRecording: HomeAction
     data object OnResumeRecording: HomeAction

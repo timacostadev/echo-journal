@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.features.home.data.HomeRepository
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
+import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
 import com.acostim.echojournal.features.home.presentation.state.HomeAction
 import com.acostim.echojournal.features.home.presentation.state.HomeEvent
 import com.acostim.echojournal.features.home.presentation.state.HomeUiState
@@ -37,15 +38,64 @@ class HomeViewModel(
                 _uiState.update { it.copy(recordings = recordings) }
             }
         }
+
+        viewModelScope.launch {
+            repository.getAllTopics().collect { topics ->
+                _uiState.update {
+                    it.copy(topics = topics.map { selectableTopic ->
+                        SelectableTopic(
+                            topic = selectableTopic,
+                            isSelected = false
+                        )
+                    })
+                }
+            }
+        }
+
+
     }
 
     fun onAction(action: HomeAction) {
         when (action) {
+            HomeAction.OnToggleAllMoodsFilter -> toggleAllMoodsFilter()
+            HomeAction.OnToggleAllTopicsFilter -> toggleAllTopicsFilter()
+            is HomeAction.OnSelectTopic -> selectTopic(action.topic)
             HomeAction.OnStartRecording -> startRecording()
             HomeAction.OnPauseRecording -> pauseRecording()
             HomeAction.OnResumeRecording -> resumeRecording()
             HomeAction.OnStopRecording -> stopRecordingAndNavigate()
             is HomeAction.OnToggleBottomSheet -> toggleBottomSheet(action.isShown)
+        }
+    }
+
+    private fun toggleAllMoodsFilter() {
+        _uiState.update {
+            it.copy(
+                isAllMoodsFilterOpen = !it.isAllMoodsFilterOpen,
+                isAllTopicsFilterOpen = false
+            )
+        }
+    }
+
+    private fun toggleAllTopicsFilter() {
+        _uiState.update {
+            it.copy(
+                isAllTopicsFilterOpen = !it.isAllTopicsFilterOpen,
+                isAllMoodsFilterOpen = false
+            )
+        }
+    }
+
+    private fun selectTopic(topic: SelectableTopic) {
+        _uiState.update {
+            it.copy(
+                topics = it.topics.map { selectableTopic ->
+                    if (selectableTopic.topic == topic.topic) {
+                        selectableTopic.copy(isSelected = !selectableTopic.isSelected)
+                    } else {
+                        selectableTopic
+                    }
+                })
         }
     }
 

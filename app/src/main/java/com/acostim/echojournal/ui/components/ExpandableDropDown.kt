@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.create.presentation.components
+package com.acostim.echojournal.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn

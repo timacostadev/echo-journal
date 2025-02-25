@@ -8,25 +8,26 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.acostim.echojournal.features.home.presentation.state.HomeUiState
-import com.acostim.echojournal.features.home.presentation.components.AllMoodsFilterCard
+import com.acostim.echojournal.R
+import com.acostim.echojournal.features.home.presentation.components.AllMoodsExpandableFilter
+import com.acostim.echojournal.features.home.presentation.components.AllTopicsFilterCard
 import com.acostim.echojournal.features.home.presentation.components.EchoFilterChip
 import com.acostim.echojournal.features.home.presentation.components.MoodEntryComponent
+import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
+import com.acostim.echojournal.features.home.presentation.state.HomeUiState
 
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     uiState: HomeUiState,
+    onToggleAllTopicsFilter: () -> Unit,
+    onToggleAllMoodsFilter: () -> Unit,
+    onSelectTopic: (SelectableTopic) -> Unit,
     onPlayRecording: (String) -> Unit,
-    allMoodsFilterSelected: Boolean = false,
 ) {
-    var selected by remember { mutableStateOf(false) }
     Column(
         modifier = modifier,
     ) {
@@ -35,22 +36,39 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             EchoFilterChip(
-                selected = selected,
-                label = "All Moods",
+                selected = uiState.isAllMoodsFilterOpen,
+                label = stringResource(R.string.all_moods),
                 onClick = {
-                    selected = !selected
+                    onToggleAllMoodsFilter()
                 },
                 content = {
-                    AllMoodsFilterCard()
+                    AllMoodsExpandableFilter(
+                        expanded = uiState.isAllMoodsFilterOpen
+                    )
+                },
+            )
+
+            EchoFilterChip(
+                selected = uiState.isAllTopicsFilterOpen,
+                label = stringResource(R.string.all_topics),
+                onClick = {
+                    onToggleAllTopicsFilter()
+                },
+                content = {
+                    AllTopicsFilterCard(
+                        expanded = uiState.isAllTopicsFilterOpen,
+                        topics = uiState.topics,
+                        onSelectTopic = onSelectTopic
+                    )
                 },
             )
         }
 
         LazyColumn(
             modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             itemsIndexed(uiState.recordings) { index, moodRecording ->

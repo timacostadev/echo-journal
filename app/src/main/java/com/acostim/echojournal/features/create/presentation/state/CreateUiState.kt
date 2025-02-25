@@ -1,7 +1,7 @@
 package com.acostim.echojournal.features.create.presentation.state
 
 import com.acostim.echojournal.core.domain.Topic
-import com.acostim.echojournal.features.create.domain.SelectableMood
+import com.acostim.echojournal.features.create.presentation.model.SelectableMood
 
 data class CreateUiState(
     val title: String = "",

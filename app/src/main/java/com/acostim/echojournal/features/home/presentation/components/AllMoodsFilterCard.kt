@@ -3,6 +3,7 @@ package com.acostim.echojournal.features.home.presentation.components
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,13 +17,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
+import com.acostim.echojournal.ui.components.ExpandableDropDown
 
 data class Mood(
     @DrawableRes val image: Int,
     val text: String,
 )
 
-val moods =
+private val moods =
     listOf(
         Mood(R.drawable.mood_excited_active_on, "Excited"),
         Mood(R.drawable.mood_peaceful_active_on, "Peaceful"),
@@ -32,23 +34,25 @@ val moods =
     )
 
 @Composable
-fun AllMoodsFilterCard() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = Color.White,
-            ),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            moods.forEach { mood ->
-                MoodItem(mood.image, mood.text)
+fun AllMoodsExpandableFilter(
+    expanded: Boolean,
+) {
+    ExpandableDropDown(
+        expanded = expanded,
+        content = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                moods.forEach { mood ->
+                    MoodItem(mood.image, mood.text)
+                }
             }
+
         }
-    }
+    )
 }
 
 @Composable
