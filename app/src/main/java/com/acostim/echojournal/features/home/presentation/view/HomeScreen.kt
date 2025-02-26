@@ -3,6 +3,7 @@ package com.acostim.echojournal.features.home.presentation.view
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -47,6 +48,7 @@ fun HomeScreen(
                     AllMoodsExpandableFilter(
                         expanded = uiState.isAllMoodsFilterOpen,
                         selectableMoods = uiState.moods,
+                        onDissmiss = onToggleAllMoodsFilter,
                         onSelectMood = onSelectMood
                     )
                 },
@@ -62,28 +64,35 @@ fun HomeScreen(
                     AllTopicsExpandableFilter(
                         expanded = uiState.isAllTopicsFilterOpen,
                         topics = uiState.topics,
+                        onDissmiss = onToggleAllTopicsFilter,
                         onSelectTopic = onSelectTopic
                     )
                 },
             )
         }
 
-        LazyColumn(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-        ) {
-            itemsIndexed(uiState.recordings) { index, moodRecording ->
-                MoodEntryComponent(
-                    modifier = Modifier,
-                    moodRecording = moodRecording,
-                    elapsedPlayingTime = 0,
-                    showConnectingLineAbove = index != 0,
-                    showConnectingLineBelow = true,
-                    onPlayRecording = onPlayRecording,
-                )
+        if (uiState.recordings.isEmpty()) {
+            EmptyHomeScreen(
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            LazyColumn(
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
+            ) {
+                itemsIndexed(uiState.recordings) { index, moodRecording ->
+                    MoodEntryComponent(
+                        modifier = Modifier,
+                        moodRecording = moodRecording,
+                        elapsedPlayingTime = 0,
+                        showConnectingLineAbove = index != 0,
+                        showConnectingLineBelow = true,
+                        onPlayRecording = onPlayRecording,
+                    )
+                }
             }
         }
     }

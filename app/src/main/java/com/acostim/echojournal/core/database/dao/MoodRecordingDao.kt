@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MoodRecordingDao {
-    @Query("SELECT * FROM mood_recording")
+    @Query("SELECT * FROM mood_recording ORDER BY createdAt DESC")
     fun getMoodRecordings(): Flow<List<MoodRecordingEntity>>
 
     @Query("SELECT * FROM mood_recording WHERE path=:path")

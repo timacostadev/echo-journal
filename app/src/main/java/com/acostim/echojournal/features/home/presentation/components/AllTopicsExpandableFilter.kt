@@ -32,10 +32,12 @@ import com.acostim.echojournal.ui.theme.Surface_Tint_5
 fun AllTopicsExpandableFilter(
     expanded: Boolean,
     topics: List<SelectableTopic>,
+    onDissmiss: () -> Unit,
     onSelectTopic: (SelectableTopic) -> Unit,
 ) {
     ExpandableDropDown(
         expanded = expanded,
+        onDismiss = onDissmiss,
         content = {
             Column(
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 16.dp),
@@ -101,8 +103,7 @@ private fun PreviewAllTopicsFilterCard() {
             SelectableTopic(topic = Topic(name = "Sports"), isSelected = true),
             SelectableTopic(topic = Topic(name = "Entertainment"), isSelected = false)
         ),
-        onSelectTopic = {
-
-        }
+        onDissmiss = {},
+        onSelectTopic = {}
     )
 }

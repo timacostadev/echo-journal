@@ -15,6 +15,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -61,9 +62,8 @@ class HomeViewModel(
                     })
                 }
             }
+            filterRecordings()
         }
-
-
     }
 
     fun onAction(action: HomeAction) {
@@ -100,6 +100,7 @@ class HomeViewModel(
                     }
                 })
         }
+        filterRecordings()
     }
 
     private fun toggleAllTopicsFilter() {
@@ -121,6 +122,22 @@ class HomeViewModel(
                         selectableTopic
                     }
                 })
+        }
+        filterRecordings()
+    }
+
+    private fun filterRecordings() {
+        val selectedMoods = _uiState.value.moods.filter { it.isSelected }.map { it.moodType }
+        val selectedTopics = _uiState.value.topics.filter { it.isSelected }.map { it.topic.name }
+
+        viewModelScope.launch {
+            repository.getMoodRecordings().map { recordings ->
+                recordings.filter { recording ->
+                    (selectedMoods.isEmpty() || selectedMoods.contains(recording.mood)) && (selectedTopics.isEmpty() || recording.topics.any { it.name in selectedTopics })
+                }
+            }.collect { filteredRecordings ->
+                _uiState.update { it.copy(recordings = filteredRecordings) }
+            }
         }
     }
 

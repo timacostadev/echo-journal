@@ -87,53 +87,44 @@ fun HomeRoute(
             )
         },
     ) { innerPadding ->
-        if (uiState.recordings.isEmpty()) {
-            EmptyHomeScreen(
-                modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-            )
-        } else {
-            HomeScreen(
-                modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                uiState = uiState,
-                onToggleAllMoodsFilter = {
-                    viewModel.onAction(HomeAction.OnToggleAllMoodsFilter)
-                },
-                onSelectMood = {
-                    viewModel.onAction(HomeAction.OnSelectMood(it))
-                },
-                onToggleAllTopicsFilter = {
-                    viewModel.onAction(HomeAction.OnToggleAllTopicsFilter)
-                },
-                onSelectTopic = {
-                    viewModel.onAction(HomeAction.OnSelectTopic(it))
-                },
-                onPlayRecording = {
-                    viewModel.playRecording(it)
-                },
-            )
-        }
+        HomeScreen(
+            modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            uiState = uiState,
+            onToggleAllMoodsFilter = {
+                viewModel.onAction(HomeAction.OnToggleAllMoodsFilter)
+            },
+            onSelectMood = {
+                viewModel.onAction(HomeAction.OnSelectMood(it))
+            },
+            onToggleAllTopicsFilter = {
+                viewModel.onAction(HomeAction.OnToggleAllTopicsFilter)
+            },
+            onSelectTopic = {
+                viewModel.onAction(HomeAction.OnSelectTopic(it))
+            },
+            onPlayRecording = {
+                viewModel.playRecording(it)
+            },
+        )
+    }
 
-        if (uiState.onToggleBottomSheet) {
-            HomeModalBottomSheet(
-                permissionLauncher = permissionLauncher,
-                recordingState = uiState.recordingState,
-                elapsedRecordingTime = uiState.recordingDuration.toFormattedDuration(showMillis = true),
-                context = context,
-                onAction = viewModel::onAction,
-            )
-        }
+    if (uiState.onToggleBottomSheet) {
+        HomeModalBottomSheet(
+            permissionLauncher = permissionLauncher,
+            recordingState = uiState.recordingState,
+            elapsedRecordingTime = uiState.recordingDuration.toFormattedDuration(showMillis = true),
+            context = context,
+            onAction = viewModel::onAction,
+        )
+    }
 
-        ObserveAsEvent(viewModel.events) { event ->
-            when (event) {
-                is HomeEvent.OnNavigateToCreateMood -> {
-                    navigateToCreate(event.filePath)
-                }
+    ObserveAsEvent(viewModel.events) { event ->
+        when (event) {
+            is HomeEvent.OnNavigateToCreateMood -> {
+                navigateToCreate(event.filePath)
             }
         }
     }

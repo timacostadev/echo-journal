@@ -34,10 +34,12 @@ import com.acostim.echojournal.ui.theme.Surface_Tint_5
 fun AllMoodsExpandableFilter(
     expanded: Boolean,
     selectableMoods: List<SelectableMood>,
+    onDissmiss: () -> Unit,
     onSelectMood: (SelectableMood) -> Unit,
 ) {
     ExpandableDropDown(
         expanded = expanded,
+        onDismiss = onDissmiss,
         content = {
             Column(
                 modifier = Modifier
@@ -108,6 +110,7 @@ private fun PreviewAllMoodFilterCard() {
             SelectableMood(MoodType.SAD, R.drawable.mood_sad_active_on, R.string.sad),
             SelectableMood(MoodType.STRESSED, R.drawable.mood_stressed_active_on, R.string.stressed)
         ),
+        onDissmiss = {},
         onSelectMood = {}
     )
 }
