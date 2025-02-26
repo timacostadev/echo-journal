@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.MoodType
+import com.acostim.echojournal.features.create.presentation.model.PlayableMoodRecording
 import com.acostim.echojournal.features.home.data.HomeRepository
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
 import com.acostim.echojournal.features.home.presentation.model.SelectableMood
@@ -41,14 +42,25 @@ class HomeViewModel(
     private var newRecordingPath: String? = null
 
     init {
+        repository.elapsedTime.onEach { elapsedTime ->
+            _uiState.update {
+                it.copy(elapsedTime = elapsedTime)
+            }
+        }.launchIn(viewModelScope)
+
         repository.elapsedRecordingTime
             .onEach { duration -> _uiState.update { it.copy(recordingDuration = duration) } }
             .launchIn(viewModelScope)
 
         viewModelScope.launch {
-            repository.getMoodRecordings().collect { recordings ->
-                _uiState.update { it.copy(recordings = recordings) }
-            }
+            repository.getMoodRecordings()
+                .map { storedRecordings ->
+                    storedRecordings.map { recording ->
+                        PlayableMoodRecording(moodRecording = recording)
+                    }
+                }.collect { recordings ->
+                    _uiState.update { it.copy(recordings = recordings) }
+                }
         }
 
         viewModelScope.launch {
@@ -72,6 +84,19 @@ class HomeViewModel(
             is HomeAction.OnSelectMood -> selectMood(action.mood)
             HomeAction.OnToggleAllTopicsFilter -> toggleAllTopicsFilter()
             is HomeAction.OnSelectTopic -> selectTopic(action.topic)
+            is HomeAction.OnPlayRecording -> {
+                playRecording(
+                    path = action.filePath,
+                    onComplete = {
+                        _uiState.update {
+                            it.copy(
+                                elapsedTime = 0,
+                                isPlaying = false
+                            )
+                        }
+                    })
+            }
+
             HomeAction.OnStartRecording -> startRecording()
             HomeAction.OnPauseRecording -> pauseRecording()
             HomeAction.OnResumeRecording -> resumeRecording()
@@ -135,6 +160,10 @@ class HomeViewModel(
                 recordings.filter { recording ->
                     (selectedMoods.isEmpty() || selectedMoods.contains(recording.mood)) && (selectedTopics.isEmpty() || recording.topics.any { it.name in selectedTopics })
                 }
+            }.map { recording ->
+                recording.map { recording ->
+                    PlayableMoodRecording(moodRecording = recording)
+                }
             }.collect { filteredRecordings ->
                 _uiState.update { it.copy(recordings = filteredRecordings) }
             }
@@ -179,7 +208,8 @@ class HomeViewModel(
         _uiState.update { it.copy(onToggleBottomSheet = isShown) }
     }
 
-    fun playRecording(path: String) {
-        viewModelScope.launch { repository.play(path) }
+    private fun playRecording(path: String, onComplete: () -> Unit = {}) {
+        _uiState.update { it.copy(isPlaying = true) }
+        viewModelScope.launch { repository.play(path, onComplete) }
     }
 }

@@ -106,7 +106,7 @@ fun HomeRoute(
                 viewModel.onAction(HomeAction.OnSelectTopic(it))
             },
             onPlayRecording = {
-                viewModel.playRecording(it)
+                viewModel.onAction(HomeAction.OnPlayRecording(it))
             },
         )
     }

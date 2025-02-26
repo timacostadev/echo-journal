@@ -17,6 +17,7 @@ class HomeRepository(
     private val moodDao: MoodRecordingDao,
     private val topicDao: TopicDao,
 ) {
+    val elapsedTime = audioPlayer.elapsedTimeFlow
     val elapsedRecordingTime = audioRecorder.elapsedTimeFlow
 
     fun getAllTopics(): Flow<List<Topic>> =
@@ -50,10 +51,7 @@ class HomeRepository(
     }
 
 
-    suspend fun play(path: String) {
-        val recording = moodDao.getMoodRecordingByPath(path)
-        recording?.let {
-            //audioPlayer.play(it.path)
-        }
+    fun play(path: String, onComplete: () -> Unit) {
+        audioPlayer.play(path, onComplete)
     }
 }

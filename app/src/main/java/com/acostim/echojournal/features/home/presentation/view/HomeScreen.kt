@@ -86,10 +86,10 @@ fun HomeScreen(
                 itemsIndexed(uiState.recordings) { index, moodRecording ->
                     MoodEntryComponent(
                         modifier = Modifier,
+                        uiState = uiState,
                         moodRecording = moodRecording,
-                        elapsedPlayingTime = 0,
-                        showConnectingLineAbove = index != 0,
-                        showConnectingLineBelow = true,
+                        isFirst = index == 0,
+                        isLast = index == uiState.recordings.lastIndex,
                         onPlayRecording = onPlayRecording,
                     )
                 }

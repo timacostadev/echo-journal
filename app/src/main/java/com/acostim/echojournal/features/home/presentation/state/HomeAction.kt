@@ -9,6 +9,7 @@ sealed interface HomeAction {
     data class OnSelectMood(val mood: SelectableMood): HomeAction
     data object OnToggleAllTopicsFilter: HomeAction
     data class OnSelectTopic(val topic: SelectableTopic): HomeAction
+    data class OnPlayRecording(val filePath: String): HomeAction
     data object OnStartRecording: HomeAction
     data object OnPauseRecording: HomeAction
     data object OnResumeRecording: HomeAction

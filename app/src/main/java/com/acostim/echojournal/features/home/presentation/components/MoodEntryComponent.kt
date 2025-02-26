@@ -19,51 +19,55 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.ui.theme.Mood_Excited_35
-import com.acostim.echojournal.ui.theme.Mood_Excited_80
-import com.acostim.echojournal.ui.theme.Mood_Neutral_35
-import com.acostim.echojournal.ui.theme.Mood_Neutral_80
-import com.acostim.echojournal.ui.theme.Mood_Peaceful_35
-import com.acostim.echojournal.ui.theme.Mood_Peaceful_80
-import com.acostim.echojournal.ui.theme.Mood_Sad_35
-import com.acostim.echojournal.ui.theme.Mood_Sad_80
-import com.acostim.echojournal.ui.theme.Mood_Stressed_35
-import com.acostim.echojournal.ui.theme.Mood_Stressed_80
+import com.acostim.echojournal.features.home.presentation.state.HomeUiState
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
-import com.acostim.echojournal.ui.theme.Primary_90
 import com.acostim.echojournal.utils.toFormattedDuration
 import com.acostim.echojournal.utils.toHourFormat
 
 @Composable
 fun MoodEntryComponent(
+    uiState: HomeUiState,
     moodRecording: MoodRecording,
-    elapsedPlayingTime: Long,
     onPlayRecording: (String) -> Unit,
-    showConnectingLineAbove: Boolean = true,
-    showConnectingLineBelow: Boolean = true,
+    isFirst: Boolean = false,
+    isLast: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
         verticalAlignment = Alignment.Top,
     ) {
-        MoodTimeline(showConnectingLineAbove, showConnectingLineBelow, moodRecording.mood)
+        MoodTimeline(isFirst, isLast, moodRecording.mood)
 
         Card(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         ) {
             Column(Modifier.padding(16.dp)) {
                 MoodEntryHeader(moodRecording)
                 Spacer(Modifier.height(8.dp))
-                MoodAudioBar(moodRecording, elapsedPlayingTime, onPlayRecording)
+
+                AudioBar(
+                    isPlaying = uiState.isPlaying,
+                    progress = (uiState.elapsedTime.toFloat() / moodRecording.duration.toFloat()).coerceIn(
+                        0f,
+                        1f
+                    ),
+                    elapsedTime = uiState.elapsedTime.toFormattedDuration(),
+                    totalDuration = moodRecording.duration.toFormattedDuration(),
+                    linearProgressColor = getAudioBarColor(moodRecording.mood),
+                    onPlay = { onPlayRecording(moodRecording.path) },
+                )
             }
         }
     }
@@ -71,21 +75,27 @@ fun MoodEntryComponent(
 
 @Composable
 private fun MoodTimeline(
-    showAbove: Boolean,
-    showBelow: Boolean,
+    isFirst: Boolean,
+    isLast: Boolean,
     moodType: MoodType
 ) {
     Column(
-        modifier = Modifier.width(48.dp).fillMaxHeight(),
+        modifier = Modifier
+            .width(48.dp)
+            .fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (showAbove) ConnectingLine()
+        if (isFirst) {
+            Spacer(modifier = Modifier.height(16.dp))
+        } else {
+            ConnectingLine()
+        }
         Image(
             painter = getMoodImage(moodType),
             contentDescription = "Mood Icon",
             modifier = Modifier.size(24.dp),
         )
-        if (showBelow) ConnectingLine(modifier = Modifier.weight(1f))
+        if (!isLast) ConnectingLine(modifier = Modifier.weight(1f))
     }
 }
 
@@ -111,22 +121,6 @@ private fun MoodEntryHeader(moodRecording: MoodRecording) {
 }
 
 @Composable
-private fun MoodAudioBar(
-    moodRecording: MoodRecording,
-    elapsedPlayingTime: Long,
-    onPlayRecording: (String) -> Unit
-) {
-    AudioBar(
-        isPlaying = true,
-        progress = (elapsedPlayingTime.toFloat() / moodRecording.duration).coerceIn(0f, 1f),
-        elapsedTime = elapsedPlayingTime.toFormattedDuration(),
-        totalDuration = moodRecording.duration.toHourFormat(),
-        linearProgressColor = getAudioBarColor(moodRecording.mood),
-        onPlay = { onPlayRecording(moodRecording.path) },
-    )
-}
-
-@Composable
 private fun getMoodImage(moodType: MoodType) = when (moodType) {
     MoodType.STRESSED -> painterResource(R.drawable.mood_stressed_active_on)
     MoodType.SAD -> painterResource(R.drawable.mood_sad_active_on)
@@ -139,6 +133,7 @@ private fun getMoodImage(moodType: MoodType) = when (moodType) {
 @Composable
 private fun PreviewMoodEntryCard() {
     MoodEntryComponent(
+        uiState = HomeUiState(),
         moodRecording = MoodRecording(
             path = "",
             title = "Montes",
@@ -148,7 +143,6 @@ private fun PreviewMoodEntryCard() {
             createdAt = 8428,
             duration = 8428,
         ),
-        elapsedPlayingTime = 8428,
         onPlayRecording = {},
     )
 }
