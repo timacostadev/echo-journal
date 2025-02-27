@@ -42,12 +42,6 @@ class HomeViewModel(
     private var newRecordingPath: String? = null
 
     init {
-        repository.elapsedTime.onEach { elapsedTime ->
-            _uiState.update {
-                it.copy(elapsedTime = elapsedTime)
-            }
-        }.launchIn(viewModelScope)
-
         repository.elapsedRecordingTime
             .onEach { duration -> _uiState.update { it.copy(recordingDuration = duration) } }
             .launchIn(viewModelScope)
@@ -56,7 +50,7 @@ class HomeViewModel(
             repository.getMoodRecordings()
                 .map { storedRecordings ->
                     storedRecordings.map { recording ->
-                        PlayableMoodRecording(moodRecording = recording)
+                        PlayableMoodRecording(recording = recording)
                     }
                 }.collect { recordings ->
                     _uiState.update { it.copy(recordings = recordings) }
@@ -86,12 +80,13 @@ class HomeViewModel(
             is HomeAction.OnSelectTopic -> selectTopic(action.topic)
             is HomeAction.OnPlayRecording -> {
                 playRecording(
-                    path = action.filePath,
+                    playableRecording = action.recording,
                     onComplete = {
-                        _uiState.update {
-                            it.copy(
-                                elapsedTime = 0,
-                                isPlaying = false
+                        _uiState.update { state ->
+                            state.copy(
+                                recordings = state.recordings.map { recording ->
+                                    recording.copy(elapsedTime = 0L, isPlaying = false)
+                                }
                             )
                         }
                     })
@@ -162,7 +157,7 @@ class HomeViewModel(
                 }
             }.map { recording ->
                 recording.map { recording ->
-                    PlayableMoodRecording(moodRecording = recording)
+                    PlayableMoodRecording(recording = recording)
                 }
             }.collect { filteredRecordings ->
                 _uiState.update { it.copy(recordings = filteredRecordings) }
@@ -208,8 +203,22 @@ class HomeViewModel(
         _uiState.update { it.copy(onToggleBottomSheet = isShown) }
     }
 
-    private fun playRecording(path: String, onComplete: () -> Unit = {}) {
-        _uiState.update { it.copy(isPlaying = true) }
-        viewModelScope.launch { repository.play(path, onComplete) }
+    private fun playRecording(playableRecording: PlayableMoodRecording, onComplete: () -> Unit = {}) {
+        viewModelScope.launch {
+            repository.play(playableRecording.recording.path, onComplete)
+
+            repository.elapsedTime.collect { duration ->
+                _uiState.update { state ->
+                    state.copy(
+                        recordings = state.recordings.map { recording ->
+                            if (recording.recording.id == playableRecording.recording.id) {
+                                recording.copy(isPlaying = true, elapsedTime = duration)
+                            } else {
+                                recording.copy(isPlaying = false, elapsedTime = 0L)
+                            }
+                        })
+                }
+            }
+        }
     }
 }

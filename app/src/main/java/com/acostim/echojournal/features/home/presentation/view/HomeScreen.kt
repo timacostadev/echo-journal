@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
+import com.acostim.echojournal.features.create.presentation.model.PlayableMoodRecording
 import com.acostim.echojournal.features.home.presentation.components.AllMoodsExpandableFilter
 import com.acostim.echojournal.features.home.presentation.components.AllTopicsExpandableFilter
 import com.acostim.echojournal.features.home.presentation.components.EchoFilterChip
@@ -29,7 +30,7 @@ fun HomeScreen(
     onSelectMood: (SelectableMood) -> Unit,
     onToggleAllTopicsFilter: () -> Unit,
     onSelectTopic: (SelectableTopic) -> Unit,
-    onPlayRecording: (String) -> Unit,
+    onPlayRecording: (PlayableMoodRecording) -> Unit,
 ) {
     Column(
         modifier = modifier,

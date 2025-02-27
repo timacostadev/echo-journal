@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
+import com.acostim.echojournal.features.create.presentation.model.PlayableMoodRecording
 import com.acostim.echojournal.features.home.presentation.state.HomeUiState
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
 import com.acostim.echojournal.utils.toFormattedDuration
@@ -33,8 +34,8 @@ import com.acostim.echojournal.utils.toHourFormat
 @Composable
 fun MoodEntryComponent(
     uiState: HomeUiState,
-    moodRecording: MoodRecording,
-    onPlayRecording: (String) -> Unit,
+    moodRecording: PlayableMoodRecording,
+    onPlayRecording: (PlayableMoodRecording) -> Unit,
     isFirst: Boolean = false,
     isLast: Boolean = false,
     modifier: Modifier = Modifier,
@@ -45,7 +46,7 @@ fun MoodEntryComponent(
             .height(IntrinsicSize.Min),
         verticalAlignment = Alignment.Top,
     ) {
-        MoodTimeline(isFirst, isLast, moodRecording.mood)
+        MoodTimeline(isFirst, isLast, moodRecording.recording.mood)
 
         Card(
             modifier = Modifier
@@ -54,19 +55,19 @@ fun MoodEntryComponent(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         ) {
             Column(Modifier.padding(16.dp)) {
-                MoodEntryHeader(moodRecording)
+                MoodEntryHeader(moodRecording.recording)
                 Spacer(Modifier.height(8.dp))
 
                 AudioBar(
-                    isPlaying = uiState.isPlaying,
-                    progress = (uiState.elapsedTime.toFloat() / moodRecording.duration.toFloat()).coerceIn(
+                    isPlaying = moodRecording.isPlaying,
+                    progress = (moodRecording.elapsedTime.toFloat() / moodRecording.recording.duration.toFloat()).coerceIn(
                         0f,
                         1f
                     ),
-                    elapsedTime = uiState.elapsedTime.toFormattedDuration(),
-                    totalDuration = moodRecording.duration.toFormattedDuration(),
-                    linearProgressColor = getAudioBarColor(moodRecording.mood),
-                    onPlay = { onPlayRecording(moodRecording.path) },
+                    elapsedTime = moodRecording.elapsedTime.toFormattedDuration(),
+                    totalDuration = moodRecording.recording.duration.toFormattedDuration(),
+                    linearProgressColor = getAudioBarColor(moodRecording.recording.mood),
+                    onPlay = { onPlayRecording(moodRecording) },
                 )
             }
         }
@@ -134,14 +135,17 @@ private fun getMoodImage(moodType: MoodType) = when (moodType) {
 private fun PreviewMoodEntryCard() {
     MoodEntryComponent(
         uiState = HomeUiState(),
-        moodRecording = MoodRecording(
-            path = "",
-            title = "Montes",
-            description = "Montes",
-            mood = MoodType.SAD,
-            topics = listOf(),
-            createdAt = 8428,
-            duration = 8428,
+        moodRecording = PlayableMoodRecording(
+            isPlaying = true,
+            recording = MoodRecording(
+                path = "",
+                title = "Montes",
+                description = "Montes",
+                mood = MoodType.SAD,
+                topics = listOf(),
+                createdAt = 8428,
+                duration = 8428,
+            )
         ),
         onPlayRecording = {},
     )
