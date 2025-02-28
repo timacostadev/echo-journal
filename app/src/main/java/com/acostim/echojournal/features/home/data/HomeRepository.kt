@@ -51,7 +51,11 @@ class HomeRepository(
     }
 
 
-    fun play(path: String, onComplete: () -> Unit) {
+    fun playAudio(path: String, onComplete: () -> Unit) {
         audioPlayer.play(path, onComplete)
+    }
+
+    fun pauseAudio() {
+        audioPlayer.pause()
     }
 }

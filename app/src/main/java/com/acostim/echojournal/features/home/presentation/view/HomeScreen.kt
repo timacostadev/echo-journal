@@ -87,7 +87,6 @@ fun HomeScreen(
                 itemsIndexed(uiState.recordings) { index, moodRecording ->
                     MoodEntryComponent(
                         modifier = Modifier,
-                        uiState = uiState,
                         moodRecording = moodRecording,
                         isFirst = index == 0,
                         isLast = index == uiState.recordings.lastIndex,

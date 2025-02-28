@@ -3,6 +3,7 @@ package com.acostim.echojournal.features.home.presentation.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.R
+import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.features.create.presentation.model.PlayableMoodRecording
 import com.acostim.echojournal.features.home.data.HomeRepository
@@ -41,34 +42,33 @@ class HomeViewModel(
 
     private var newRecordingPath: String? = null
 
+    private var isPlaying = false
+
     init {
+        observeRecordingDuration()
+        loadRecordings()
+        loadTopics()
+    }
+
+    private fun observeRecordingDuration() {
         repository.elapsedRecordingTime
             .onEach { duration -> _uiState.update { it.copy(recordingDuration = duration) } }
             .launchIn(viewModelScope)
+    }
 
+    private fun loadRecordings() {
         viewModelScope.launch {
             repository.getMoodRecordings()
-                .map { storedRecordings ->
-                    storedRecordings.map { recording ->
-                        PlayableMoodRecording(recording = recording)
-                    }
-                }.collect { recordings ->
-                    _uiState.update { it.copy(recordings = recordings) }
-                }
+                .map { it.map { recording -> PlayableMoodRecording(recording) } }
+                .collect { recordings -> _uiState.update { it.copy(recordings = recordings) } }
         }
+    }
 
+    private fun loadTopics() {
         viewModelScope.launch {
-            repository.getAllTopics().collect { topics ->
-                _uiState.update {
-                    it.copy(topics = topics.map { selectableTopic ->
-                        SelectableTopic(
-                            topic = selectableTopic,
-                            isSelected = false
-                        )
-                    })
-                }
-            }
-            filterRecordings()
+            repository.getAllTopics()
+                .map { topics -> topics.map { SelectableTopic(it, false) } }
+                .collect { topics -> _uiState.update { it.copy(topics = topics) } }
         }
     }
 
@@ -78,20 +78,7 @@ class HomeViewModel(
             is HomeAction.OnSelectMood -> selectMood(action.mood)
             HomeAction.OnToggleAllTopicsFilter -> toggleAllTopicsFilter()
             is HomeAction.OnSelectTopic -> selectTopic(action.topic)
-            is HomeAction.OnPlayRecording -> {
-                playRecording(
-                    playableRecording = action.recording,
-                    onComplete = {
-                        _uiState.update { state ->
-                            state.copy(
-                                recordings = state.recordings.map { recording ->
-                                    recording.copy(elapsedTime = 0L, isPlaying = false)
-                                }
-                            )
-                        }
-                    })
-            }
-
+            is HomeAction.OnPlayRecording -> togglePlayPauseRecording(action.recording)
             HomeAction.OnStartRecording -> startRecording()
             HomeAction.OnPauseRecording -> pauseRecording()
             HomeAction.OnResumeRecording -> resumeRecording()
@@ -109,20 +96,6 @@ class HomeViewModel(
         }
     }
 
-    private fun selectMood(mood: SelectableMood) {
-        _uiState.update {
-            it.copy(
-                moods = it.moods.map { selectableMood ->
-                    if (selectableMood.moodType == mood.moodType) {
-                        selectableMood.copy(isSelected = !selectableMood.isSelected)
-                    } else {
-                        selectableMood
-                    }
-                })
-        }
-        filterRecordings()
-    }
-
     private fun toggleAllTopicsFilter() {
         _uiState.update {
             it.copy(
@@ -132,38 +105,88 @@ class HomeViewModel(
         }
     }
 
-    private fun selectTopic(topic: SelectableTopic) {
+    private fun selectMood(mood: SelectableMood) {
         _uiState.update {
-            it.copy(
-                topics = it.topics.map { selectableTopic ->
-                    if (selectableTopic.topic == topic.topic) {
-                        selectableTopic.copy(isSelected = !selectableTopic.isSelected)
-                    } else {
-                        selectableTopic
-                    }
-                })
+            it.copy(moods = it.moods.map { selectableMood ->
+                selectableMood.copy(isSelected = selectableMood.moodType == mood.moodType != selectableMood.isSelected)
+            })
         }
         filterRecordings()
     }
+
+    private fun selectTopic(topic: SelectableTopic) {
+        _uiState.update {
+            it.copy(topics = it.topics.map { selectableTopic ->
+                selectableTopic.copy(isSelected = selectableTopic.topic == topic.topic != selectableTopic.isSelected)
+            })
+        }
+        filterRecordings()
+    }
+
 
     private fun filterRecordings() {
         val selectedMoods = _uiState.value.moods.filter { it.isSelected }.map { it.moodType }
         val selectedTopics = _uiState.value.topics.filter { it.isSelected }.map { it.topic.name }
 
         viewModelScope.launch {
-            repository.getMoodRecordings().map { recordings ->
-                recordings.filter { recording ->
-                    (selectedMoods.isEmpty() || selectedMoods.contains(recording.mood)) && (selectedTopics.isEmpty() || recording.topics.any { it.name in selectedTopics })
+            repository.getMoodRecordings()
+                .map { recordings ->
+                    recordings.filter {
+                        it.matchesFilters(
+                            selectedMoods,
+                            selectedTopics
+                        )
+                    }
                 }
-            }.map { recording ->
-                recording.map { recording ->
-                    PlayableMoodRecording(recording = recording)
+                .map { it.map { recording -> PlayableMoodRecording(recording) } }
+                .collect { filteredRecordings -> _uiState.update { it.copy(recordings = filteredRecordings) } }
+        }
+    }
+
+    private fun MoodRecording.matchesFilters(
+        selectedMoods: List<MoodType>,
+        selectedTopics: List<String>
+    ): Boolean {
+        return (selectedMoods.isEmpty() || mood in selectedMoods) && (selectedTopics.isEmpty() || topics.any { it.name in selectedTopics })
+    }
+
+    private fun togglePlayPauseRecording(playableRecording: PlayableMoodRecording) {
+        isPlaying = !isPlaying
+        viewModelScope.launch {
+            if (isPlaying) {
+                repository.playAudio(playableRecording.recording.path) {
+                    stopPlayback()
                 }
-            }.collect { filteredRecordings ->
-                _uiState.update { it.copy(recordings = filteredRecordings) }
+            } else {
+                repository.pauseAudio()
+            }
+            updatePlaybackState(playableRecording)
+        }
+    }
+
+    private suspend fun updatePlaybackState(playableRecording: PlayableMoodRecording) {
+        repository.elapsedTime.collect { duration ->
+            _uiState.update { state ->
+                state.copy(recordings = state.recordings.map { recording ->
+                    if (recording.recording.id == playableRecording.recording.id) {
+                        recording.copy(isPlaying = isPlaying, elapsedTime = duration)
+                    } else {
+                        recording.copy(isPlaying = false, elapsedTime = 0L)
+                    }
+                })
             }
         }
     }
+
+    private fun stopPlayback() {
+        isPlaying = false
+        _uiState.update {
+            it.copy(recordings = it.recordings.map { recording ->
+                recording.copy(elapsedTime = 0L, isPlaying = false)
+            })
+        }
+    }
+
 
     private fun startRecording() {
         viewModelScope.launch {
@@ -201,24 +224,5 @@ class HomeViewModel(
 
     private fun toggleBottomSheet(isShown: Boolean) {
         _uiState.update { it.copy(onToggleBottomSheet = isShown) }
-    }
-
-    private fun playRecording(playableRecording: PlayableMoodRecording, onComplete: () -> Unit) {
-        viewModelScope.launch {
-            repository.play(playableRecording.recording.path, onComplete)
-
-            repository.elapsedTime.collect { duration ->
-                _uiState.update { state ->
-                    state.copy(
-                        recordings = state.recordings.map { recording ->
-                            if (recording.recording.id == playableRecording.recording.id) {
-                                recording.copy(isPlaying = true, elapsedTime = duration)
-                            } else {
-                                recording.copy(isPlaying = false, elapsedTime = 0L)
-                            }
-                        })
-                }
-            }
-        }
     }
 }
