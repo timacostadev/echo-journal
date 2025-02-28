@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
+import java.time.LocalDate
 
 @Entity(tableName = "mood_recording")
 data class MoodRecordingEntity(

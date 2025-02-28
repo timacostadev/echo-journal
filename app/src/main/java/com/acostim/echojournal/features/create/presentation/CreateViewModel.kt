@@ -22,6 +22,9 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 class CreateViewModel(
     private val repository: JournalRepository,
@@ -185,7 +188,7 @@ class CreateViewModel(
                             description = _uiState.value.description,
                             mood = _uiState.value.selectedMood!!.type,
                             topics = _uiState.value.allTopics,
-                            createdAt = System.currentTimeMillis(),
+                            createdAt = Clock.System.now().toLocalDateTime(TimeZone.UTC),
                             duration = repository.getTotalAudioDuration(it)
                         )
                     )

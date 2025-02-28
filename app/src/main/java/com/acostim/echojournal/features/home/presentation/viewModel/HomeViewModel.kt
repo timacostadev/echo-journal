@@ -6,8 +6,9 @@ import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.features.create.presentation.model.PlayableMoodRecording
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
+import com.acostim.echojournal.features.home.presentation.model.MoodRecordingHeader
+import com.acostim.echojournal.features.home.presentation.model.PlayableMoodRecording
 import com.acostim.echojournal.features.home.presentation.model.SelectableMood
 import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
 import com.acostim.echojournal.features.home.presentation.state.HomeAction
@@ -22,6 +23,10 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 class HomeViewModel(
     private val repository: JournalRepository,
@@ -46,7 +51,7 @@ class HomeViewModel(
 
     init {
         observeRecordingDuration()
-        loadRecordings()
+        observeRecordings()
         loadTopics()
     }
 
@@ -56,11 +61,28 @@ class HomeViewModel(
             .launchIn(viewModelScope)
     }
 
-    private fun loadRecordings() {
-        viewModelScope.launch {
-            repository.moodRecordings
-                .map { it.map { recording -> PlayableMoodRecording(recording) } }
-                .collect { recordings -> _uiState.update { it.copy(recordings = recordings) } }
+    private fun observeRecordings() {
+        repository.moodRecordings.onEach { recordings ->
+            _uiState.update {
+                it.copy(recordings = recordings
+                    .map { recording -> PlayableMoodRecording(recording) }
+                    .groupBy { it.recording.createdAt.date }
+                    .toSortedMap(compareByDescending { it })
+                    .flatMap { (date, recordings) ->
+                        listOf(date.toTimeHeader()) + recordings
+                    }
+                )
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    private fun LocalDate.toTimeHeader(): MoodRecordingHeader {
+        val now: LocalDate = Clock.System.now().toLocalDateTime(TimeZone.UTC).date
+
+        return when {
+            this == now -> MoodRecordingHeader.Today
+            this.dayOfYear == now.dayOfYear - 1 -> MoodRecordingHeader.Yesterday
+            else -> MoodRecordingHeader.OnDate(this)
         }
     }
 
@@ -167,23 +189,43 @@ class HomeViewModel(
     private suspend fun updatePlaybackState(playableRecording: PlayableMoodRecording) {
         repository.elapsedTime.collect { duration ->
             _uiState.update { state ->
-                state.copy(recordings = state.recordings.map { recording ->
-                    if (recording.recording.id == playableRecording.recording.id) {
-                        recording.copy(isPlaying = isPlaying, elapsedTime = duration)
-                    } else {
-                        recording.copy(isPlaying = false, elapsedTime = 0L)
+                state.copy(
+                    recordings = state.recordings.map { entry ->
+                        when (entry) {
+                            is PlayableMoodRecording -> {
+                                if (entry.recording.id == playableRecording.recording.id) {
+                                    entry.copy(
+                                        isPlaying = isPlaying,
+                                        elapsedTime = duration
+                                    )
+                                } else {
+                                    entry.copy(isPlaying = false, elapsedTime = 0L)
+                                }
+                            }
+
+                            is MoodRecordingHeader -> entry
+                        }
                     }
-                })
+                )
             }
         }
     }
 
     private fun stopPlayback() {
         isPlaying = false
-        _uiState.update {
-            it.copy(recordings = it.recordings.map { recording ->
-                recording.copy(elapsedTime = 0L, isPlaying = false)
-            })
+        _uiState.update { state ->
+            state.copy(
+                recordings = state.recordings.map { entry ->
+                    when (entry) {
+                        is PlayableMoodRecording -> entry.copy(
+                            elapsedTime = 0L,
+                            isPlaying = false
+                        )
+
+                        is MoodRecordingHeader -> entry // Preserve headers
+                    }
+                }
+            )
         }
     }
 

@@ -8,16 +8,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
-import com.acostim.echojournal.features.create.presentation.model.PlayableMoodRecording
 import com.acostim.echojournal.features.home.presentation.components.AllMoodsExpandableFilter
 import com.acostim.echojournal.features.home.presentation.components.AllTopicsExpandableFilter
 import com.acostim.echojournal.features.home.presentation.components.EchoFilterChip
 import com.acostim.echojournal.features.home.presentation.components.MoodEntryComponent
+import com.acostim.echojournal.features.home.presentation.model.MoodRecordingHeader
+import com.acostim.echojournal.features.home.presentation.model.PlayableMoodRecording
 import com.acostim.echojournal.features.home.presentation.model.SelectableMood
 import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
 import com.acostim.echojournal.features.home.presentation.state.HomeUiState
@@ -85,15 +87,31 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 itemsIndexed(uiState.recordings) { index, moodRecording ->
-                    MoodEntryComponent(
-                        modifier = Modifier,
-                        moodRecording = moodRecording,
-                        isFirst = index == 0,
-                        isLast = index == uiState.recordings.lastIndex,
-                        onPlayRecording = onPlayRecording,
-                    )
+                    when (moodRecording) {
+                        is MoodRecordingHeader -> {
+                            Text(text = moodRecording.map())
+                        }
+
+                        is PlayableMoodRecording -> {
+                            MoodEntryComponent(
+                                modifier = Modifier,
+                                moodRecording = moodRecording,
+                                isFirst = index == 0,
+                                isLast = index == uiState.recordings.lastIndex,
+                                onPlayRecording = onPlayRecording,
+                            )
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+private fun MoodRecordingHeader.map(): String {
+    return when (this) {
+        MoodRecordingHeader.Today -> "Today"
+        MoodRecordingHeader.Yesterday -> "Yesterday"
+        is MoodRecordingHeader.OnDate -> this.date.toString()
     }
 }

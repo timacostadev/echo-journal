@@ -25,10 +25,13 @@ import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.features.create.presentation.model.PlayableMoodRecording
+import com.acostim.echojournal.features.home.presentation.model.PlayableMoodRecording
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
+import com.acostim.echojournal.utils.formatToTime
 import com.acostim.echojournal.utils.toFormattedDuration
-import com.acostim.echojournal.utils.toHourFormat
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 @Composable
 fun MoodEntryComponent(
@@ -115,7 +118,7 @@ private fun MoodEntryHeader(moodRecording: MoodRecording) {
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.weight(1f))
-        Text(moodRecording.createdAt.toHourFormat(), color = MaterialTheme.colorScheme.onSurface)
+        Text(moodRecording.createdAt.formatToTime(), color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -140,7 +143,7 @@ private fun PreviewMoodEntryCard() {
                 description = "Montes",
                 mood = MoodType.SAD,
                 topics = listOf(),
-                createdAt = 8428,
+                createdAt = Clock.System.now().toLocalDateTime(TimeZone.UTC),
                 duration = 8428,
             )
         ),

@@ -1,5 +1,6 @@
 package com.acostim.echojournal.core.domain
 
+import kotlinx.datetime.LocalDateTime
 import java.util.UUID
 
 data class MoodRecording(
@@ -9,6 +10,6 @@ data class MoodRecording(
     val description: String,
     val mood: MoodType,
     val topics: List<Topic>,
-    val createdAt: Long,
+    val createdAt: LocalDateTime,
     val duration: Long
 )
