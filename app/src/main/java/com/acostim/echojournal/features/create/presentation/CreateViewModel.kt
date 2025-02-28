@@ -3,10 +3,10 @@ package com.acostim.echojournal.features.create.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.R
+import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
-import com.acostim.echojournal.features.create.data.CreateRepository
 import com.acostim.echojournal.features.create.presentation.model.MoodChoice
 import com.acostim.echojournal.features.create.presentation.state.CreateAction
 import com.acostim.echojournal.features.create.presentation.state.CreateEvent
@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class CreateViewModel(
-    private val repository: CreateRepository,
+    private val repository: JournalRepository,
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<CreateUiState> = MutableStateFlow(CreateUiState())
     val uiState: StateFlow<CreateUiState> =

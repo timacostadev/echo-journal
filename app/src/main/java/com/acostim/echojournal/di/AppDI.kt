@@ -7,8 +7,10 @@ import com.acostim.echojournal.core.data.AudioPlayer
 import com.acostim.echojournal.core.data.AudioPlayerContract
 import com.acostim.echojournal.core.data.AudioRecorder
 import com.acostim.echojournal.core.data.AudioRecorderContract
+import com.acostim.echojournal.core.data.JournalRepositoryImpl
 import com.acostim.echojournal.core.database.EchoJournalDatabase
 import com.acostim.echojournal.core.domain.FileManager
+import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.features.create.data.CreateRepository
 import com.acostim.echojournal.features.create.presentation.CreateViewModel
 import com.acostim.echojournal.features.home.data.HomeRepository
@@ -27,8 +29,7 @@ val appModule =
         viewModelOf(::CreateViewModel)
         factoryOf(::AudioRecorder) bind AudioRecorderContract::class
         factoryOf(::AudioPlayer) bind AudioPlayerContract::class
-        singleOf(::HomeRepository)
-        singleOf(::CreateRepository)
+        singleOf(::JournalRepositoryImpl) bind JournalRepository::class
         factoryOf(::AudioFileManager) bind FileManager::class
         single<CoroutineScope> {
             (androidApplication() as App).applicationScope

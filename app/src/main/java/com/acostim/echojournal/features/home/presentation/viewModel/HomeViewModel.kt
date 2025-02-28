@@ -3,10 +3,10 @@ package com.acostim.echojournal.features.home.presentation.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.R
+import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.features.create.presentation.model.PlayableMoodRecording
-import com.acostim.echojournal.features.home.data.HomeRepository
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
 import com.acostim.echojournal.features.home.presentation.model.SelectableMood
 import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
-    private val repository: HomeRepository,
+    private val repository: JournalRepository,
 ) : ViewModel() {
     private val moods = listOf(
         SelectableMood(MoodType.EXCITED, R.drawable.mood_excited_active_on, R.string.excited),
@@ -58,7 +58,7 @@ class HomeViewModel(
 
     private fun loadRecordings() {
         viewModelScope.launch {
-            repository.getMoodRecordings()
+            repository.moodRecordings
                 .map { it.map { recording -> PlayableMoodRecording(recording) } }
                 .collect { recordings -> _uiState.update { it.copy(recordings = recordings) } }
         }
@@ -66,7 +66,7 @@ class HomeViewModel(
 
     private fun loadTopics() {
         viewModelScope.launch {
-            repository.getAllTopics()
+            repository.topics
                 .map { topics -> topics.map { SelectableTopic(it, false) } }
                 .collect { topics -> _uiState.update { it.copy(topics = topics) } }
         }
@@ -129,7 +129,7 @@ class HomeViewModel(
         val selectedTopics = _uiState.value.topics.filter { it.isSelected }.map { it.topic.name }
 
         viewModelScope.launch {
-            repository.getMoodRecordings()
+            repository.moodRecordings
                 .map { recordings ->
                     recordings.filter {
                         it.matchesFilters(
