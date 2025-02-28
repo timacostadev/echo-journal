@@ -1,15 +1,8 @@
 package com.acostim.echojournal.utils
 
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.format
-import kotlinx.datetime.toJavaLocalDateTime
-import java.text.SimpleDateFormat
-import java.time.format.DateTimeFormatter
-import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
-
-fun Long.toDate(): Date = Date(this)
 
 fun LocalDateTime.formatToTime(): String {
     return "%02d:%02d".format(this.hour, this.minute)
