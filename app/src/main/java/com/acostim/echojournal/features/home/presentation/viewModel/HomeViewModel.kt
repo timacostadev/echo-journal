@@ -150,19 +150,19 @@ class HomeViewModel(
         val selectedMoods = _uiState.value.moods.filter { it.isSelected }.map { it.moodType }
         val selectedTopics = _uiState.value.topics.filter { it.isSelected }.map { it.topic.name }
 
-        viewModelScope.launch {
-            repository.moodRecordings
-                .map { recordings ->
-                    recordings.filter {
-                        it.matchesFilters(
-                            selectedMoods,
-                            selectedTopics
-                        )
+        repository.moodRecordings.onEach { recordings ->
+            _uiState.update {
+                it.copy(recordings =
+                recordings.filter { it.matchesFilters(selectedMoods, selectedTopics) }
+                    .map { recording -> PlayableMoodRecording(recording) }
+                    .groupBy { it.recording.createdAt.date }
+                    .toSortedMap(compareByDescending { it })
+                    .flatMap { (date, recordings) ->
+                        listOf(date.toTimeHeader()) + recordings
                     }
-                }
-                .map { it.map { recording -> PlayableMoodRecording(recording) } }
-                .collect { filteredRecordings -> _uiState.update { it.copy(recordings = filteredRecordings) } }
-        }
+                )
+            }
+        }.launchIn(viewModelScope)
     }
 
     private fun MoodRecording.matchesFilters(
