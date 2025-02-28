@@ -26,14 +26,12 @@ import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.features.create.presentation.model.PlayableMoodRecording
-import com.acostim.echojournal.features.home.presentation.state.HomeUiState
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
 import com.acostim.echojournal.utils.toFormattedDuration
 import com.acostim.echojournal.utils.toHourFormat
 
 @Composable
 fun MoodEntryComponent(
-    uiState: HomeUiState,
     moodRecording: PlayableMoodRecording,
     onPlayRecording: (PlayableMoodRecording) -> Unit,
     isFirst: Boolean = false,
@@ -134,7 +132,6 @@ private fun getMoodImage(moodType: MoodType) = when (moodType) {
 @Composable
 private fun PreviewMoodEntryCard() {
     MoodEntryComponent(
-        uiState = HomeUiState(),
         moodRecording = PlayableMoodRecording(
             isPlaying = true,
             recording = MoodRecording(

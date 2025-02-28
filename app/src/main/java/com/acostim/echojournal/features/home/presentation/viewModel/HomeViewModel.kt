@@ -203,7 +203,7 @@ class HomeViewModel(
         _uiState.update { it.copy(onToggleBottomSheet = isShown) }
     }
 
-    private fun playRecording(playableRecording: PlayableMoodRecording, onComplete: () -> Unit = {}) {
+    private fun playRecording(playableRecording: PlayableMoodRecording, onComplete: () -> Unit) {
         viewModelScope.launch {
             repository.play(playableRecording.recording.path, onComplete)
 
