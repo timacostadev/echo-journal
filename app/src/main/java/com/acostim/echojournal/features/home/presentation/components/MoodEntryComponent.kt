@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
@@ -55,9 +54,6 @@ fun MoodEntryComponent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 8.dp),
-            elevation = CardDefaults.elevatedCardElevation(
-                defaultElevation = 2.dp
-            ),
             colors = CardDefaults.cardColors().copy(
                 containerColor = Color.White,
             ),
