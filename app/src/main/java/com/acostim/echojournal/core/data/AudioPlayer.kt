@@ -53,9 +53,19 @@ class AudioPlayer(
 
     override fun play(audioFilePath: String, onComplete: () -> Unit) {
         onCompleteCallback = onComplete
-        exoPlayer.setMediaItem(MediaItem.fromUri(audioFilePath.toUri()))
-        exoPlayer.prepare()
-        exoPlayer.seekTo(pausedPosition)
+
+        val isNewFile = exoPlayer.mediaItemCount == 0 || exoPlayer.currentMediaItem?.localConfiguration?.uri.toString() != audioFilePath
+
+        if (isNewFile) {
+            _elapsedTimeFlow.value = 0L
+            pausedPosition = 0L
+            isPaused = false
+
+            exoPlayer.setMediaItem(MediaItem.fromUri(audioFilePath.toUri()))
+            exoPlayer.prepare()
+        }
+
+        exoPlayer.seekTo(if (isPaused) pausedPosition else 0L)
         exoPlayer.play()
         isPaused = false
     }
@@ -70,6 +80,7 @@ class AudioPlayer(
     }
 
     private fun startUpdatingElapsedTime() {
+        elapsedTimeJob?.cancel()
         elapsedTimeJob = applicationScope.launch(Dispatchers.Main) {
             while (exoPlayer.isPlaying) {
                 _elapsedTimeFlow.value = exoPlayer.currentPosition

@@ -47,7 +47,8 @@ class HomeViewModel(
 
     private var newRecordingPath: String? = null
 
-    private var isPlaying = false
+    private var currentlyPlayingId: String? = null
+    private var isPlaying: Boolean = false
 
     init {
         observeRecordingDuration()
@@ -173,14 +174,25 @@ class HomeViewModel(
     }
 
     private fun togglePlayPauseRecording(playableRecording: PlayableMoodRecording) {
-        isPlaying = !isPlaying
+        val isSameRecording = currentlyPlayingId == playableRecording.recording.id
+
         viewModelScope.launch {
-            if (isPlaying) {
+            if (isSameRecording) {
+                isPlaying = !isPlaying
+                if (isPlaying) {
+                    repository.playAudio(playableRecording.recording.path) {
+                        stopPlayback()
+                    }
+                } else {
+                    repository.pauseAudio()
+                }
+            } else {
+                stopPlayback()
+                currentlyPlayingId = playableRecording.recording.id
+                isPlaying = true
                 repository.playAudio(playableRecording.recording.path) {
                     stopPlayback()
                 }
-            } else {
-                repository.pauseAudio()
             }
             updatePlaybackState(playableRecording)
         }
