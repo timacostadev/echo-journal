@@ -8,9 +8,6 @@ import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.presentation.model.MoodChoice
-import com.acostim.echojournal.features.create.presentation.state.CreateAction
-import com.acostim.echojournal.features.create.presentation.state.CreateEvent
-import com.acostim.echojournal.features.create.presentation.state.CreateUiState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -217,4 +214,40 @@ class CreateViewModel(
         MoodType.PEACEFUL -> R.drawable.mood_peaceful_active_on
         MoodType.EXCITED -> R.drawable.mood_excited_active_on
     }
+}
+
+data class CreateUiState(
+    val title: String = "",
+    val elapsedTime: Long = 0L,
+    val totalDuration: Long = 0L,
+    val selectedTopics: List<Topic> = emptyList(),
+    val allTopics: List<Topic> = emptyList(),
+    val newTopicName: String = "",
+    val isPlaying: Boolean = false,
+    val description: String = "",
+    val isMoodSelectorVisible: Boolean = false,
+    val availableMoods: List<MoodChoice> = emptyList(),
+    val selectedMood: MoodChoice? = null,
+    val shouldShowExitDialog: Boolean = false
+)
+
+sealed interface CreateEvent {
+    data object OnNavigateBack : CreateEvent
+    data object OnNavigateToTopics : CreateEvent
+}
+
+sealed interface CreateAction {
+    data object PlayPauseAudio: CreateAction
+    data class UpdateTitle(val text: String): CreateAction
+    data class UpdateNewTopicName(val topicName: String): CreateAction
+    data class AddNewTopicToSelection(val topic: Topic): CreateAction
+    data class AddNewTopicToDatabase(val topicName: String): CreateAction
+    data class DeleteTopic(val topic: Topic): CreateAction
+    data class UpdateDescription(val description: String): CreateAction
+    data class OnMoodSelection(val isVisible: Boolean): CreateAction
+    data class OnSelectedMood(val mood: MoodChoice): CreateAction
+    data object OnConfirmMood: CreateAction
+    data object OnSaveMoodEntry: CreateAction
+    data class OnShowExitDialog(val show: Boolean): CreateAction
+    data object OnExitScreen: CreateAction
 }

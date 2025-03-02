@@ -40,9 +40,6 @@ import com.acostim.echojournal.features.create.presentation.components.MoodSelec
 import com.acostim.echojournal.features.create.presentation.components.TopicChip
 import com.acostim.echojournal.features.create.presentation.components.TopicIcon
 import com.acostim.echojournal.features.create.presentation.components.TopicSection
-import com.acostim.echojournal.features.create.presentation.state.CreateAction
-import com.acostim.echojournal.features.create.presentation.state.CreateEvent
-import com.acostim.echojournal.features.create.presentation.state.CreateUiState
 import com.acostim.echojournal.features.home.presentation.components.AudioBar
 import com.acostim.echojournal.features.home.presentation.components.getAudioBarColor
 import com.acostim.echojournal.ui.components.SaveButton

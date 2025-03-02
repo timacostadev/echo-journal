@@ -12,7 +12,7 @@ fun Long.toFormattedDuration(showMillis: Boolean = false): String {
     val hours = TimeUnit.MILLISECONDS.toHours(this)
     val minutes = TimeUnit.MILLISECONDS.toMinutes(this) % 60
     val seconds = TimeUnit.MILLISECONDS.toSeconds(this) % 60
-    val millis = this % 1000 / 10 // Extracts only the first 2 digits of milliseconds
+    val millis = this % 1000 / 10
 
     return if (showMillis) {
         if (hours > 0) {
