@@ -38,8 +38,8 @@ import com.acostim.echojournal.features.home.presentation.components.CircularAct
 import com.acostim.echojournal.features.home.presentation.components.HomeTopBar
 import com.acostim.echojournal.features.home.presentation.components.RecordingButton
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
-import com.acostim.echojournal.features.home.presentation.state.HomeAction
-import com.acostim.echojournal.features.home.presentation.state.HomeEvent
+import com.acostim.echojournal.features.home.presentation.viewModel.HomeAction
+import com.acostim.echojournal.features.home.presentation.viewModel.HomeEvent
 import com.acostim.echojournal.features.home.presentation.viewModel.HomeViewModel
 import com.acostim.echojournal.ui.components.EchoModalBottomSheet
 import com.acostim.echojournal.ui.theme.EchojournalTheme

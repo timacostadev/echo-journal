@@ -8,12 +8,10 @@ import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
 import com.acostim.echojournal.features.home.presentation.model.MoodRecordingHeader
+import com.acostim.echojournal.features.home.presentation.model.MoodRecordingListEntry
 import com.acostim.echojournal.features.home.presentation.model.PlayableMoodRecording
 import com.acostim.echojournal.features.home.presentation.model.SelectableMood
 import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
-import com.acostim.echojournal.features.home.presentation.state.HomeAction
-import com.acostim.echojournal.features.home.presentation.state.HomeEvent
-import com.acostim.echojournal.features.home.presentation.state.HomeUiState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -279,4 +277,32 @@ class HomeViewModel(
     private fun toggleBottomSheet(isShown: Boolean) {
         _uiState.update { it.copy(onToggleBottomSheet = isShown) }
     }
+}
+
+data class HomeUiState(
+    val moods: List<SelectableMood> = emptyList(),
+    val isAllMoodsFilterOpen: Boolean = false,
+    val topics: List<SelectableTopic> = emptyList(),
+    val isAllTopicsFilterOpen: Boolean = false,
+    val recordings: List<MoodRecordingListEntry> = emptyList(),
+    val onToggleBottomSheet: Boolean = false,
+    val recordingState: RecordingState = RecordingState.Idle,
+    val recordingDuration: Long = 0L,
+)
+
+sealed interface HomeEvent {
+    data class OnNavigateToCreateMood(val filePath: String): HomeEvent
+}
+
+sealed interface HomeAction {
+    data class OnToggleBottomSheet(val isShown: Boolean): HomeAction
+    data object OnToggleAllMoodsFilter: HomeAction
+    data class OnSelectMood(val mood: SelectableMood): HomeAction
+    data object OnToggleAllTopicsFilter: HomeAction
+    data class OnSelectTopic(val topic: SelectableTopic): HomeAction
+    data class OnPlayRecording(val recording: PlayableMoodRecording): HomeAction
+    data object OnStartRecording: HomeAction
+    data object OnPauseRecording: HomeAction
+    data object OnResumeRecording: HomeAction
+    data object OnStopRecording: HomeAction
 }

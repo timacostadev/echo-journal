@@ -22,7 +22,7 @@ import com.acostim.echojournal.features.home.presentation.model.MoodRecordingHea
 import com.acostim.echojournal.features.home.presentation.model.PlayableMoodRecording
 import com.acostim.echojournal.features.home.presentation.model.SelectableMood
 import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
-import com.acostim.echojournal.features.home.presentation.state.HomeUiState
+import com.acostim.echojournal.features.home.presentation.viewModel.HomeUiState
 
 @Composable
 fun HomeScreen(
