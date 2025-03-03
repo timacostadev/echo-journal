@@ -1,5 +1,6 @@
 package com.acostim.echojournal.features.home.presentation.view
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,12 +9,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -51,8 +55,33 @@ fun HomeScreen(
             EchoFilterChip(
                 selected = uiState.isAllMoodsFilterOpen,
                 label = {
+                    val selectedMoods = uiState.moods.filter { it.isSelected }
+
                     Row {
-                        Text(stringResource(R.string.all_moods))
+                        if (selectedMoods.isEmpty()) {
+                            Text(stringResource(R.string.all_moods))
+                        } else {
+                            selectedMoods.take(2).forEach {
+                                Image(
+                                    modifier = Modifier.size(22.dp),
+                                    painter = painterResource(it.image),
+                                    contentDescription = null,
+                                )
+                            }
+
+                            Spacer(Modifier.width(8.dp))
+
+                            Text(
+                                text = buildString {
+                                    val moodNames = selectedMoods.take(2).map { stringResource(it.text) }
+                                    append(moodNames.joinToString(", "))
+
+                                    if (selectedMoods.size > 2) {
+                                        append(" +${selectedMoods.size -2}")
+                                    }
+                                }
+                            )
+                        }
                     }
                 },
                 onClick = {
@@ -111,7 +140,9 @@ fun HomeScreen(
                                 modifier = Modifier,
                                 moodRecording = moodRecording,
                                 isFirst = index == 0,
-                                isLast = index == uiState.recordings.lastIndex || uiState.recordings.getOrNull(index + 1) is MoodRecordingHeader,
+                                isLast = index == uiState.recordings.lastIndex || uiState.recordings.getOrNull(
+                                    index + 1
+                                ) is MoodRecordingHeader,
                                 onPlayRecording = onPlayRecording,
                             )
                         }
@@ -127,13 +158,15 @@ private fun MoodRecordingHeader.map(): String {
     val days = stringArrayResource(R.array.daysOfWeek).toList()
     val months = stringArrayResource(R.array.months).toList()
 
-    val formatter = remember { LocalDate.Format {
-        dayOfWeek(DayOfWeekNames(days))
-        chars(", ")
-        monthName(MonthNames(months))
-        chars(" ")
-        dayOfMonth()
-    } }
+    val formatter = remember {
+        LocalDate.Format {
+            dayOfWeek(DayOfWeekNames(days))
+            chars(", ")
+            monthName(MonthNames(months))
+            chars(" ")
+            dayOfMonth()
+        }
+    }
 
     return when (this) {
         MoodRecordingHeader.Today -> "Today"
