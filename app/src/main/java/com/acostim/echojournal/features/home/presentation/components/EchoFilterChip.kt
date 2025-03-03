@@ -8,7 +8,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.ui.theme.Neutral_Variant_80
@@ -19,7 +18,7 @@ import com.acostim.echojournal.ui.theme.Secondary_95
 @Composable
 fun EchoFilterChip(
     selected: Boolean,
-    label: String,
+    label: @Composable () -> Unit,
     onClick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -30,7 +29,7 @@ fun EchoFilterChip(
                 onClick()
             },
             label = {
-                Text(label)
+                label()
             },
             shape = RoundedCornerShape(16.dp),
             trailingIcon = {

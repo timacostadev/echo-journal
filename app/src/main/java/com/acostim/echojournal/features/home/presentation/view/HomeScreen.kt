@@ -18,14 +18,14 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
-import com.acostim.echojournal.features.home.presentation.components.AllMoodsExpandableFilter
-import com.acostim.echojournal.features.home.presentation.components.AllTopicsExpandableFilter
-import com.acostim.echojournal.features.home.presentation.components.EchoFilterChip
-import com.acostim.echojournal.features.home.presentation.components.MoodEntryComponent
 import com.acostim.echojournal.features.home.domain.MoodRecordingHeader
 import com.acostim.echojournal.features.home.domain.PlayableMoodRecording
 import com.acostim.echojournal.features.home.domain.SelectableMood
 import com.acostim.echojournal.features.home.domain.SelectableTopic
+import com.acostim.echojournal.features.home.presentation.components.AllMoodsExpandableFilter
+import com.acostim.echojournal.features.home.presentation.components.AllTopicsExpandableFilter
+import com.acostim.echojournal.features.home.presentation.components.EchoFilterChip
+import com.acostim.echojournal.features.home.presentation.components.MoodEntryComponent
 import com.acostim.echojournal.features.home.presentation.viewModel.HomeUiState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.DayOfWeekNames
@@ -50,7 +50,11 @@ fun HomeScreen(
         ) {
             EchoFilterChip(
                 selected = uiState.isAllMoodsFilterOpen,
-                label = stringResource(R.string.all_moods),
+                label = {
+                    Row {
+                        Text(stringResource(R.string.all_moods))
+                    }
+                },
                 onClick = {
                     onToggleAllMoodsFilter()
                 },
@@ -66,7 +70,9 @@ fun HomeScreen(
 
             EchoFilterChip(
                 selected = uiState.isAllTopicsFilterOpen,
-                label = stringResource(R.string.all_topics),
+                label = {
+                    Text(stringResource(R.string.all_topics))
+                },
                 onClick = {
                     onToggleAllTopicsFilter()
                 },
