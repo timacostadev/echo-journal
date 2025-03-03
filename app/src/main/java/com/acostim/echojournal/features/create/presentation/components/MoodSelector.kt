@@ -28,7 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.features.create.presentation.model.MoodChoice
+import com.acostim.echojournal.features.create.domain.MoodChoice
 import com.acostim.echojournal.ui.components.EchoModalBottomSheet
 import com.acostim.echojournal.ui.components.SaveButton
 import com.acostim.echojournal.ui.theme.EchojournalTheme

@@ -11,7 +11,7 @@ import com.acostim.echojournal.core.database.EchoJournalDatabase
 import com.acostim.echojournal.core.domain.FileManager
 import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.MediaPlayer
-import com.acostim.echojournal.features.create.presentation.CreateViewModel
+import com.acostim.echojournal.features.create.presentation.viewmodel.CreateViewModel
 import com.acostim.echojournal.features.home.presentation.viewModel.HomeViewModel
 import kotlinx.coroutines.CoroutineScope
 import org.koin.android.ext.koin.androidApplication

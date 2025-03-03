@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.create.presentation
+package com.acostim.echojournal.features.create.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,7 +7,7 @@ import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
-import com.acostim.echojournal.features.create.presentation.model.MoodChoice
+import com.acostim.echojournal.features.create.domain.MoodChoice
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

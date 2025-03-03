@@ -7,11 +7,11 @@ import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
-import com.acostim.echojournal.features.home.presentation.model.MoodRecordingHeader
-import com.acostim.echojournal.features.home.presentation.model.MoodRecordingListEntry
-import com.acostim.echojournal.features.home.presentation.model.PlayableMoodRecording
-import com.acostim.echojournal.features.home.presentation.model.SelectableMood
-import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
+import com.acostim.echojournal.features.home.domain.MoodRecordingHeader
+import com.acostim.echojournal.features.home.domain.MoodRecordingListEntry
+import com.acostim.echojournal.features.home.domain.PlayableMoodRecording
+import com.acostim.echojournal.features.home.domain.SelectableMood
+import com.acostim.echojournal.features.home.domain.SelectableTopic
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

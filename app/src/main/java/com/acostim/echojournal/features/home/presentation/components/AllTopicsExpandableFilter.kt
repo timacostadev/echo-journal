@@ -22,7 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.core.domain.Topic
-import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
+import com.acostim.echojournal.features.home.domain.SelectableTopic
 import com.acostim.echojournal.ui.components.ExpandableDropDown
 import com.acostim.echojournal.ui.theme.Neutral_Variant_50
 import com.acostim.echojournal.ui.theme.Secondary_95

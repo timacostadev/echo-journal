@@ -7,7 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navOptions
 import androidx.navigation.toRoute
-import com.acostim.echojournal.features.create.presentation.CreateRoute
+import com.acostim.echojournal.features.create.presentation.view.CreateRoute
 import com.acostim.echojournal.features.home.navigation.navigateToCreate
 import com.acostim.echojournal.features.home.presentation.view.HomeRoute
 import kotlinx.serialization.Serializable

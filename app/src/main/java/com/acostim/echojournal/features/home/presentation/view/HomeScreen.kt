@@ -22,11 +22,10 @@ import com.acostim.echojournal.features.home.presentation.components.AllMoodsExp
 import com.acostim.echojournal.features.home.presentation.components.AllTopicsExpandableFilter
 import com.acostim.echojournal.features.home.presentation.components.EchoFilterChip
 import com.acostim.echojournal.features.home.presentation.components.MoodEntryComponent
-import com.acostim.echojournal.features.home.presentation.model.MoodRecordingHeader
-import com.acostim.echojournal.features.home.presentation.model.MoodRecordingListEntry
-import com.acostim.echojournal.features.home.presentation.model.PlayableMoodRecording
-import com.acostim.echojournal.features.home.presentation.model.SelectableMood
-import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
+import com.acostim.echojournal.features.home.domain.MoodRecordingHeader
+import com.acostim.echojournal.features.home.domain.PlayableMoodRecording
+import com.acostim.echojournal.features.home.domain.SelectableMood
+import com.acostim.echojournal.features.home.domain.SelectableTopic
 import com.acostim.echojournal.features.home.presentation.viewModel.HomeUiState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.DayOfWeekNames

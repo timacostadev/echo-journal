@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.create.presentation
+package com.acostim.echojournal.features.create.presentation.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +40,10 @@ import com.acostim.echojournal.features.create.presentation.components.MoodSelec
 import com.acostim.echojournal.features.create.presentation.components.TopicChip
 import com.acostim.echojournal.features.create.presentation.components.TopicIcon
 import com.acostim.echojournal.features.create.presentation.components.TopicSection
+import com.acostim.echojournal.features.create.presentation.viewmodel.CreateAction
+import com.acostim.echojournal.features.create.presentation.viewmodel.CreateEvent
+import com.acostim.echojournal.features.create.presentation.viewmodel.CreateUiState
+import com.acostim.echojournal.features.create.presentation.viewmodel.CreateViewModel
 import com.acostim.echojournal.features.home.presentation.components.AudioBar
 import com.acostim.echojournal.features.home.presentation.components.getAudioBarColor
 import com.acostim.echojournal.ui.components.SaveButton

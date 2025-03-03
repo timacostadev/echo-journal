@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.features.home.presentation.model.PlayableMoodRecording
+import com.acostim.echojournal.features.home.domain.PlayableMoodRecording
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
 import com.acostim.echojournal.utils.formatToTime
 import com.acostim.echojournal.utils.toFormattedDuration

@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.home.presentation.model
+package com.acostim.echojournal.features.home.domain
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes

@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.home.presentation.model
+package com.acostim.echojournal.features.home.domain
 
 import com.acostim.echojournal.core.domain.Topic
 

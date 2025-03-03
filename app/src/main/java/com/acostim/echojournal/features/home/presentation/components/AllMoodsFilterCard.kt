@@ -25,7 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.features.home.presentation.model.SelectableMood
+import com.acostim.echojournal.features.home.domain.SelectableMood
 import com.acostim.echojournal.ui.components.ExpandableDropDown
 import com.acostim.echojournal.ui.theme.Secondary_95
 import com.acostim.echojournal.ui.theme.Surface_Tint_5
