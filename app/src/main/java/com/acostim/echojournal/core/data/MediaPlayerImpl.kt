@@ -5,27 +5,19 @@ import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import com.acostim.echojournal.core.domain.MediaPlayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-interface AudioPlayerContract {
-    fun play(audioFilePath: String, onComplete: () -> Unit)
-
-    fun pause()
-
-    val elapsedTimeFlow: Flow<Long>
-}
-
-class AudioPlayer(
+class MediaPlayerImpl(
     context: Context,
     private val applicationScope: CoroutineScope,
-) : AudioPlayerContract {
+) : MediaPlayer {
     private val exoPlayer = ExoPlayer.Builder(context).build().apply {
         repeatMode = Player.REPEAT_MODE_OFF
     }

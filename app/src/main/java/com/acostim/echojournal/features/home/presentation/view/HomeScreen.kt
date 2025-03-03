@@ -3,14 +3,18 @@ package com.acostim.echojournal.features.home.presentation.view
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
@@ -19,10 +23,14 @@ import com.acostim.echojournal.features.home.presentation.components.AllTopicsEx
 import com.acostim.echojournal.features.home.presentation.components.EchoFilterChip
 import com.acostim.echojournal.features.home.presentation.components.MoodEntryComponent
 import com.acostim.echojournal.features.home.presentation.model.MoodRecordingHeader
+import com.acostim.echojournal.features.home.presentation.model.MoodRecordingListEntry
 import com.acostim.echojournal.features.home.presentation.model.PlayableMoodRecording
 import com.acostim.echojournal.features.home.presentation.model.SelectableMood
 import com.acostim.echojournal.features.home.presentation.model.SelectableTopic
 import com.acostim.echojournal.features.home.presentation.viewModel.HomeUiState
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format.DayOfWeekNames
+import kotlinx.datetime.format.MonthNames
 
 @Composable
 fun HomeScreen(
@@ -90,6 +98,7 @@ fun HomeScreen(
                     when (moodRecording) {
                         is MoodRecordingHeader -> {
                             Text(text = moodRecording.map())
+                            Spacer(Modifier.height(8.dp))
                         }
 
                         is PlayableMoodRecording -> {
@@ -97,7 +106,7 @@ fun HomeScreen(
                                 modifier = Modifier,
                                 moodRecording = moodRecording,
                                 isFirst = index == 0,
-                                isLast = index == uiState.recordings.lastIndex,
+                                isLast = index == uiState.recordings.lastIndex || uiState.recordings.getOrNull(index + 1) is MoodRecordingHeader,
                                 onPlayRecording = onPlayRecording,
                             )
                         }
@@ -108,10 +117,22 @@ fun HomeScreen(
     }
 }
 
+@Composable
 private fun MoodRecordingHeader.map(): String {
+    val days = stringArrayResource(R.array.daysOfWeek).toList()
+    val months = stringArrayResource(R.array.months).toList()
+
+    val formatter = remember { LocalDate.Format {
+        dayOfWeek(DayOfWeekNames(days))
+        chars(", ")
+        monthName(MonthNames(months))
+        chars(" ")
+        dayOfMonth()
+    } }
+
     return when (this) {
         MoodRecordingHeader.Today -> "Today"
         MoodRecordingHeader.Yesterday -> "Yesterday"
-        is MoodRecordingHeader.OnDate -> this.date.toString()
+        is MoodRecordingHeader.OnDate -> formatter.format(this.date)
     }
 }

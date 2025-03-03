@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.map
 
 class JournalRepositoryImpl(
     private val audioRecorder: AudioRecorder,
-    private val audioPlayer: AudioPlayer,
+    private val audioPlayer: MediaPlayerImpl,
     private val fileManager: FileManager,
     private val moodDao: MoodRecordingDao,
     private val topicDao: TopicDao,
