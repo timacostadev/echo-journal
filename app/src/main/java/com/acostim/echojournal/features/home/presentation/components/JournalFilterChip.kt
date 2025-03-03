@@ -16,7 +16,7 @@ import com.acostim.echojournal.ui.theme.Primary_30
 import com.acostim.echojournal.ui.theme.Secondary_95
 
 @Composable
-fun EchoFilterChip(
+fun JournalFilterChip(
     selected: Boolean,
     label: @Composable () -> Unit,
     onClick: () -> Unit,

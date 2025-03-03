@@ -28,7 +28,7 @@ import com.acostim.echojournal.features.home.domain.SelectableMood
 import com.acostim.echojournal.features.home.domain.SelectableTopic
 import com.acostim.echojournal.features.home.presentation.components.AllMoodsExpandableFilter
 import com.acostim.echojournal.features.home.presentation.components.AllTopicsExpandableFilter
-import com.acostim.echojournal.features.home.presentation.components.EchoFilterChip
+import com.acostim.echojournal.features.home.presentation.components.JournalFilterChip
 import com.acostim.echojournal.features.home.presentation.components.MoodEntryComponent
 import com.acostim.echojournal.features.home.presentation.viewModel.HomeUiState
 import kotlinx.datetime.LocalDate
@@ -52,36 +52,11 @@ fun HomeScreen(
             modifier = Modifier.padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            EchoFilterChip(
+            JournalFilterChip(
                 selected = uiState.isAllMoodsFilterOpen,
                 label = {
-                    val selectedMoods = uiState.moods.filter { it.isSelected }
-
                     Row {
-                        if (selectedMoods.isEmpty()) {
-                            Text(stringResource(R.string.all_moods))
-                        } else {
-                            selectedMoods.take(2).forEach {
-                                Image(
-                                    modifier = Modifier.size(22.dp),
-                                    painter = painterResource(it.image),
-                                    contentDescription = null,
-                                )
-                            }
-
-                            Spacer(Modifier.width(8.dp))
-
-                            Text(
-                                text = buildString {
-                                    val moodNames = selectedMoods.take(2).map { stringResource(it.text) }
-                                    append(moodNames.joinToString(", "))
-
-                                    if (selectedMoods.size > 2) {
-                                        append(" +${selectedMoods.size -2}")
-                                    }
-                                }
-                            )
-                        }
+                        MoodFilterContent(uiState.moods)
                     }
                 },
                 onClick = {
@@ -97,10 +72,12 @@ fun HomeScreen(
                 },
             )
 
-            EchoFilterChip(
+            JournalFilterChip(
                 selected = uiState.isAllTopicsFilterOpen,
                 label = {
-                    Text(stringResource(R.string.all_topics))
+                    Row {
+                        TopicFilterContent(uiState.topics)
+                    }
                 },
                 onClick = {
                     onToggleAllTopicsFilter()
@@ -150,6 +127,57 @@ fun HomeScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun MoodFilterContent(moods: List<SelectableMood>) {
+    val selectedMoods = moods.filter { it.isSelected }
+
+    if (selectedMoods.isEmpty()) {
+        Text(stringResource(R.string.all_moods))
+    } else {
+        selectedMoods.take(2).forEach {
+            Image(
+                modifier = Modifier.size(22.dp),
+                painter = painterResource(it.image),
+                contentDescription = null,
+            )
+        }
+
+        Spacer(Modifier.width(8.dp))
+
+        Text(
+            text = buildString {
+                val moodNames = selectedMoods.take(2).map { stringResource(it.text) }
+                append(moodNames.joinToString(", "))
+
+                if (selectedMoods.size > 2) {
+                    append(" +${selectedMoods.size - 2}")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+fun TopicFilterContent(topics: List<SelectableTopic>) {
+    val selectedTopics = topics.filter { it.isSelected }
+
+    if (selectedTopics.isEmpty()) {
+        Text(stringResource(R.string.all_topics))
+    } else {
+        Text(
+            text = buildString {
+                val moodNames = selectedTopics.take(2).map { it.topic.name }
+                append(moodNames.joinToString(", "))
+
+                if (selectedTopics.size > 2) {
+                    append(" +${selectedTopics.size - 2}")
+                }
+            }
+        )
+
     }
 }
 
