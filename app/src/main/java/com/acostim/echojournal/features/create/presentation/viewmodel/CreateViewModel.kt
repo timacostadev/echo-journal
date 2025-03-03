@@ -11,13 +11,11 @@ import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.domain.MoodChoice
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
@@ -29,15 +27,7 @@ class CreateViewModel(
     private val repository: JournalRepository,
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<CreateUiState> = MutableStateFlow(CreateUiState())
-    val uiState: StateFlow<CreateUiState> =
-        _uiState
-            .onStart {
-                loadAudioFileDuration()
-            }.stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000L),
-                initialValue = CreateUiState(),
-            )
+    val uiState: StateFlow<CreateUiState> = _uiState.asStateFlow()
 
     private val _events = Channel<CreateEvent>()
     val events = _events.receiveAsFlow()
@@ -66,18 +56,29 @@ class CreateViewModel(
     }
 
     init {
+        loadAudioFileDuration()
+        observeElapsedPlayingTime()
+        observeTopics()
+        observeMoods()
+    }
+
+    private fun observeElapsedPlayingTime() {
         journalMediaPlayer.elapsedTimeFlow.onEach { elapsedTime ->
             _uiState.update {
                 it.copy(elapsedTime = elapsedTime)
             }
         }.launchIn(viewModelScope)
+    }
 
+    private fun observeTopics() {
         repository.topics.onEach { topics ->
             _uiState.update {
                 it.copy(allTopics = topics)
             }
         }.launchIn(viewModelScope)
+    }
 
+    private fun observeMoods() {
         _uiState.update {
             it.copy(
                 availableMoods = availableMoods,
