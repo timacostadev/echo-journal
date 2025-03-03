@@ -3,6 +3,8 @@ package com.acostim.echojournal.features.home.presentation.view
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +37,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.DayOfWeekNames
 import kotlinx.datetime.format.MonthNames
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
@@ -48,7 +51,7 @@ fun HomeScreen(
     Column(
         modifier = modifier,
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -148,6 +151,7 @@ fun MoodFilterContent(moods: List<SelectableMood>) {
         Spacer(Modifier.width(8.dp))
 
         Text(
+            maxLines = 1,
             text = buildString {
                 val moodNames = selectedMoods.take(2).map { stringResource(it.text) }
                 append(moodNames.joinToString(", "))
@@ -168,6 +172,7 @@ fun TopicFilterContent(topics: List<SelectableTopic>) {
         Text(stringResource(R.string.all_topics))
     } else {
         Text(
+            maxLines = 1,
             text = buildString {
                 val moodNames = selectedTopics.take(2).map { it.topic.name }
                 append(moodNames.joinToString(", "))
