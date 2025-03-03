@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
 import android.util.Log
+import com.acostim.echojournal.core.domain.JournalMediaRecorder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -12,22 +13,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 
-interface AudioRecorderContract {
-    val elapsedTimeFlow: StateFlow<Long>
-
-    fun start()
-
-    fun pause()
-
-    fun resume()
-
-    fun stop(): String?
-}
-
-class AudioRecorder(
+class JournalMediaRecorderImpl(
     private val context: Context,
     private val applicationScope: CoroutineScope,
-) : AudioRecorderContract {
+) : JournalMediaRecorder {
     private var mediaRecorder: MediaRecorder? = null
     private var isRecording = false
     private var outputFile: String = ""

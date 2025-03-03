@@ -2,7 +2,7 @@ package com.acostim.echojournal.core.domain
 
 import kotlinx.coroutines.flow.Flow
 
-interface MediaPlayer {
+interface JournalMediaPlayer {
     fun play(audioFilePath: String, onComplete: () -> Unit)
 
     fun pause()

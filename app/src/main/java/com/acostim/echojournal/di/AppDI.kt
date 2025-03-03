@@ -3,14 +3,14 @@ package com.acostim.echojournal.di
 import androidx.room.Room
 import com.acostim.echojournal.App
 import com.acostim.echojournal.core.data.AudioFileManager
-import com.acostim.echojournal.core.data.MediaPlayerImpl
-import com.acostim.echojournal.core.data.AudioRecorder
-import com.acostim.echojournal.core.data.AudioRecorderContract
+import com.acostim.echojournal.core.data.JournalMediaPlayerImpl
+import com.acostim.echojournal.core.data.JournalMediaRecorderImpl
 import com.acostim.echojournal.core.data.JournalRepositoryImpl
 import com.acostim.echojournal.core.database.EchoJournalDatabase
 import com.acostim.echojournal.core.domain.FileManager
+import com.acostim.echojournal.core.domain.JournalMediaPlayer
+import com.acostim.echojournal.core.domain.JournalMediaRecorder
 import com.acostim.echojournal.core.domain.JournalRepository
-import com.acostim.echojournal.core.domain.MediaPlayer
 import com.acostim.echojournal.features.create.presentation.viewmodel.CreateViewModel
 import com.acostim.echojournal.features.home.presentation.viewModel.HomeViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -25,8 +25,8 @@ val appModule =
     module {
         viewModelOf(::HomeViewModel)
         viewModelOf(::CreateViewModel)
-        factoryOf(::AudioRecorder) bind AudioRecorderContract::class
-        factoryOf(::MediaPlayerImpl) bind MediaPlayer::class
+        factoryOf(::JournalMediaRecorderImpl) bind JournalMediaRecorder::class
+        factoryOf(::JournalMediaPlayerImpl) bind JournalMediaPlayer::class
         singleOf(::JournalRepositoryImpl) bind JournalRepository::class
         factoryOf(::AudioFileManager) bind FileManager::class
         single<CoroutineScope> {

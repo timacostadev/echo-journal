@@ -13,21 +13,23 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class JournalRepositoryImpl(
-    private val audioRecorder: AudioRecorder,
-    private val audioPlayer: MediaPlayerImpl,
     private val fileManager: FileManager,
     private val moodDao: MoodRecordingDao,
     private val topicDao: TopicDao,
 ): JournalRepository {
-
-    override val elapsedTime = audioPlayer.elapsedTimeFlow
-    override val elapsedRecordingTime = audioRecorder.elapsedTimeFlow
 
     override val topics: Flow<List<Topic>> = topicDao.getTopics().map { entities ->
         entities.map {
             it.toTopic()
         }
     }
+
+    override val moodRecordings: Flow<List<MoodRecording>> =
+        moodDao.getMoodRecordings().map { moodRecordingEntities ->
+            moodRecordingEntities.map {
+                it.toMoodRecording()
+            }
+        }
 
     override suspend fun upsertMoodRecordings(moodRecording: MoodRecording) {
         moodDao.upsertMoodRecording(moodRecording.toEntity())
@@ -47,37 +49,5 @@ class JournalRepositoryImpl(
 
     override fun getTotalAudioDuration(path: String): Long {
         return fileManager.getTotalDuration(path)
-    }
-
-    override val moodRecordings: Flow<List<MoodRecording>> =
-        moodDao.getMoodRecordings().map { moodRecordingEntities ->
-            moodRecordingEntities.map {
-                it.toMoodRecording()
-            }
-        }
-
-    override fun startMoodRecording() {
-        audioRecorder.start()
-    }
-
-    override fun resumeMoodRecording() {
-        audioRecorder.resume()
-    }
-
-    override fun pauseMoodRecording() {
-        audioRecorder.pause()
-    }
-
-    override fun stopMoodRecording(): String? {
-        return audioRecorder.stop()
-    }
-
-
-    override fun playAudio(path: String, onComplete: () -> Unit) {
-        audioPlayer.play(path, onComplete)
-    }
-
-    override fun pauseAudio() {
-        audioPlayer.pause()
     }
 }

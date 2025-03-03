@@ -59,7 +59,7 @@ fun AllMoodsExpandableFilter(
 @Composable
 fun MoodItem(
     selectableMood: SelectableMood,
-    onSelectMood: (SelectableMood) -> Unit // 🔹 Clickable event
+    onSelectMood: (SelectableMood) -> Unit
 ) {
     Box(
         modifier = Modifier

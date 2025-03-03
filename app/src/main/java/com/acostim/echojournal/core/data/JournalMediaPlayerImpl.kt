@@ -5,7 +5,7 @@ import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import com.acostim.echojournal.core.domain.MediaPlayer
+import com.acostim.echojournal.core.domain.JournalMediaPlayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -14,10 +14,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class MediaPlayerImpl(
+class JournalMediaPlayerImpl(
     context: Context,
     private val applicationScope: CoroutineScope,
-) : MediaPlayer {
+) : JournalMediaPlayer {
     private val exoPlayer = ExoPlayer.Builder(context).build().apply {
         repeatMode = Player.REPEAT_MODE_OFF
     }

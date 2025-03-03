@@ -3,6 +3,7 @@ package com.acostim.echojournal.features.create.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.R
+import com.acostim.echojournal.core.domain.JournalMediaPlayer
 import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
@@ -24,6 +25,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 class CreateViewModel(
+    private val journalMediaPlayer: JournalMediaPlayer,
     private val repository: JournalRepository,
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<CreateUiState> = MutableStateFlow(CreateUiState())
@@ -64,7 +66,7 @@ class CreateViewModel(
     }
 
     init {
-        repository.elapsedTime.onEach { elapsedTime ->
+        journalMediaPlayer.elapsedTimeFlow.onEach { elapsedTime ->
             _uiState.update {
                 it.copy(elapsedTime = elapsedTime)
             }
@@ -123,9 +125,9 @@ class CreateViewModel(
         _uiState.update { it.copy(isPlaying = isPlaying) }
         filePath?.let {
             if (isPlaying) {
-                repository.playAudio(it) { resetPlayingState() }
+                journalMediaPlayer.play(it) { resetPlayingState() }
             } else {
-                repository.pauseAudio()
+                journalMediaPlayer.pause()
                 resetPlayingState()
             }
         }

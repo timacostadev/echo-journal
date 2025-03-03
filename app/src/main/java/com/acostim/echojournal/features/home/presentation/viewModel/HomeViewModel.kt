@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.JournalRepository
+import com.acostim.echojournal.core.domain.JournalMediaPlayer
+import com.acostim.echojournal.core.domain.JournalMediaRecorder
 import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
@@ -27,6 +29,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 class HomeViewModel(
+    private val journalMediaPlayer: JournalMediaPlayer,
+    private val journalMediaRecorder: JournalMediaRecorder,
     private val repository: JournalRepository,
 ) : ViewModel() {
     private val moods = listOf(
@@ -55,7 +59,7 @@ class HomeViewModel(
     }
 
     private fun observeRecordingDuration() {
-        repository.elapsedRecordingTime
+        journalMediaRecorder.elapsedTimeFlow
             .onEach { duration -> _uiState.update { it.copy(recordingDuration = duration) } }
             .launchIn(viewModelScope)
     }
@@ -178,17 +182,17 @@ class HomeViewModel(
             if (isSameRecording) {
                 isPlaying = !isPlaying
                 if (isPlaying) {
-                    repository.playAudio(playableRecording.recording.path) {
+                    journalMediaPlayer.play(playableRecording.recording.path) {
                         stopPlayback()
                     }
                 } else {
-                    repository.pauseAudio()
+                    journalMediaPlayer.pause()
                 }
             } else {
                 stopPlayback()
                 currentlyPlayingId = playableRecording.recording.id
                 isPlaying = true
-                repository.playAudio(playableRecording.recording.path) {
+                journalMediaPlayer.play(playableRecording.recording.path) {
                     stopPlayback()
                 }
             }
@@ -197,7 +201,7 @@ class HomeViewModel(
     }
 
     private suspend fun updatePlaybackState(playableRecording: PlayableMoodRecording) {
-        repository.elapsedTime.collect { duration ->
+        journalMediaPlayer.elapsedTimeFlow.collect { duration ->
             _uiState.update { state ->
                 state.copy(
                     recordings = state.recordings.map { entry ->
@@ -242,28 +246,28 @@ class HomeViewModel(
 
     private fun startRecording() {
         viewModelScope.launch {
-            repository.startMoodRecording()
+            journalMediaRecorder.start()
             _uiState.update { it.copy(recordingState = RecordingState.Recording) }
         }
     }
 
     private fun pauseRecording() {
         viewModelScope.launch {
-            repository.pauseMoodRecording()
+            journalMediaRecorder.pause()
             _uiState.update { it.copy(recordingState = RecordingState.Paused) }
         }
     }
 
     private fun resumeRecording() {
         viewModelScope.launch {
-            repository.resumeMoodRecording()
+           journalMediaRecorder.resume()
             _uiState.update { it.copy(recordingState = RecordingState.Recording) }
         }
     }
 
     private fun stopRecordingAndNavigate() {
         viewModelScope.launch {
-            newRecordingPath = repository.stopMoodRecording()
+            newRecordingPath = journalMediaRecorder.stop()
             newRecordingPath?.let { _events.send(HomeEvent.OnNavigateToCreateMood(it)) }
             _uiState.update {
                 it.copy(
