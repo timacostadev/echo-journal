@@ -6,7 +6,7 @@ import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.JournalMediaPlayer
 import com.acostim.echojournal.core.domain.JournalMediaRecorder
-import com.acostim.echojournal.core.domain.MoodRecording
+import com.acostim.echojournal.core.domain.JournalE
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.features.home.presentation.components.RecordingState
 import com.acostim.echojournal.features.home.domain.MoodRecordingHeader
@@ -17,9 +17,7 @@ import com.acostim.echojournal.features.home.domain.SelectableTopic
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -169,7 +167,7 @@ class HomeViewModel(
         }.launchIn(viewModelScope)
     }
 
-    private fun MoodRecording.matchesFilters(
+    private fun JournalE.matchesFilters(
         selectedMoods: List<MoodType>,
         selectedTopics: List<String>
     ): Boolean {
@@ -268,14 +266,14 @@ class HomeViewModel(
 
     private fun stopRecordingAndNavigate() {
         viewModelScope.launch {
-            newRecordingPath = journalMediaRecorder.stop()
-            newRecordingPath?.let { _events.send(HomeEvent.OnNavigateToCreateMood(it)) }
             _uiState.update {
                 it.copy(
                     recordingState = RecordingState.Idle,
                     onToggleBottomSheet = false
                 )
             }
+            newRecordingPath = journalMediaRecorder.stop()
+            newRecordingPath?.let { _events.send(HomeEvent.OnNavigateToCreateMood(it)) }
         }
     }
 

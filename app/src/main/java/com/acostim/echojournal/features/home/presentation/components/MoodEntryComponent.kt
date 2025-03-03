@@ -26,7 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
-import com.acostim.echojournal.core.domain.MoodRecording
+import com.acostim.echojournal.core.domain.JournalE
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.features.home.domain.PlayableMoodRecording
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
@@ -109,7 +109,7 @@ fun LazyItemScope.MoodEntryComponent(
 }
 
 @Composable
-private fun MoodEntryHeader(moodRecording: MoodRecording) {
+private fun MoodEntryHeader(moodRecording: JournalE) {
     Row {
         Text(
             text = moodRecording.title,
@@ -138,7 +138,7 @@ private fun PreviewMoodEntryCard() {
             MoodEntryComponent(
                 moodRecording = PlayableMoodRecording(
                     isPlaying = true,
-                    recording = MoodRecording(
+                    recording = JournalE(
                         path = "",
                         title = "Montes",
                         description = "Montes",

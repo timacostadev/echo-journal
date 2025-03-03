@@ -42,6 +42,6 @@ val appModule =
                 .build()
         }
 
-        single { get<EchoJournalDatabase>().moodRecordingDao }
+        single { get<EchoJournalDatabase>().journalEntryDao }
         single { get<EchoJournalDatabase>().topicDao }
     }

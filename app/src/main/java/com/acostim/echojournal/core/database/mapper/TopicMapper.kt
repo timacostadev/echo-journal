@@ -3,7 +3,7 @@ package com.acostim.echojournal.core.database.mapper
 import com.acostim.echojournal.core.database.model.TopicEntity
 import com.acostim.echojournal.core.domain.Topic
 
-fun TopicEntity.toTopic() =
+fun TopicEntity.toModel() =
     Topic(
         id = id,
         name = name

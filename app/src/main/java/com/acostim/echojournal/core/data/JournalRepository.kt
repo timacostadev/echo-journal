@@ -1,37 +1,36 @@
 package com.acostim.echojournal.core.data
 
-import com.acostim.echojournal.core.database.dao.MoodRecordingDao
+import com.acostim.echojournal.core.database.dao.JournalEntryDao
 import com.acostim.echojournal.core.database.dao.TopicDao
 import com.acostim.echojournal.core.database.mapper.toEntity
-import com.acostim.echojournal.core.database.mapper.toMoodRecording
-import com.acostim.echojournal.core.database.mapper.toTopic
+import com.acostim.echojournal.core.database.mapper.toModel
 import com.acostim.echojournal.core.domain.FileManager
+import com.acostim.echojournal.core.domain.JournalEntry
 import com.acostim.echojournal.core.domain.JournalRepository
-import com.acostim.echojournal.core.domain.MoodRecording
 import com.acostim.echojournal.core.domain.Topic
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class JournalRepositoryImpl(
     private val fileManager: FileManager,
-    private val moodDao: MoodRecordingDao,
+    private val moodDao: JournalEntryDao,
     private val topicDao: TopicDao,
 ): JournalRepository {
 
     override val topics: Flow<List<Topic>> = topicDao.getTopics().map { entities ->
         entities.map {
-            it.toTopic()
+            it.toModel()
         }
     }
 
-    override val moodRecordings: Flow<List<MoodRecording>> =
+    override val moodRecordings: Flow<List<JournalEntry>> =
         moodDao.getMoodRecordings().map { moodRecordingEntities ->
             moodRecordingEntities.map {
-                it.toMoodRecording()
+                it.toModel()
             }
         }
 
-    override suspend fun upsertMoodRecordings(moodRecording: MoodRecording) {
+    override suspend fun upsertMoodRecordings(moodRecording: JournalEntry) {
         moodDao.upsertMoodRecording(moodRecording.toEntity())
     }
 

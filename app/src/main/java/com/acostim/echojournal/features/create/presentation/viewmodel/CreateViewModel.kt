@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.JournalMediaPlayer
 import com.acostim.echojournal.core.domain.JournalRepository
-import com.acostim.echojournal.core.domain.MoodRecording
+import com.acostim.echojournal.core.domain.JournalE
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.domain.MoodChoice
@@ -182,7 +182,7 @@ class CreateViewModel(
             if (validateInputs()) {
                 filePath?.let {
                     repository.upsertMoodRecordings(
-                        MoodRecording(
+                        JournalE(
                             path = it,
                             title = _uiState.value.title,
                             description = _uiState.value.description,

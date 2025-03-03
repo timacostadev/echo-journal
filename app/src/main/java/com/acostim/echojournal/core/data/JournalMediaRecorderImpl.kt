@@ -28,7 +28,6 @@ class JournalMediaRecorderImpl(
 
     override fun start() {
         Log.d("AudioRecorder", "Starting recording")
-        check(!isRecording) { "Recording is already in progress" }
 
         outputFile =
             File(context.filesDir, "recording_${System.currentTimeMillis()}.m4a").absolutePath
@@ -107,10 +106,16 @@ class JournalMediaRecorderImpl(
             resetElapsedTime()
         } catch (e: Exception) {
             e.printStackTrace()
-            throw IllegalStateException("Failed to stop recording: ${e.message}")
+            resetMediaRecorder()
         }
 
         return outputFile
+    }
+
+    private fun resetMediaRecorder() {
+        mediaRecorder?.release()
+        mediaRecorder = null
+        isRecording = false
     }
 
     private fun updateElapsedTime() {
