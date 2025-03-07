@@ -62,7 +62,10 @@ class HomeViewModel(
 
     private fun observeEntryRecordingTime() {
         recordingTimer.millis
-            .onEach { time -> _uiState.update { it.copy(recordingTime = time) } }
+            .onEach { time ->
+                println("TIMM - $time")
+                _uiState.update { it.copy(recordingTime = time) }
+            }
             .launchIn(viewModelScope)
     }
 
