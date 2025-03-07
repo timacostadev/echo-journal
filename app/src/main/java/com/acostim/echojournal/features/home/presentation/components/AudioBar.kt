@@ -19,6 +19,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,13 +53,14 @@ import com.acostim.echojournal.ui.theme.Primary_90
 
 @Composable
 fun AudioBar(
-    isPlaying: Boolean,
     progress: Float = 0.5f,
     elapsedTime: String,
     totalDuration: String,
     linearProgressColor: LinearProgressColors,
     onPlay: () -> Unit,
+    onPause: () -> Unit,
 ) {
+    var isPlaying by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
@@ -71,7 +76,13 @@ fun AudioBar(
         ) {
             IconButton(
                 onClick = {
-                    onPlay()
+                    if (isPlaying) {
+                        onPause()
+                        isPlaying = false
+                    } else {
+                        onPlay()
+                        isPlaying = true
+                    }
                 },
                 modifier = Modifier.size(24.dp),
             ) {
@@ -189,7 +200,6 @@ fun getAudioBarColor(type: MoodType?): LinearProgressColors {
 @Composable
 private fun AudioBarPreview() {
     AudioBar(
-        isPlaying = false,
         progress = 0.5f,
         elapsedTime = "00:00",
         totalDuration = "12:30",
@@ -201,5 +211,6 @@ private fun AudioBarPreview() {
                 iconColor = Mood_Sad_35,
             ),
         onPlay = {},
+        onPause = {}
     )
 }

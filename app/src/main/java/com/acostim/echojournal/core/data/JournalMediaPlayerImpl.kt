@@ -18,7 +18,6 @@ import kotlinx.coroutines.launch
 class JournalMediaPlayerImpl(
     context: Context,
     private val applicationScope: CoroutineScope,
-    private val repository: JournalRepository,
 ) : JournalMediaPlayer {
     private val exoPlayer = ExoPlayer.Builder(context).build().apply {
         repeatMode = Player.REPEAT_MODE_OFF
@@ -45,32 +44,19 @@ class JournalMediaPlayerImpl(
         })
     }
 
-    override suspend fun play(id: String, onComplete: () -> Unit) {
+    override suspend fun play(filePath: String, onComplete: () -> Unit) {
         onCompleteCallback = onComplete
 
-        val entry = repository.getJournalEntryById(id)
+        _elapsedTimeFlow.value = 0L
 
-        entry?.let { entry ->
-            val isNewFile = exoPlayer.mediaItemCount == 0 || exoPlayer.currentMediaItem?.localConfiguration?.uri.toString() != entry.path
+        exoPlayer.setMediaItem(MediaItem.fromUri(filePath.toUri()))
+        exoPlayer.prepare()
 
-            if (isNewFile) {
-                _elapsedTimeFlow.value = 0L
-                pausedPosition = 0L
-                isPaused = false
-
-                exoPlayer.setMediaItem(MediaItem.fromUri(entry.path.toUri()))
-                exoPlayer.prepare()
-
-                exoPlayer.seekTo(if (isPaused) pausedPosition else 0L)
-                exoPlayer.play()
-                isPaused = false
-            }
-
-        }
-
-
-
+        exoPlayer.seekTo(if (isPaused) pausedPosition else 0L)
+        exoPlayer.play()
+        isPaused = false
     }
+
 
     override fun pause() {
         if (exoPlayer.isPlaying) {

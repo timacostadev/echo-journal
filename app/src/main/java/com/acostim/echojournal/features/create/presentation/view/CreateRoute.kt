@@ -136,7 +136,6 @@ fun CreateScreen(
             Spacer(Modifier.height(32.dp))
 
             AudioBar(
-                isPlaying = uiState.isPlaying,
                 progress = (uiState.elapsedTime.toFloat() / uiState.totalDuration.toFloat()).coerceIn(
                     0f,
                     1f
@@ -145,8 +144,11 @@ fun CreateScreen(
                 totalDuration = uiState.totalDuration.toFormattedDuration(),
                 linearProgressColor = getAudioBarColor(uiState.selectedMood?.type),
                 onPlay = {
-                    onAction(CreateAction.PlayPauseAudio)
+                    onAction(CreateAction.PlayAudio)
                 },
+                onPause = {
+                    onAction(CreateAction.PauseAudio)
+                }
             )
 
             Spacer(Modifier.height(32.dp))

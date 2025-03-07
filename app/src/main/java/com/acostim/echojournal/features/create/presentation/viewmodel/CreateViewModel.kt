@@ -32,7 +32,7 @@ class CreateViewModel(
     private val _events = Channel<CreateEvent>()
     val events = _events.receiveAsFlow()
 
-    private var draftId: String? = null
+    private var draftFilePath: String? = null
 
     private val availableMoods = listOf(
         MoodType.STRESSED to R.string.stressed,
@@ -52,7 +52,7 @@ class CreateViewModel(
     private var isPlaying = false
 
     fun onArgumentReceived(arg: String) {
-        draftId = arg
+        draftFilePath = arg
     }
 
     init {
@@ -88,7 +88,7 @@ class CreateViewModel(
 
     private fun loadAudioFileDuration() {
         viewModelScope.launch {
-            draftId?.let { path ->
+            draftFilePath?.let { path ->
                 val duration = repository.getTotalAudioDuration(path)
                 _uiState.update { it.copy(totalDuration = duration) }
             }
@@ -101,7 +101,8 @@ class CreateViewModel(
             is CreateAction.OnSelectedMood -> _uiState.update { it.copy(selectedMood = action.mood) }
             CreateAction.OnConfirmMood -> _uiState.update { it.copy(isMoodSelectorVisible = false) }
             is CreateAction.UpdateTitle -> _uiState.update { it.copy(title = action.text) }
-            is CreateAction.PlayPauseAudio -> togglePlayPause()
+            is CreateAction.PlayAudio -> play()
+            is CreateAction.PauseAudio-> pause()
             is CreateAction.UpdateNewTopicName -> _uiState.update { it.copy(newTopicName = action.topicName) }
             is CreateAction.AddNewTopicToSelection -> addNewTopic(action.topic)
             is CreateAction.AddNewTopicToDatabase -> addNewTopicToDatabase(action.topicName)
@@ -123,11 +124,25 @@ class CreateViewModel(
         }
     }
 
+    private fun play() {
+        viewModelScope.launch {
+            draftFilePath?.let {
+                journalMediaPlayer.play(it) { resetPlayingState() }
+            }
+        }
+    }
+
+    private fun pause() {
+        journalMediaPlayer.pause()
+        isPlaying = false
+        _uiState.update { it.copy(isPlaying = isPlaying) }
+    }
+
     private fun togglePlayPause() {
         viewModelScope.launch {
             isPlaying = !isPlaying
             _uiState.update { it.copy(isPlaying = isPlaying) }
-            draftId?.let {
+            draftFilePath?.let {
                 if (isPlaying) {
                     journalMediaPlayer.play(it) { resetPlayingState() }
                 } else {
@@ -177,7 +192,7 @@ class CreateViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(shouldShowExitDialog = false) }
 
-            draftId?.let { id ->
+            draftFilePath?.let { id ->
                 repository.getJournalEntryById(id)?.let { entry ->
                     repository.deleteJournalEntry(entry)
                 }
@@ -190,7 +205,7 @@ class CreateViewModel(
     private fun saveJournalEntry() {
         viewModelScope.launch {
             if (validateInputs()) {
-                draftId?.let {
+                draftFilePath?.let {
                     repository.upsertJournalEntry(
                         JournalEntry(
                             path = it,
@@ -251,17 +266,18 @@ sealed interface CreateEvent {
 }
 
 sealed interface CreateAction {
-    data object PlayPauseAudio: CreateAction
-    data class UpdateTitle(val text: String): CreateAction
-    data class UpdateNewTopicName(val topicName: String): CreateAction
-    data class AddNewTopicToSelection(val topic: Topic): CreateAction
-    data class AddNewTopicToDatabase(val topicName: String): CreateAction
-    data class DeleteTopic(val topic: Topic): CreateAction
-    data class UpdateDescription(val description: String): CreateAction
-    data class OnMoodSelection(val isVisible: Boolean): CreateAction
-    data class OnSelectedMood(val mood: MoodChoice): CreateAction
-    data object OnConfirmMood: CreateAction
-    data object OnSaveMoodEntry: CreateAction
-    data class OnShowExitDialog(val show: Boolean): CreateAction
-    data object OnExitScreen: CreateAction
+    data object PlayAudio: CreateAction
+    data object PauseAudio: CreateAction
+    data class UpdateTitle(val text: String) : CreateAction
+    data class UpdateNewTopicName(val topicName: String) : CreateAction
+    data class AddNewTopicToSelection(val topic: Topic) : CreateAction
+    data class AddNewTopicToDatabase(val topicName: String) : CreateAction
+    data class DeleteTopic(val topic: Topic) : CreateAction
+    data class UpdateDescription(val description: String) : CreateAction
+    data class OnMoodSelection(val isVisible: Boolean) : CreateAction
+    data class OnSelectedMood(val mood: MoodChoice) : CreateAction
+    data object OnConfirmMood : CreateAction
+    data object OnSaveMoodEntry : CreateAction
+    data class OnShowExitDialog(val show: Boolean) : CreateAction
+    data object OnExitScreen : CreateAction
 }
