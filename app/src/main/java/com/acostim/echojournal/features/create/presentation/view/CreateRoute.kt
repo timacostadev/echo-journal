@@ -66,7 +66,7 @@ fun CreateRoute(
     LifecycleEventEffect(
         Lifecycle.Event.ON_START
     ) {
-        viewModel.onArgumentReceived(filePath)
+        viewModel.initialize(filePath)
     }
 
     Scaffold(
@@ -136,6 +136,7 @@ fun CreateScreen(
             Spacer(Modifier.height(32.dp))
 
             AudioBar(
+                isPlaying = uiState.isPlaying,
                 progress = (uiState.elapsedTime.toFloat() / uiState.totalDuration.toFloat()).coerceIn(
                     0f,
                     1f

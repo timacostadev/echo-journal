@@ -53,6 +53,7 @@ import com.acostim.echojournal.ui.theme.Primary_90
 
 @Composable
 fun AudioBar(
+    isPlaying: Boolean,
     progress: Float = 0.5f,
     elapsedTime: String,
     totalDuration: String,
@@ -60,7 +61,6 @@ fun AudioBar(
     onPlay: () -> Unit,
     onPause: () -> Unit,
 ) {
-    var isPlaying by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
@@ -78,10 +78,8 @@ fun AudioBar(
                 onClick = {
                     if (isPlaying) {
                         onPause()
-                        isPlaying = false
                     } else {
                         onPlay()
-                        isPlaying = true
                     }
                 },
                 modifier = Modifier.size(24.dp),
@@ -200,6 +198,7 @@ fun getAudioBarColor(type: MoodType?): LinearProgressColors {
 @Composable
 private fun AudioBarPreview() {
     AudioBar(
+        isPlaying = true,
         progress = 0.5f,
         elapsedTime = "00:00",
         totalDuration = "12:30",

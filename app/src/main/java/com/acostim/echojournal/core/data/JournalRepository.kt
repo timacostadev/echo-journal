@@ -30,7 +30,7 @@ class JournalRepositoryImpl(
             }
         }
 
-    override suspend fun upsertJournalEntry(entry: JournalEntry) {
+    override suspend fun addEntry(entry: JournalEntry) {
         journalEntryDao.upsertJournalEntry(entry.toEntity())
     }
 
@@ -43,16 +43,11 @@ class JournalRepositoryImpl(
         journalEntryDao.deleteJournalEntry(entry.toEntity())
     }
 
-    override suspend fun upsertTopic(topic: Topic) {
+    override suspend fun addTopic(topic: Topic) {
         topicDao.upsertTopic(topic.toEntity())
     }
 
     override suspend fun deleteTopic(topic: Topic) {
         topicDao.deleteTopic(topic.toEntity())
-    }
-
-    override suspend fun getTotalAudioDuration(id: String): Long {
-        val entry = getJournalEntryById(id)
-        return entry?.let { fileManager.getTotalDuration(entry.path) } ?: 0L
     }
 }

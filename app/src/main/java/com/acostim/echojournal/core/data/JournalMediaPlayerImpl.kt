@@ -67,6 +67,10 @@ class JournalMediaPlayerImpl(
         }
     }
 
+    override fun reset() {
+        resetPlayer()
+    }
+
     private fun startUpdatingElapsedTime() {
         elapsedTimeJob?.cancel()
         elapsedTimeJob = applicationScope.launch(Dispatchers.Main) {

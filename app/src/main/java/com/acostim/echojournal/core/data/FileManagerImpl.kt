@@ -50,6 +50,6 @@ class FileManagerImpl(
         val duration =
             mediaMetadataRetrieve.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
         mediaMetadataRetrieve.release()
-        return duration?.toLongOrNull() ?: 0
+        return duration?.toLongOrNull() ?: 0L
     }
 }

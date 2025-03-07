@@ -3,6 +3,7 @@ package com.acostim.echojournal.features.create.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.R
+import com.acostim.echojournal.core.domain.FileManager
 import com.acostim.echojournal.core.domain.JournalEntry
 import com.acostim.echojournal.core.domain.JournalMediaPlayer
 import com.acostim.echojournal.core.domain.JournalRepository
@@ -24,6 +25,7 @@ import kotlinx.datetime.toLocalDateTime
 
 class CreateViewModel(
     private val journalMediaPlayer: JournalMediaPlayer,
+    private val fileManager: FileManager,
     private val repository: JournalRepository,
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<CreateUiState> = MutableStateFlow(CreateUiState())
@@ -49,21 +51,21 @@ class CreateViewModel(
         )
     }
 
-    private var isPlaying = false
-
-    fun onArgumentReceived(arg: String) {
-        draftFilePath = arg
-    }
-
-    init {
+    fun initialize(arg: String) {
+        onArgumentReceived(arg)
         loadAudioFileDuration()
         observeElapsedPlayingTime()
         observeTopics()
         observeMoods()
     }
 
+    private fun onArgumentReceived(arg: String) {
+        draftFilePath = arg
+    }
+
     private fun observeElapsedPlayingTime() {
         journalMediaPlayer.elapsedTimeFlow.onEach { elapsedTime ->
+            println("TIMM - $elapsedTime")
             _uiState.update {
                 it.copy(elapsedTime = elapsedTime)
             }
@@ -89,7 +91,7 @@ class CreateViewModel(
     private fun loadAudioFileDuration() {
         viewModelScope.launch {
             draftFilePath?.let { path ->
-                val duration = repository.getTotalAudioDuration(path)
+                val duration = fileManager.getTotalDuration(path)
                 _uiState.update { it.copy(totalDuration = duration) }
             }
         }
@@ -127,6 +129,7 @@ class CreateViewModel(
     private fun play() {
         viewModelScope.launch {
             draftFilePath?.let {
+                _uiState.update { it.copy(isPlaying = true) }
                 journalMediaPlayer.play(it) { resetPlayingState() }
             }
         }
@@ -134,28 +137,11 @@ class CreateViewModel(
 
     private fun pause() {
         journalMediaPlayer.pause()
-        isPlaying = false
-        _uiState.update { it.copy(isPlaying = isPlaying) }
-    }
-
-    private fun togglePlayPause() {
-        viewModelScope.launch {
-            isPlaying = !isPlaying
-            _uiState.update { it.copy(isPlaying = isPlaying) }
-            draftFilePath?.let {
-                if (isPlaying) {
-                    journalMediaPlayer.play(it) { resetPlayingState() }
-                } else {
-                    journalMediaPlayer.pause()
-                    resetPlayingState()
-                }
-            }
-        }
+        _uiState.update { it.copy(isPlaying = false) }
     }
 
     private fun resetPlayingState() {
-        isPlaying = false
-        _uiState.update { it.copy(isPlaying = isPlaying) }
+        _uiState.update { it.copy(isPlaying = false) }
     }
 
     private fun addNewTopic(topic: Topic) {
@@ -170,7 +156,7 @@ class CreateViewModel(
     private fun addNewTopicToDatabase(topicName: String) {
         viewModelScope.launch {
             val topic = Topic(name = topicName)
-            repository.upsertTopic(topic)
+            repository.addTopic(topic)
             addNewTopic(topic)
         }
     }
@@ -206,7 +192,7 @@ class CreateViewModel(
         viewModelScope.launch {
             if (validateInputs()) {
                 draftFilePath?.let {
-                    repository.upsertJournalEntry(
+                    repository.addEntry(
                         JournalEntry(
                             path = it,
                             title = _uiState.value.title,
@@ -215,7 +201,7 @@ class CreateViewModel(
                             topics = _uiState.value.allTopics,
                             createdAt = Clock.System.now().toLocalDateTime(TimeZone.UTC),
                             amplitudes = listOf(1),
-                            duration = repository.getTotalAudioDuration(it)
+                            duration = fileManager.getTotalDuration(it)
                         )
                     )
                 } //TODO:

@@ -94,6 +94,7 @@ fun LazyItemScope.JournalEntryItem(
                 Spacer(Modifier.height(8.dp))
 
                 AudioBar(
+                    isPlaying = entry.isPlaying,
                     progress = (entry.elapsedTime.toFloat() / entry.entry.duration.toFloat()).coerceIn(
                         0f,
                         1f
