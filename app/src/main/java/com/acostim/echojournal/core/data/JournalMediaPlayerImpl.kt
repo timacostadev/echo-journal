@@ -6,6 +6,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.acostim.echojournal.core.domain.JournalMediaPlayer
+import com.acostim.echojournal.core.domain.JournalRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 class JournalMediaPlayerImpl(
     context: Context,
     private val applicationScope: CoroutineScope,
+    private val repository: JournalRepository,
 ) : JournalMediaPlayer {
     private val exoPlayer = ExoPlayer.Builder(context).build().apply {
         repeatMode = Player.REPEAT_MODE_OFF
@@ -43,23 +45,31 @@ class JournalMediaPlayerImpl(
         })
     }
 
-    override fun play(audioFilePath: String, onComplete: () -> Unit) {
+    override suspend fun play(id: String, onComplete: () -> Unit) {
         onCompleteCallback = onComplete
 
-        val isNewFile = exoPlayer.mediaItemCount == 0 || exoPlayer.currentMediaItem?.localConfiguration?.uri.toString() != audioFilePath
+        val entry = repository.getJournalEntryById(id)
 
-        if (isNewFile) {
-            _elapsedTimeFlow.value = 0L
-            pausedPosition = 0L
-            isPaused = false
+        entry?.let { entry ->
+            val isNewFile = exoPlayer.mediaItemCount == 0 || exoPlayer.currentMediaItem?.localConfiguration?.uri.toString() != entry.path
 
-            exoPlayer.setMediaItem(MediaItem.fromUri(audioFilePath.toUri()))
-            exoPlayer.prepare()
+            if (isNewFile) {
+                _elapsedTimeFlow.value = 0L
+                pausedPosition = 0L
+                isPaused = false
+
+                exoPlayer.setMediaItem(MediaItem.fromUri(entry.path.toUri()))
+                exoPlayer.prepare()
+
+                exoPlayer.seekTo(if (isPaused) pausedPosition else 0L)
+                exoPlayer.play()
+                isPaused = false
+            }
+
         }
 
-        exoPlayer.seekTo(if (isPaused) pausedPosition else 0L)
-        exoPlayer.play()
-        isPaused = false
+
+
     }
 
     override fun pause() {

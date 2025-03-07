@@ -24,14 +24,14 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
-import com.acostim.echojournal.features.home.domain.MoodRecordingHeader
-import com.acostim.echojournal.features.home.domain.PlayableMoodRecording
+import com.acostim.echojournal.features.home.domain.JournalHeader
+import com.acostim.echojournal.features.home.domain.PlayableJournalEntry
 import com.acostim.echojournal.features.home.domain.SelectableMood
 import com.acostim.echojournal.features.home.domain.SelectableTopic
 import com.acostim.echojournal.features.home.presentation.components.AllMoodsExpandableFilter
 import com.acostim.echojournal.features.home.presentation.components.AllTopicsExpandableFilter
 import com.acostim.echojournal.features.home.presentation.components.JournalFilterChip
-import com.acostim.echojournal.features.home.presentation.components.MoodEntryComponent
+import com.acostim.echojournal.features.home.presentation.components.JournalEntryItem
 import com.acostim.echojournal.features.home.presentation.viewModel.HomeUiState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.DayOfWeekNames
@@ -46,7 +46,7 @@ fun HomeScreen(
     onSelectMood: (SelectableMood) -> Unit,
     onToggleAllTopicsFilter: () -> Unit,
     onSelectTopic: (SelectableTopic) -> Unit,
-    onPlayRecording: (PlayableMoodRecording) -> Unit,
+    onPlayRecording: (PlayableJournalEntry) -> Unit,
 ) {
     Column(
         modifier = modifier,
@@ -110,19 +110,19 @@ fun HomeScreen(
             ) {
                 itemsIndexed(uiState.recordings) { index, moodRecording ->
                     when (moodRecording) {
-                        is MoodRecordingHeader -> {
+                        is JournalHeader -> {
                             Text(text = moodRecording.map())
                             Spacer(Modifier.height(8.dp))
                         }
 
-                        is PlayableMoodRecording -> {
-                            MoodEntryComponent(
+                        is PlayableJournalEntry -> {
+                            JournalEntryItem(
                                 modifier = Modifier,
-                                moodRecording = moodRecording,
+                                entry = moodRecording,
                                 isFirst = index == 0,
                                 isLast = index == uiState.recordings.lastIndex || uiState.recordings.getOrNull(
                                     index + 1
-                                ) is MoodRecordingHeader,
+                                ) is JournalHeader,
                                 onPlayRecording = onPlayRecording,
                             )
                         }
@@ -187,7 +187,7 @@ fun TopicFilterContent(topics: List<SelectableTopic>) {
 }
 
 @Composable
-private fun MoodRecordingHeader.map(): String {
+private fun JournalHeader.map(): String {
     val days = stringArrayResource(R.array.daysOfWeek).toList()
     val months = stringArrayResource(R.array.months).toList()
 
@@ -202,8 +202,8 @@ private fun MoodRecordingHeader.map(): String {
     }
 
     return when (this) {
-        MoodRecordingHeader.Today -> "Today"
-        MoodRecordingHeader.Yesterday -> "Yesterday"
-        is MoodRecordingHeader.OnDate -> formatter.format(this.date)
+        JournalHeader.Today -> "Today"
+        JournalHeader.Yesterday -> "Yesterday"
+        is JournalHeader.OnDate -> formatter.format(this.date)
     }
 }

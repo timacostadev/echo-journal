@@ -3,9 +3,9 @@ package com.acostim.echojournal.features.create.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.R
+import com.acostim.echojournal.core.domain.JournalEntry
 import com.acostim.echojournal.core.domain.JournalMediaPlayer
 import com.acostim.echojournal.core.domain.JournalRepository
-import com.acostim.echojournal.core.domain.JournalE
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
 import com.acostim.echojournal.features.create.domain.MoodChoice
@@ -32,7 +32,7 @@ class CreateViewModel(
     private val _events = Channel<CreateEvent>()
     val events = _events.receiveAsFlow()
 
-    private var filePath: String? = null
+    private var draftId: String? = null
 
     private val availableMoods = listOf(
         MoodType.STRESSED to R.string.stressed,
@@ -52,7 +52,7 @@ class CreateViewModel(
     private var isPlaying = false
 
     fun onArgumentReceived(arg: String) {
-        filePath = arg
+        draftId = arg
     }
 
     init {
@@ -87,9 +87,11 @@ class CreateViewModel(
     }
 
     private fun loadAudioFileDuration() {
-        filePath?.let { path ->
-            val duration = repository.getTotalAudioDuration(path)
-            _uiState.update { it.copy(totalDuration = duration) }
+        viewModelScope.launch {
+            draftId?.let { path ->
+                val duration = repository.getTotalAudioDuration(path)
+                _uiState.update { it.copy(totalDuration = duration) }
+            }
         }
     }
 
@@ -107,7 +109,7 @@ class CreateViewModel(
             is CreateAction.UpdateDescription -> _uiState.update { it.copy(description = action.description) }
             is CreateAction.OnShowExitDialog -> _uiState.update { it.copy(shouldShowExitDialog = action.show) }
             is CreateAction.OnExitScreen -> exitScreen()
-            is CreateAction.OnSaveMoodEntry -> saveMoodEntry()
+            is CreateAction.OnSaveMoodEntry -> saveJournalEntry()
         }
     }
 
@@ -122,14 +124,16 @@ class CreateViewModel(
     }
 
     private fun togglePlayPause() {
-        isPlaying = !isPlaying
-        _uiState.update { it.copy(isPlaying = isPlaying) }
-        filePath?.let {
-            if (isPlaying) {
-                journalMediaPlayer.play(it) { resetPlayingState() }
-            } else {
-                journalMediaPlayer.pause()
-                resetPlayingState()
+        viewModelScope.launch {
+            isPlaying = !isPlaying
+            _uiState.update { it.copy(isPlaying = isPlaying) }
+            draftId?.let {
+                if (isPlaying) {
+                    journalMediaPlayer.play(it) { resetPlayingState() }
+                } else {
+                    journalMediaPlayer.pause()
+                    resetPlayingState()
+                }
             }
         }
     }
@@ -172,27 +176,34 @@ class CreateViewModel(
     private fun exitScreen() {
         viewModelScope.launch {
             _uiState.update { it.copy(shouldShowExitDialog = false) }
-            filePath?.let { repository.deleteAudioFile(it) }
+
+            draftId?.let { id ->
+                repository.getJournalEntryById(id)?.let { entry ->
+                    repository.deleteJournalEntry(entry)
+                }
+            }
+
             _events.send(CreateEvent.OnNavigateBack)
         }
     }
 
-    private fun saveMoodEntry() {
+    private fun saveJournalEntry() {
         viewModelScope.launch {
             if (validateInputs()) {
-                filePath?.let {
-                    repository.upsertMoodRecordings(
-                        JournalE(
+                draftId?.let {
+                    repository.upsertJournalEntry(
+                        JournalEntry(
                             path = it,
                             title = _uiState.value.title,
                             description = _uiState.value.description,
                             mood = _uiState.value.selectedMood!!.type,
                             topics = _uiState.value.allTopics,
                             createdAt = Clock.System.now().toLocalDateTime(TimeZone.UTC),
+                            amplitudes = listOf(1),
                             duration = repository.getTotalAudioDuration(it)
                         )
                     )
-                }
+                } //TODO:
                 _events.send(CreateEvent.OnNavigateToTopics)
             }
         }

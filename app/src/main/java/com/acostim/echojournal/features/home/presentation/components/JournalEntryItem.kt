@@ -2,6 +2,7 @@ package com.acostim.echojournal.features.home.presentation.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,9 +27,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
-import com.acostim.echojournal.core.domain.JournalE
+import com.acostim.echojournal.core.domain.JournalEntry
 import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.features.home.domain.PlayableMoodRecording
+import com.acostim.echojournal.features.home.domain.PlayableJournalEntry
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
 import com.acostim.echojournal.utils.formatToTime
 import com.acostim.echojournal.utils.toFormattedDuration
@@ -37,9 +38,9 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 @Composable
-fun LazyItemScope.MoodEntryComponent(
-    moodRecording: PlayableMoodRecording,
-    onPlayRecording: (PlayableMoodRecording) -> Unit,
+fun LazyItemScope.JournalEntryItem(
+    entry: PlayableJournalEntry,
+    onPlayRecording: (PlayableJournalEntry) -> Unit,
     isFirst: Boolean = false,
     isLast: Boolean = false,
     modifier: Modifier = Modifier,
@@ -70,7 +71,7 @@ fun LazyItemScope.MoodEntryComponent(
     ) {
 
         Image(
-            painter = getMoodImage(moodRecording.recording.mood),
+            painter = getMoodImage(entry.entry.mood),
             contentDescription = "Mood Icon",
             modifier = Modifier
                 .padding(top = 16.dp)
@@ -89,19 +90,19 @@ fun LazyItemScope.MoodEntryComponent(
             ),
         ) {
             Column(Modifier.padding(16.dp)) {
-                MoodEntryHeader(moodRecording.recording)
+                MoodEntryHeader(entry.entry)
                 Spacer(Modifier.height(8.dp))
 
                 AudioBar(
-                    isPlaying = moodRecording.isPlaying,
-                    progress = (moodRecording.elapsedTime.toFloat() / moodRecording.recording.duration.toFloat()).coerceIn(
+                    isPlaying = entry.isPlaying,
+                    progress = (entry.elapsedTime.toFloat() / entry.entry.duration.toFloat()).coerceIn(
                         0f,
                         1f
                     ),
-                    elapsedTime = moodRecording.elapsedTime.toFormattedDuration(),
-                    totalDuration = moodRecording.recording.duration.toFormattedDuration(),
-                    linearProgressColor = getAudioBarColor(moodRecording.recording.mood),
-                    onPlay = { onPlayRecording(moodRecording) },
+                    elapsedTime = entry.elapsedTime.toFormattedDuration(),
+                    totalDuration = entry.entry.duration.toFormattedDuration(),
+                    linearProgressColor = getAudioBarColor(entry.entry.mood),
+                    onPlay = { onPlayRecording(entry) },
                 )
             }
         }
@@ -109,15 +110,15 @@ fun LazyItemScope.MoodEntryComponent(
 }
 
 @Composable
-private fun MoodEntryHeader(moodRecording: JournalE) {
+private fun MoodEntryHeader(entry: JournalEntry) {
     Row {
         Text(
-            text = moodRecording.title,
+            text = entry.title,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.weight(1f))
-        Text(moodRecording.createdAt.formatToTime(), color = MaterialTheme.colorScheme.onSurface)
+        Text(entry.createdAt.formatToTime(), color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -133,12 +134,14 @@ private fun getMoodImage(moodType: MoodType) = when (moodType) {
 @Preview(showBackground = true)
 @Composable
 private fun PreviewMoodEntryCard() {
-    LazyColumn {
+    LazyColumn(
+        contentPadding = PaddingValues(16.dp)
+    ) {
         item {
-            MoodEntryComponent(
-                moodRecording = PlayableMoodRecording(
+            JournalEntryItem(
+                entry = PlayableJournalEntry(
                     isPlaying = true,
-                    recording = JournalE(
+                    entry = JournalEntry(
                         path = "",
                         title = "Montes",
                         description = "Montes",
@@ -146,6 +149,7 @@ private fun PreviewMoodEntryCard() {
                         topics = listOf(),
                         createdAt = Clock.System.now().toLocalDateTime(TimeZone.UTC),
                         duration = 8428,
+                        amplitudes = listOf(0)
                     )
                 ),
                 onPlayRecording = {},

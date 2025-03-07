@@ -12,6 +12,5 @@ data class JournalEntry(
     val topics: List<Topic>,
     val createdAt: LocalDateTime,
     val duration: Long,
-    val amplitudes: List<Int>,
-    val state: JournalState,
+    val amplitudes: List<Int>
 )

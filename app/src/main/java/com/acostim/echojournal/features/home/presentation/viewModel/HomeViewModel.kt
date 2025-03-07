@@ -3,17 +3,19 @@ package com.acostim.echojournal.features.home.presentation.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.R
-import com.acostim.echojournal.core.domain.JournalRepository
+import com.acostim.echojournal.core.domain.JournalEntry
 import com.acostim.echojournal.core.domain.JournalMediaPlayer
 import com.acostim.echojournal.core.domain.JournalMediaRecorder
-import com.acostim.echojournal.core.domain.JournalE
+import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.features.home.presentation.components.RecordingState
-import com.acostim.echojournal.features.home.domain.MoodRecordingHeader
-import com.acostim.echojournal.features.home.domain.MoodRecordingListEntry
-import com.acostim.echojournal.features.home.domain.PlayableMoodRecording
+import com.acostim.echojournal.core.domain.RecordingTimer
+import com.acostim.echojournal.core.useCase.CreateFile
+import com.acostim.echojournal.features.home.domain.JournalHeader
+import com.acostim.echojournal.features.home.domain.JournalListEntry
+import com.acostim.echojournal.features.home.domain.PlayableJournalEntry
 import com.acostim.echojournal.features.home.domain.SelectableMood
 import com.acostim.echojournal.features.home.domain.SelectableTopic
+import com.acostim.echojournal.features.home.presentation.components.RecordingState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,9 +30,11 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 class HomeViewModel(
+    private val recordingTimer: RecordingTimer,
     private val journalMediaPlayer: JournalMediaPlayer,
     private val journalMediaRecorder: JournalMediaRecorder,
     private val repository: JournalRepository,
+    private val createFile: CreateFile
 ) : ViewModel() {
     private val moods = listOf(
         SelectableMood(MoodType.EXCITED, R.drawable.mood_excited_active_on, R.string.excited),
@@ -46,45 +50,45 @@ class HomeViewModel(
     private val _events: Channel<HomeEvent> = Channel()
     val events = _events.receiveAsFlow()
 
-    private var newRecordingPath: String? = null
-
     private var currentlyPlayingId: String? = null
     private var isPlaying: Boolean = false
+    private var recordingFilePath: String? = null
 
     init {
-        observeRecordingDuration()
+        observeEntryRecordingTime()
         observeRecordings()
         observeTopics()
     }
 
-    private fun observeRecordingDuration() {
-        journalMediaRecorder.elapsedTimeFlow
-            .onEach { duration -> _uiState.update { it.copy(recordingDuration = duration) } }
+    private fun observeEntryRecordingTime() {
+        recordingTimer.millis
+            .onEach { time -> _uiState.update { it.copy(recordingTime = time) } }
             .launchIn(viewModelScope)
     }
 
     private fun observeRecordings() {
-        repository.moodRecordings.onEach { recordings ->
+        repository.journalEntries.onEach { recordings ->
             _uiState.update {
-                it.copy(recordings = recordings
-                    .map { recording -> PlayableMoodRecording(recording) }
-                    .groupBy { it.recording.createdAt.date }
-                    .toSortedMap(compareByDescending { it })
-                    .flatMap { (date, recordings) ->
-                        listOf(date.toTimeHeader()) + recordings
-                    }
+                it.copy(
+                    recordings = recordings
+                        .map { recording -> PlayableJournalEntry(recording) }
+                        .groupBy { it.entry.createdAt.date }
+                        .toSortedMap(compareByDescending { it })
+                        .flatMap { (date, recordings) ->
+                            listOf(date.toTimeHeader()) + recordings
+                        }
                 )
             }
         }.launchIn(viewModelScope)
     }
 
-    private fun LocalDate.toTimeHeader(): MoodRecordingHeader {
+    private fun LocalDate.toTimeHeader(): JournalHeader {
         val now: LocalDate = Clock.System.now().toLocalDateTime(TimeZone.UTC).date
 
         return when {
-            this == now -> MoodRecordingHeader.Today
-            this.dayOfYear == now.dayOfYear - 1 -> MoodRecordingHeader.Yesterday
-            else -> MoodRecordingHeader.OnDate(this)
+            this == now -> JournalHeader.Today
+            this.dayOfYear == now.dayOfYear - 1 -> JournalHeader.Yesterday
+            else -> JournalHeader.OnDate(this)
         }
     }
 
@@ -98,6 +102,7 @@ class HomeViewModel(
 
     fun onAction(action: HomeAction) {
         when (action) {
+            HomeAction.OnRequestAudioPermission -> requestRecordAudioPermission()
             HomeAction.OnToggleAllMoodsFilter -> toggleAllMoodsFilter()
             is HomeAction.OnSelectMood -> selectMood(action.mood)
             HomeAction.OnToggleAllTopicsFilter -> toggleAllTopicsFilter()
@@ -107,7 +112,25 @@ class HomeViewModel(
             HomeAction.OnPauseRecording -> pauseRecording()
             HomeAction.OnResumeRecording -> resumeRecording()
             HomeAction.OnStopRecording -> stopRecordingAndNavigate()
+            HomeAction.OnCancelRecording -> cancelRecording()
             is HomeAction.OnToggleBottomSheet -> toggleBottomSheet(action.isShown)
+        }
+    }
+
+    private fun cancelRecording() {
+        journalMediaRecorder.stop()
+        recordingTimer.reset()
+        _uiState.update {
+            it.copy(
+                recordingState = RecordingState.Idle,
+                onToggleBottomSheet = false
+            )
+        }
+    }
+
+    private fun requestRecordAudioPermission() {
+        viewModelScope.launch {
+            _events.send(HomeEvent.RequestRecordAudioPermission)
         }
     }
 
@@ -152,36 +175,37 @@ class HomeViewModel(
         val selectedMoods = _uiState.value.moods.filter { it.isSelected }.map { it.moodType }
         val selectedTopics = _uiState.value.topics.filter { it.isSelected }.map { it.topic.name }
 
-        repository.moodRecordings.onEach { recordings ->
+        repository.journalEntries.onEach { recordings ->
             _uiState.update {
-                it.copy(recordings =
-                recordings.filter { it.matchesFilters(selectedMoods, selectedTopics) }
-                    .map { recording -> PlayableMoodRecording(recording) }
-                    .groupBy { it.recording.createdAt.date }
-                    .toSortedMap(compareByDescending { it })
-                    .flatMap { (date, recordings) ->
-                        listOf(date.toTimeHeader()) + recordings
-                    }
+                it.copy(
+                    recordings =
+                        recordings.filter { it.matchesFilters(selectedMoods, selectedTopics) }
+                            .map { recording -> PlayableJournalEntry(recording) }
+                            .groupBy { it.entry.createdAt.date }
+                            .toSortedMap(compareByDescending { it })
+                            .flatMap { (date, recordings) ->
+                                listOf(date.toTimeHeader()) + recordings
+                            }
                 )
             }
         }.launchIn(viewModelScope)
     }
 
-    private fun JournalE.matchesFilters(
+    private fun JournalEntry.matchesFilters(
         selectedMoods: List<MoodType>,
         selectedTopics: List<String>
     ): Boolean {
         return (selectedMoods.isEmpty() || mood in selectedMoods) && (selectedTopics.isEmpty() || topics.any { it.name in selectedTopics })
     }
 
-    private fun togglePlayPauseRecording(playableRecording: PlayableMoodRecording) {
-        val isSameRecording = currentlyPlayingId == playableRecording.recording.id
+    private fun togglePlayPauseRecording(playableRecording: PlayableJournalEntry) {
+        val isSameRecording = currentlyPlayingId == playableRecording.entry.id
 
         viewModelScope.launch {
             if (isSameRecording) {
                 isPlaying = !isPlaying
                 if (isPlaying) {
-                    journalMediaPlayer.play(playableRecording.recording.path) {
+                    journalMediaPlayer.play(playableRecording.entry.path) {
                         stopPlayback()
                     }
                 } else {
@@ -189,9 +213,9 @@ class HomeViewModel(
                 }
             } else {
                 stopPlayback()
-                currentlyPlayingId = playableRecording.recording.id
+                currentlyPlayingId = playableRecording.entry.id
                 isPlaying = true
-                journalMediaPlayer.play(playableRecording.recording.path) {
+                journalMediaPlayer.play(playableRecording.entry.path) {
                     stopPlayback()
                 }
             }
@@ -199,14 +223,14 @@ class HomeViewModel(
         }
     }
 
-    private suspend fun updatePlaybackState(playableRecording: PlayableMoodRecording) {
+    private suspend fun updatePlaybackState(playableRecording: PlayableJournalEntry) {
         journalMediaPlayer.elapsedTimeFlow.collect { duration ->
             _uiState.update { state ->
                 state.copy(
                     recordings = state.recordings.map { entry ->
                         when (entry) {
-                            is PlayableMoodRecording -> {
-                                if (entry.recording.id == playableRecording.recording.id) {
+                            is PlayableJournalEntry -> {
+                                if (entry.entry.id == playableRecording.entry.id) {
                                     entry.copy(
                                         isPlaying = isPlaying,
                                         elapsedTime = duration
@@ -216,7 +240,7 @@ class HomeViewModel(
                                 }
                             }
 
-                            is MoodRecordingHeader -> entry
+                            is JournalHeader -> entry
                         }
                     }
                 )
@@ -230,12 +254,12 @@ class HomeViewModel(
             state.copy(
                 recordings = state.recordings.map { entry ->
                     when (entry) {
-                        is PlayableMoodRecording -> entry.copy(
+                        is PlayableJournalEntry -> entry.copy(
                             elapsedTime = 0L,
                             isPlaying = false
                         )
 
-                        is MoodRecordingHeader -> entry // Preserve headers
+                        is JournalHeader -> entry
                     }
                 }
             )
@@ -245,14 +269,20 @@ class HomeViewModel(
 
     private fun startRecording() {
         viewModelScope.launch {
-            journalMediaRecorder.start()
-            _uiState.update { it.copy(recordingState = RecordingState.Recording) }
+            recordingFilePath = createFile()
+            recordingFilePath?.let { recordingFilePath ->
+                journalMediaRecorder.init(recordingFilePath)
+                journalMediaRecorder.start()
+                recordingTimer.start()
+                _uiState.update { it.copy(recordingState = RecordingState.Recording) }
+            }
         }
     }
 
     private fun pauseRecording() {
         viewModelScope.launch {
             journalMediaRecorder.pause()
+            recordingTimer.pause()
             _uiState.update { it.copy(recordingState = RecordingState.Paused) }
         }
     }
@@ -260,6 +290,7 @@ class HomeViewModel(
     private fun resumeRecording() {
         viewModelScope.launch {
             journalMediaRecorder.resume()
+            recordingTimer.start()
             _uiState.update { it.copy(recordingState = RecordingState.Recording) }
         }
     }
@@ -272,40 +303,50 @@ class HomeViewModel(
                     onToggleBottomSheet = false
                 )
             }
-            newRecordingPath = journalMediaRecorder.stop()
-            newRecordingPath?.let { _events.send(HomeEvent.OnNavigateToCreateMood(it)) }
+
+            journalMediaRecorder.stop()
+            recordingTimer.reset()
+
+            recordingFilePath?.let { recordingFilePath ->
+                _events.send(HomeEvent.OnNavigateToCreateMood(draftId = recordingFilePath))
+            }
         }
     }
+
 
     private fun toggleBottomSheet(isShown: Boolean) {
         _uiState.update { it.copy(onToggleBottomSheet = isShown) }
     }
 }
 
+
 data class HomeUiState(
     val moods: List<SelectableMood> = emptyList(),
     val isAllMoodsFilterOpen: Boolean = false,
     val topics: List<SelectableTopic> = emptyList(),
     val isAllTopicsFilterOpen: Boolean = false,
-    val recordings: List<MoodRecordingListEntry> = emptyList(),
+    val recordings: List<JournalListEntry> = emptyList(),
     val onToggleBottomSheet: Boolean = false,
     val recordingState: RecordingState = RecordingState.Idle,
-    val recordingDuration: Long = 0L,
+    val recordingTime: Long = 0L,
 )
 
 sealed interface HomeEvent {
-    data class OnNavigateToCreateMood(val filePath: String) : HomeEvent
+    data object RequestRecordAudioPermission : HomeEvent
+    data class OnNavigateToCreateMood(val draftId: String) : HomeEvent
 }
 
 sealed interface HomeAction {
+    data object OnRequestAudioPermission : HomeAction
     data class OnToggleBottomSheet(val isShown: Boolean) : HomeAction
     data object OnToggleAllMoodsFilter : HomeAction
     data class OnSelectMood(val mood: SelectableMood) : HomeAction
     data object OnToggleAllTopicsFilter : HomeAction
     data class OnSelectTopic(val topic: SelectableTopic) : HomeAction
-    data class OnPlayRecording(val recording: PlayableMoodRecording) : HomeAction
+    data class OnPlayRecording(val recording: PlayableJournalEntry) : HomeAction
     data object OnStartRecording : HomeAction
     data object OnPauseRecording : HomeAction
     data object OnResumeRecording : HomeAction
     data object OnStopRecording : HomeAction
+    data object OnCancelRecording: HomeAction
 }

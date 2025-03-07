@@ -17,7 +17,7 @@ fun JournalEntryEntity.toModel() =
         topics = topics,
         createdAt = Instant.fromEpochSeconds(createdAt).toLocalDateTime(TimeZone.UTC),
         duration = duration,
-        state = state
+        amplitudes = amplitudes
     )
 
 fun JournalEntry.toEntity() =
@@ -30,5 +30,5 @@ fun JournalEntry.toEntity() =
         topics = topics,
         createdAt = createdAt.toInstant(TimeZone.UTC).epochSeconds,
         duration = duration,
-        state = state
+        amplitudes = amplitudes,
     )

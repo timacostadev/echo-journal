@@ -13,9 +13,9 @@ import kotlinx.coroutines.flow.map
 
 class JournalRepositoryImpl(
     private val fileManager: FileManager,
-    private val moodDao: JournalEntryDao,
+    private val journalEntryDao: JournalEntryDao,
     private val topicDao: TopicDao,
-): JournalRepository {
+) : JournalRepository {
 
     override val topics: Flow<List<Topic>> = topicDao.getTopics().map { entities ->
         entities.map {
@@ -23,15 +23,24 @@ class JournalRepositoryImpl(
         }
     }
 
-    override val moodRecordings: Flow<List<JournalEntry>> =
-        moodDao.getMoodRecordings().map { moodRecordingEntities ->
+    override val journalEntries: Flow<List<JournalEntry>> =
+        journalEntryDao.getAllJournalEntries().map { moodRecordingEntities ->
             moodRecordingEntities.map {
                 it.toModel()
             }
         }
 
-    override suspend fun upsertMoodRecordings(moodRecording: JournalEntry) {
-        moodDao.upsertMoodRecording(moodRecording.toEntity())
+    override suspend fun upsertJournalEntry(entry: JournalEntry) {
+        journalEntryDao.upsertJournalEntry(entry.toEntity())
+    }
+
+    override suspend fun getJournalEntryById(id: String): JournalEntry? {
+        return journalEntryDao.getJournalEntryById(id)?.toModel()
+    }
+
+    override suspend fun deleteJournalEntry(entry: JournalEntry) {
+        fileManager.deleteAudioFile(entry.path)
+        journalEntryDao.deleteJournalEntry(entry.toEntity())
     }
 
     override suspend fun upsertTopic(topic: Topic) {
@@ -42,11 +51,8 @@ class JournalRepositoryImpl(
         topicDao.deleteTopic(topic.toEntity())
     }
 
-    override fun deleteAudioFile(path: String): Boolean {
-        return fileManager.deleteAudioFile(path)
-    }
-
-    override fun getTotalAudioDuration(path: String): Long {
-        return fileManager.getTotalDuration(path)
+    override suspend fun getTotalAudioDuration(id: String): Long {
+        val entry = getJournalEntryById(id)
+        return entry?.let { fileManager.getTotalDuration(entry.path) } ?: 0L
     }
 }

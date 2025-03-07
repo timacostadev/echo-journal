@@ -2,7 +2,6 @@ package com.acostim.echojournal.core.database.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.acostim.echojournal.core.domain.JournalState
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
 
@@ -15,6 +14,6 @@ data class JournalEntryEntity(
     val mood: MoodType,
     val topics: List<Topic>,
     val duration: Long,
+    val amplitudes: List<Int>,
     val createdAt: Long,
-    val state: JournalState
 )

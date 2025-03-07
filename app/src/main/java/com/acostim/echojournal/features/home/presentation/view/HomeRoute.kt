@@ -64,10 +64,10 @@ fun HomeRoute(
     val permissionLauncher =
         rememberAudioPermissionLauncher(
             onPermissionGranted = {
-                viewModel.onAction(HomeAction.OnStartRecording)
+                //DO NOTHING
             },
             onPermissionDenied = {
-                //do nothing
+                //DO NOTHING
             },
         )
 
@@ -82,16 +82,16 @@ fun HomeRoute(
                 contentColor = Color.White,
                 imageVector = Icons.Default.Add,
                 onClick = {
-                    viewModel.onAction(HomeAction.OnToggleBottomSheet(true))
+                    viewModel.onAction(HomeAction.OnRequestAudioPermission)
                 },
             )
         },
     ) { innerPadding ->
         HomeScreen(
             modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
             uiState = uiState,
             onToggleAllMoodsFilter = {
                 viewModel.onAction(HomeAction.OnToggleAllMoodsFilter)
@@ -113,18 +113,29 @@ fun HomeRoute(
 
     if (uiState.onToggleBottomSheet) {
         HomeModalBottomSheet(
-            permissionLauncher = permissionLauncher,
             recordingState = uiState.recordingState,
-            elapsedRecordingTime = uiState.recordingDuration.toFormattedDuration(showMillis = true),
-            context = context,
+            elapsedRecordingTime = uiState.recordingTime.toFormattedDuration(showMillis = true),
             onAction = viewModel::onAction,
         )
     }
 
     ObserveAsEvent(viewModel.events) { event ->
         when (event) {
+            HomeEvent.RequestRecordAudioPermission -> {
+                checkAndRequestPermission(
+                    context = context,
+                    permission = Manifest.permission.RECORD_AUDIO,
+                    onGranted = {
+                        viewModel.onAction(HomeAction.OnToggleBottomSheet(isShown = true))
+                    },
+                    onDenied = {
+                        permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                )
+            }
+
             is HomeEvent.OnNavigateToCreateMood -> {
-                navigateToCreate(event.filePath)
+                navigateToCreate(event.draftId)
             }
         }
     }
@@ -147,9 +158,7 @@ fun rememberAudioPermissionLauncher(
 @Composable
 private fun HomeModalBottomSheet(
     recordingState: RecordingState,
-    permissionLauncher: ManagedActivityResultLauncher<String, Boolean>,
     elapsedRecordingTime: String,
-    context: Context,
     onAction: (HomeAction) -> Unit,
 ) {
     EchoModalBottomSheet(
@@ -161,28 +170,19 @@ private fun HomeModalBottomSheet(
             currentRecordingState = recordingState,
             elapsedRecordingTime = elapsedRecordingTime,
             onRecord = {
-                checkAndRequestPermission(
-                    context = context,
-                    permission = Manifest.permission.RECORD_AUDIO,
-                    onGranted = {
-                        when (recordingState) {
-                            is RecordingState.Idle -> {
-                                onAction(HomeAction.OnStartRecording)
-                            }
+                when (recordingState) {
+                    is RecordingState.Idle -> {
+                        onAction(HomeAction.OnStartRecording)
+                    }
 
-                            is RecordingState.Paused -> {
-                                onAction(HomeAction.OnResumeRecording)
-                            }
+                    is RecordingState.Paused -> {
+                        onAction(HomeAction.OnResumeRecording)
+                    }
 
-                            else -> {
-                                onAction(HomeAction.OnStopRecording)
-                            }
-                        }
-                    },
-                    onDenied = {
-                        permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                    },
-                )
+                    else -> {
+                        onAction(HomeAction.OnStopRecording)
+                    }
+                }
             },
             onPauseOrStop = {
                 if (recordingState == RecordingState.Recording) {
@@ -192,8 +192,7 @@ private fun HomeModalBottomSheet(
                 }
             },
             onClose = {
-                onAction(HomeAction.OnStopRecording)
-                onAction(HomeAction.OnToggleBottomSheet(false))
+                onAction(HomeAction.OnCancelRecording)
             },
         )
     }
@@ -227,10 +226,10 @@ fun RecordingBottomSheetContent(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement =
-            Arrangement.spacedBy(
-                40.dp,
-                Alignment.CenterHorizontally,
-            ),
+                Arrangement.spacedBy(
+                    40.dp,
+                    Alignment.CenterHorizontally,
+                ),
             modifier = Modifier.fillMaxWidth(),
         ) {
             CircularActionButton(
