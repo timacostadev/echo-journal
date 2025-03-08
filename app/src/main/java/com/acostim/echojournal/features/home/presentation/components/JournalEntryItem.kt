@@ -39,11 +39,12 @@ import kotlinx.datetime.toLocalDateTime
 
 @Composable
 fun LazyItemScope.JournalEntryItem(
-    entry: PlayableJournalEntry,
-    onPlayRecording: (PlayableJournalEntry) -> Unit,
+    modifier: Modifier = Modifier,
     isFirst: Boolean = false,
     isLast: Boolean = false,
-    modifier: Modifier = Modifier,
+    entry: PlayableJournalEntry,
+    onPlayEntry: (PlayableJournalEntry) -> Unit,
+    onPauseEntry: (PlayableJournalEntry) -> Unit,
 ) {
 
     val paddingHorizontal = with(LocalDensity.current) { 12.dp.toPx() }
@@ -102,8 +103,8 @@ fun LazyItemScope.JournalEntryItem(
                     elapsedTime = entry.elapsedTime.toFormattedDuration(),
                     totalDuration = entry.entry.duration.toFormattedDuration(),
                     linearProgressColor = getAudioBarColor(entry.entry.mood),
-                    onPlay = { onPlayRecording(entry) },
-                    onPause = {}
+                    onPlay = { onPlayEntry(entry) },
+                    onPause = { onPauseEntry(entry) }
                 )
             }
         }
@@ -153,7 +154,8 @@ private fun PreviewMoodEntryCard() {
                         amplitudes = listOf(0)
                     )
                 ),
-                onPlayRecording = {},
+                onPlayEntry = {},
+                onPauseEntry = {}
             )
         }
     }

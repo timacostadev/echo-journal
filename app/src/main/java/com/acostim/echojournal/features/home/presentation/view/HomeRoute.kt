@@ -1,7 +1,6 @@
 package com.acostim.echojournal.features.home.presentation.view
 
 import android.Manifest
-import android.content.Context
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -64,7 +63,7 @@ fun HomeRoute(
     val permissionLauncher =
         rememberAudioPermissionLauncher(
             onPermissionGranted = {
-                //DO NOTHING
+                viewModel.onAction(HomeAction.OnToggleBottomSheet(isShown = true))
             },
             onPermissionDenied = {
                 //DO NOTHING
@@ -105,9 +104,12 @@ fun HomeRoute(
             onSelectTopic = {
                 viewModel.onAction(HomeAction.OnSelectTopic(it))
             },
-            onPlayRecording = {
-                viewModel.onAction(HomeAction.OnPlayRecording(it))
+            onPlayEntry = {
+                viewModel.onAction(HomeAction.OnPlayEntry(it))
             },
+            onPauseEntry = {
+                viewModel.onAction(HomeAction.OnPauseEntry(it))
+            }
         )
     }
 

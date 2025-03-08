@@ -9,7 +9,11 @@ data class PlayableJournalEntry(
     val entry: JournalEntry,
     val isPlaying: Boolean = false,
     val elapsedTime: Long = 0L,
-) : JournalListEntry
+) : JournalListEntry {
+    fun isPlaying(id: String): Boolean {
+        return id == entry.id && isPlaying
+    }
+}
 
 sealed interface JournalHeader : JournalListEntry {
     data object Today : JournalHeader

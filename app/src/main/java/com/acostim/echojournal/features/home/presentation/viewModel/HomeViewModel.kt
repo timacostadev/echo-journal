@@ -51,8 +51,8 @@ class HomeViewModel(
     val events = _events.receiveAsFlow()
 
     private var currentlyPlayingId: String? = null
-    private var isPlaying: Boolean = false
     private var recordingFilePath: String? = null
+    private var isPlaying: Boolean = false
 
     init {
         observeEntryRecordingTime()
@@ -107,7 +107,8 @@ class HomeViewModel(
             is HomeAction.OnSelectMood -> selectMood(action.mood)
             HomeAction.OnToggleAllTopicsFilter -> toggleAllTopicsFilter()
             is HomeAction.OnSelectTopic -> selectTopic(action.topic)
-            is HomeAction.OnPlayRecording -> togglePlayPauseRecording(action.recording)
+            is HomeAction.OnPlayEntry -> play(action.entry)
+            is HomeAction.OnPauseEntry -> pause(action.entry)
             HomeAction.OnStartRecording -> startRecording()
             HomeAction.OnPauseRecording -> pauseRecording()
             HomeAction.OnResumeRecording -> resumeRecording()
@@ -198,27 +199,36 @@ class HomeViewModel(
         return (selectedMoods.isEmpty() || mood in selectedMoods) && (selectedTopics.isEmpty() || topics.any { it.name in selectedTopics })
     }
 
-    private fun togglePlayPauseRecording(playableRecording: PlayableJournalEntry) {
-        val isSameRecording = currentlyPlayingId == playableRecording.entry.id
-
+    private fun play(playableRecording: PlayableJournalEntry) {
         viewModelScope.launch {
+            if (currentlyPlayingId != null && currentlyPlayingId != playableRecording.entry.id) {
+                journalMediaPlayer.reset()
+                stopPlayback()
+            }
+
+            isPlaying = true
+
+            val isSameRecording = currentlyPlayingId == playableRecording.entry.id
+
             if (isSameRecording) {
-                isPlaying = !isPlaying
-                if (isPlaying) {
-                    journalMediaPlayer.play(playableRecording.entry.path) {
-                        stopPlayback()
-                    }
-                } else {
-                    journalMediaPlayer.pause()
+                journalMediaPlayer.play(playableRecording.entry.path) {
+                    stopPlayback()
                 }
             } else {
                 stopPlayback()
                 currentlyPlayingId = playableRecording.entry.id
-                isPlaying = true
                 journalMediaPlayer.play(playableRecording.entry.path) {
                     stopPlayback()
                 }
             }
+            updatePlaybackState(playableRecording)
+        }
+    }
+
+    private fun pause(playableRecording: PlayableJournalEntry) {
+        viewModelScope.launch {
+            journalMediaPlayer.pause()
+            isPlaying = false
             updatePlaybackState(playableRecording)
         }
     }
@@ -249,7 +259,6 @@ class HomeViewModel(
     }
 
     private fun stopPlayback() {
-        isPlaying = false
         _uiState.update { state ->
             state.copy(
                 recordings = state.recordings.map { entry ->
@@ -344,10 +353,11 @@ sealed interface HomeAction {
     data class OnSelectMood(val mood: SelectableMood) : HomeAction
     data object OnToggleAllTopicsFilter : HomeAction
     data class OnSelectTopic(val topic: SelectableTopic) : HomeAction
-    data class OnPlayRecording(val recording: PlayableJournalEntry) : HomeAction
+    data class OnPlayEntry(val entry: PlayableJournalEntry) : HomeAction
+    data class OnPauseEntry(val entry: PlayableJournalEntry) : HomeAction
     data object OnStartRecording : HomeAction
     data object OnPauseRecording : HomeAction
     data object OnResumeRecording : HomeAction
     data object OnStopRecording : HomeAction
-    data object OnCancelRecording: HomeAction
+    data object OnCancelRecording : HomeAction
 }

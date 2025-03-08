@@ -46,7 +46,8 @@ fun HomeScreen(
     onSelectMood: (SelectableMood) -> Unit,
     onToggleAllTopicsFilter: () -> Unit,
     onSelectTopic: (SelectableTopic) -> Unit,
-    onPlayRecording: (PlayableJournalEntry) -> Unit,
+    onPlayEntry: (PlayableJournalEntry) -> Unit,
+    onPauseEntry: (PlayableJournalEntry) -> Unit
 ) {
     Column(
         modifier = modifier,
@@ -108,22 +109,23 @@ fun HomeScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
-                itemsIndexed(uiState.recordings) { index, moodRecording ->
-                    when (moodRecording) {
+                itemsIndexed(uiState.recordings) { index, journalEntry ->
+                    when (journalEntry) {
                         is JournalHeader -> {
-                            Text(text = moodRecording.map())
+                            Text(text = journalEntry.map())
                             Spacer(Modifier.height(8.dp))
                         }
 
                         is PlayableJournalEntry -> {
                             JournalEntryItem(
                                 modifier = Modifier,
-                                entry = moodRecording,
+                                entry = journalEntry,
                                 isFirst = index == 0,
                                 isLast = index == uiState.recordings.lastIndex || uiState.recordings.getOrNull(
                                     index + 1
                                 ) is JournalHeader,
-                                onPlayRecording = onPlayRecording,
+                                onPlayEntry = onPlayEntry,
+                                onPauseEntry = onPauseEntry
                             )
                         }
                     }
