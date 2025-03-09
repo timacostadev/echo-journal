@@ -53,6 +53,7 @@ class HomeViewModel(
     private var currentlyPlayingId: String? = null
     private var recordingFilePath: String? = null
     private var isPlaying: Boolean = false
+    private var audioAmplitudes = emptyList<Float>()
 
     init {
         observeEntryRecordingTime()
@@ -277,13 +278,16 @@ class HomeViewModel(
 
 
     private fun startRecording() {
+        recordingFilePath = createFile()
+        recordingFilePath?.let { recordingFilePath ->
+            journalMediaRecorder.init(recordingFilePath)
+            recordingTimer.start()
+            _uiState.update { it.copy(recordingState = RecordingState.Recording) }
+        }
+
         viewModelScope.launch {
-            recordingFilePath = createFile()
-            recordingFilePath?.let { recordingFilePath ->
-                journalMediaRecorder.init(recordingFilePath)
-                journalMediaRecorder.start()
-                recordingTimer.start()
-                _uiState.update { it.copy(recordingState = RecordingState.Recording) }
+            journalMediaRecorder.start().collect {
+                audioAmplitudes = audioAmplitudes.toMutableList().apply { add(it) }
             }
         }
     }
@@ -305,6 +309,7 @@ class HomeViewModel(
     }
 
     private fun stopRecordingAndNavigate() {
+        println("TIMM ${audioAmplitudes.size}")
         viewModelScope.launch {
             _uiState.update {
                 it.copy(

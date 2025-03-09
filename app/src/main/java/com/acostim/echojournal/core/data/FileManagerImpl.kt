@@ -41,6 +41,19 @@ class FileManagerImpl(
         }
     }
 
+    override fun createAmplitudesFile(amplitudes: List<Float>) {
+        val file = File(context.cacheDir, AMPLITUDES_FILE_NAME)
+        file.writeText(amplitudes.joinToString(","))
+    }
+
+    override fun getAmplitudes(): List<Float> {
+        val file = File(context.cacheDir, AMPLITUDES_FILE_NAME)
+
+        val amplitudes = file.readText().split(",").mapNotNull { it.takeIf { it.isNotEmpty() }?.trim()?.toFloat() }
+
+        return amplitudes
+    }
+
     override fun getTotalDuration(path: String): Long {
         val mediaMetadataRetrieve =
             MediaMetadataRetriever().apply {

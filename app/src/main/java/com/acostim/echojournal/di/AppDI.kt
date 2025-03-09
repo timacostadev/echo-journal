@@ -13,7 +13,9 @@ import com.acostim.echojournal.core.domain.JournalMediaPlayer
 import com.acostim.echojournal.core.domain.JournalMediaRecorder
 import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.RecordingTimer
+import com.acostim.echojournal.core.useCase.CreateAmplitudesFile
 import com.acostim.echojournal.core.useCase.CreateFile
+import com.acostim.echojournal.core.useCase.GetAmplitudes
 import com.acostim.echojournal.features.create.presentation.viewmodel.CreateViewModel
 import com.acostim.echojournal.features.home.presentation.viewModel.HomeViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -33,6 +35,8 @@ val appModule =
         singleOf(::JournalRepositoryImpl) bind JournalRepository::class
         factoryOf(::FileManagerImpl) bind FileManager::class
         factoryOf(::CreateFile)
+        factoryOf(::CreateAmplitudesFile)
+        factoryOf(::GetAmplitudes)
         factoryOf(::RecordingTimerImpl) bind RecordingTimer::class
         single<CoroutineScope> {
             (androidApplication() as App).applicationScope

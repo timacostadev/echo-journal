@@ -9,6 +9,7 @@ import com.acostim.echojournal.core.domain.JournalMediaPlayer
 import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
+import com.acostim.echojournal.core.useCase.GetAmplitudes
 import com.acostim.echojournal.features.create.domain.MoodChoice
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,7 @@ import kotlinx.datetime.toLocalDateTime
 
 class CreateViewModel(
     private val journalMediaPlayer: JournalMediaPlayer,
+    private val getAmplitudes: GetAmplitudes,
     private val fileManager: FileManager,
     private val repository: JournalRepository,
 ) : ViewModel() {

@@ -9,5 +9,9 @@ interface FileManager {
 
     fun deleteAudioFile(path: String): Boolean
 
+    fun createAmplitudesFile(amplitudes: List<Float>)
+
+    fun getAmplitudes(): List<Float>
+
     fun getTotalDuration(path: String): Long
 }
