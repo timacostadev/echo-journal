@@ -1,4 +1,4 @@
-package com.acostim.echojournal.features.home.presentation.components
+package com.acostim.echojournal.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
@@ -19,10 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,6 +53,7 @@ fun AudioBar(
     progress: Float = 0.5f,
     elapsedTime: String,
     totalDuration: String,
+    amplitudes: List<Int>,
     linearProgressColor: LinearProgressColors,
     onPlay: () -> Unit,
     onPause: () -> Unit,
@@ -106,15 +103,15 @@ fun AudioBar(
 
         Spacer(Modifier.width(8.dp))
 
-        LinearProgressIndicator(
-            progress = { progress },
-            modifier =
-                Modifier
-                    .height(4.dp)
-                    .weight(1f)
-                    .clip(RoundedCornerShape(8.dp)),
-            color = linearProgressColor.color,
-            trackColor = linearProgressColor.trackColor,
+        AudioWaveform(
+            modifier = Modifier
+                .height(4.dp)
+                .weight(1f),
+            progress = progress,
+            amplitudes = amplitudes,
+            onProgressChange = {
+
+            }
         )
 
         Spacer(Modifier.width(8.dp))
@@ -210,6 +207,7 @@ private fun AudioBarPreview() {
                 iconColor = Mood_Sad_35,
             ),
         onPlay = {},
-        onPause = {}
+        onPause = {},
+        amplitudes = listOf(700000000, 23423, 234234, 2, 3, 4)
     )
 }

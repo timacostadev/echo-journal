@@ -30,6 +30,8 @@ import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.JournalEntry
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.features.home.domain.PlayableJournalEntry
+import com.acostim.echojournal.ui.components.AudioBar
+import com.acostim.echojournal.ui.components.getAudioBarColor
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
 import com.acostim.echojournal.utils.formatToTime
 import com.acostim.echojournal.utils.toFormattedDuration
@@ -103,6 +105,7 @@ fun LazyItemScope.JournalEntryItem(
                     elapsedTime = entry.elapsedTime.toFormattedDuration(),
                     totalDuration = entry.entry.duration.toFormattedDuration(),
                     linearProgressColor = getAudioBarColor(entry.entry.mood),
+                    amplitudes = listOf(),
                     onPlay = { onPlayEntry(entry) },
                     onPause = { onPauseEntry(entry) }
                 )

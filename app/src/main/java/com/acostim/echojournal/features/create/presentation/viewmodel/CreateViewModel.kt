@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.koin.androidx.compose.get
 
 class CreateViewModel(
     private val journalMediaPlayer: JournalMediaPlayer,
@@ -56,6 +57,7 @@ class CreateViewModel(
     fun initialize(arg: String) {
         onArgumentReceived(arg)
         loadAudioFileDuration()
+        loadAmplitudes()
         observeElapsedPlayingTime()
         observeTopics()
         observeMoods()
@@ -63,6 +65,12 @@ class CreateViewModel(
 
     private fun onArgumentReceived(arg: String) {
         draftFilePath = arg
+    }
+
+    private fun loadAmplitudes() {
+        val amplitudes = getAmplitudes()
+
+        _uiState.update { it.copy(amplitudes = amplitudes) }
     }
 
     private fun observeElapsedPlayingTime() {
@@ -106,7 +114,7 @@ class CreateViewModel(
             CreateAction.OnConfirmMood -> _uiState.update { it.copy(isMoodSelectorVisible = false) }
             is CreateAction.UpdateTitle -> _uiState.update { it.copy(title = action.text) }
             is CreateAction.PlayAudio -> play()
-            is CreateAction.PauseAudio-> pause()
+            is CreateAction.PauseAudio -> pause()
             is CreateAction.UpdateNewTopicName -> _uiState.update { it.copy(newTopicName = action.topicName) }
             is CreateAction.AddNewTopicToSelection -> addNewTopic(action.topic)
             is CreateAction.AddNewTopicToDatabase -> addNewTopicToDatabase(action.topicName)
@@ -241,6 +249,7 @@ data class CreateUiState(
     val allTopics: List<Topic> = emptyList(),
     val newTopicName: String = "",
     val isPlaying: Boolean = false,
+    val amplitudes: List<Float> = emptyList(),
     val description: String = "",
     val isMoodSelectorVisible: Boolean = false,
     val availableMoods: List<MoodChoice> = emptyList(),
@@ -254,8 +263,8 @@ sealed interface CreateEvent {
 }
 
 sealed interface CreateAction {
-    data object PlayAudio: CreateAction
-    data object PauseAudio: CreateAction
+    data object PlayAudio : CreateAction
+    data object PauseAudio : CreateAction
     data class UpdateTitle(val text: String) : CreateAction
     data class UpdateNewTopicName(val topicName: String) : CreateAction
     data class AddNewTopicToSelection(val topic: Topic) : CreateAction

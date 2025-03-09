@@ -9,6 +9,7 @@ import com.acostim.echojournal.core.domain.JournalMediaRecorder
 import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.RecordingTimer
+import com.acostim.echojournal.core.useCase.CreateAmplitudesFile
 import com.acostim.echojournal.core.useCase.CreateFile
 import com.acostim.echojournal.features.home.domain.JournalHeader
 import com.acostim.echojournal.features.home.domain.JournalListEntry
@@ -34,6 +35,7 @@ class HomeViewModel(
     private val journalMediaPlayer: JournalMediaPlayer,
     private val journalMediaRecorder: JournalMediaRecorder,
     private val repository: JournalRepository,
+    private val createAmplitudesFile: CreateAmplitudesFile,
     private val createFile: CreateFile
 ) : ViewModel() {
     private val moods = listOf(
@@ -309,8 +311,8 @@ class HomeViewModel(
     }
 
     private fun stopRecordingAndNavigate() {
-        println("TIMM ${audioAmplitudes.size}")
         viewModelScope.launch {
+            createAmplitudesFile(audioAmplitudes)
             _uiState.update {
                 it.copy(
                     recordingState = RecordingState.Idle,

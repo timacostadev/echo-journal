@@ -44,8 +44,8 @@ import com.acostim.echojournal.features.create.presentation.viewmodel.CreateActi
 import com.acostim.echojournal.features.create.presentation.viewmodel.CreateEvent
 import com.acostim.echojournal.features.create.presentation.viewmodel.CreateUiState
 import com.acostim.echojournal.features.create.presentation.viewmodel.CreateViewModel
-import com.acostim.echojournal.features.home.presentation.components.AudioBar
-import com.acostim.echojournal.features.home.presentation.components.getAudioBarColor
+import com.acostim.echojournal.ui.components.AudioBar
+import com.acostim.echojournal.ui.components.getAudioBarColor
 import com.acostim.echojournal.ui.components.SaveButton
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 import com.acostim.echojournal.ui.theme.Primary_30
@@ -143,6 +143,7 @@ fun CreateScreen(
                 ),
                 elapsedTime = uiState.elapsedTime.toFormattedDuration(),
                 totalDuration = uiState.totalDuration.toFormattedDuration(),
+                amplitudes = uiState.amplitudes.map { it.toInt() },
                 linearProgressColor = getAudioBarColor(uiState.selectedMood?.type),
                 onPlay = {
                     onAction(CreateAction.PlayAudio)
