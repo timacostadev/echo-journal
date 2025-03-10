@@ -28,7 +28,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.features.create.domain.MoodChoice
+import com.acostim.echojournal.features.create.presentation.model.Mood
+import com.acostim.echojournal.features.create.presentation.model.Moods
 import com.acostim.echojournal.ui.components.EchoModalBottomSheet
 import com.acostim.echojournal.ui.components.SaveButton
 import com.acostim.echojournal.ui.theme.EchojournalTheme
@@ -40,9 +41,9 @@ import com.acostim.echojournal.ui.theme.Primary_90
 @Composable
 fun MoodSelector(
     sheetState: SheetState = rememberModalBottomSheetState(),
-    availableMoods: List<MoodChoice>,
-    selectedMood: MoodChoice?,
-    onMoodSelected: (MoodChoice) -> Unit,
+    availableMoods: List<Mood>,
+    selectedMood: Mood?,
+    onMoodSelected: (Mood) -> Unit,
     onDismiss: () -> Unit,
     onSave: () -> Unit
 ) {
@@ -71,9 +72,9 @@ fun MoodSelector(
 
 @Composable
 private fun MoodSelectorContent(
-    availableMoods: List<MoodChoice>,
-    selectedMood: MoodChoice?,
-    onMoodSelected: (MoodChoice) -> Unit,
+    availableMoods: List<Mood>,
+    selectedMood: Mood?,
+    onMoodSelected: (Mood) -> Unit,
     onCancel: () -> Unit,
     onSave: () -> Unit,
 ) {
@@ -158,47 +159,8 @@ private fun PreviewMoodSelector() {
     EchojournalTheme {
         Surface {
             MoodSelectorContent(
-                availableMoods = listOf(
-                    MoodChoice(
-                        type = MoodType.STRESSED,
-                        offImage = R.drawable.mood_stressed_active_off,
-                        onImage = R.drawable.mood_stressed_active_on,
-                        title = R.string.stressed,
-                    ),
-                    MoodChoice(
-                        type = MoodType.SAD,
-                        offImage = R.drawable.mood_sad_active_off,
-                        onImage = R.drawable.mood_sad_active_on,
-                        title = R.string.sad,
-
-                    ),
-                    MoodChoice(
-                        type = MoodType.NEUTRAL,
-                        offImage = R.drawable.mood_neutral_active_off,
-                        onImage = R.drawable.mood_neutral_active_on,
-                        title = R.string.neutral,
-
-                    ),
-                    MoodChoice(
-                        type = MoodType.PEACEFUL,
-                        offImage = R.drawable.mood_peaceful_active_off,
-                        onImage = R.drawable.mood_peaceful_active_on,
-                        title = R.string.peaceful,
-
-                    ),
-                    MoodChoice(
-                        type = MoodType.EXCITED,
-                        offImage = R.drawable.mood_excited_off,
-                        onImage = R.drawable.mood_excited_active_on,
-                        title = R.string.excited,
-                    )
-                ),
-                selectedMood = MoodChoice(
-                    type = MoodType.EXCITED,
-                    offImage = R.drawable.mood_excited_off,
-                    onImage = R.drawable.mood_excited_active_on,
-                    title = R.string.excited,
-                ),
+                availableMoods = Moods.allMoods,
+                selectedMood = Moods.SAD,
                 onMoodSelected = {
 
                 },

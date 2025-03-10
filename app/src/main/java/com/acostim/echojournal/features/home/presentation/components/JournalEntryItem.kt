@@ -31,7 +31,6 @@ import com.acostim.echojournal.core.domain.JournalEntry
 import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.features.home.domain.PlayableJournalEntry
 import com.acostim.echojournal.ui.components.AudioBar
-import com.acostim.echojournal.ui.components.getAudioBarColor
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
 import com.acostim.echojournal.utils.formatToTime
 import com.acostim.echojournal.utils.toFormattedDuration
@@ -96,19 +95,19 @@ fun LazyItemScope.JournalEntryItem(
                 MoodEntryHeader(entry.entry)
                 Spacer(Modifier.height(8.dp))
 
-                AudioBar(
-                    isPlaying = entry.isPlaying,
-                    progress = (entry.elapsedTime.toFloat() / entry.entry.duration.toFloat()).coerceIn(
-                        0f,
-                        1f
-                    ),
-                    elapsedTime = entry.elapsedTime.toFormattedDuration(),
-                    totalDuration = entry.entry.duration.toFormattedDuration(),
-                    linearProgressColor = getAudioBarColor(entry.entry.mood),
-                    amplitudes = listOf(),
-                    onPlay = { onPlayEntry(entry) },
-                    onPause = { onPauseEntry(entry) }
-                )
+//                AudioBar(
+//                    isPlaying = entry.isPlaying,
+//                    progress = (entry.elapsedTime.toFloat() / entry.entry.duration.toFloat()).coerceIn(
+//                        0f,
+//                        1f
+//                    ),
+//                    elapsedTime = entry.elapsedTime.toFormattedDuration(),
+//                    totalDuration = entry.entry.duration.toFormattedDuration(),
+//                    linearProgressColor = getAudioBarColor(entry.entry.mood),
+//                    amplitudes = listOf(),
+//                    onPlay = { onPlayEntry(entry) },
+//                    onPause = { onPauseEntry(entry) }
+//                )
             }
         }
     }

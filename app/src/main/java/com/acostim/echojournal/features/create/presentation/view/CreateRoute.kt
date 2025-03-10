@@ -45,7 +45,6 @@ import com.acostim.echojournal.features.create.presentation.viewmodel.CreateEven
 import com.acostim.echojournal.features.create.presentation.viewmodel.CreateUiState
 import com.acostim.echojournal.features.create.presentation.viewmodel.CreateViewModel
 import com.acostim.echojournal.ui.components.AudioBar
-import com.acostim.echojournal.ui.components.getAudioBarColor
 import com.acostim.echojournal.ui.components.SaveButton
 import com.acostim.echojournal.ui.theme.EchojournalTheme
 import com.acostim.echojournal.ui.theme.Primary_30
@@ -123,8 +122,8 @@ fun CreateScreen(
     ) {
         Column {
             AddMoodSection(
-                title = uiState.title,
-                selectedMood = uiState.selectedMood,
+                title = uiState.entry.title,
+                selectedMood = uiState.entry.mood,
                 onMoodSelection = {
                     onAction(CreateAction.OnMoodSelection(true))
                 },
@@ -136,15 +135,12 @@ fun CreateScreen(
             Spacer(Modifier.height(32.dp))
 
             AudioBar(
-                isPlaying = uiState.isPlaying,
-                progress = (uiState.elapsedTime.toFloat() / uiState.totalDuration.toFloat()).coerceIn(
-                    0f,
-                    1f
-                ),
-                elapsedTime = uiState.elapsedTime.toFormattedDuration(),
-                totalDuration = uiState.totalDuration.toFormattedDuration(),
-                amplitudes = uiState.amplitudes.map { it.toInt() },
-                linearProgressColor = getAudioBarColor(uiState.selectedMood?.type),
+                entry = uiState.entry,
+                isPlaying = uiState.entry.isPlaying,
+                progress = uiState.entry.elapsedTime.toFloat(),
+                elapsedTime = uiState.entry.elapsedTime.toFormattedDuration(),
+                totalDuration = uiState.entry.duration.toFormattedDuration(),
+                amplitudes = uiState.entry.amplitudes,
                 onPlay = {
                     onAction(CreateAction.PlayAudio)
                 },
@@ -199,7 +195,7 @@ fun CreateScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 10.dp),
-                value = uiState.description,
+                value = uiState.entry.description,
                 onValueChange = { newDescription ->
                     onAction(CreateAction.UpdateDescription(newDescription))
                 }
@@ -239,7 +235,7 @@ fun CreateScreen(
             if (uiState.isMoodSelectorVisible) {
                 MoodSelector(
                     availableMoods = uiState.availableMoods,
-                    selectedMood = uiState.selectedMood,
+                    selectedMood = uiState.entry.mood,
                     onMoodSelected = {
                         onAction(CreateAction.OnSelectedMood(it))
                     },

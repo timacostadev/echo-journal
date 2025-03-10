@@ -32,7 +32,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
-import kotlin.math.log10
 
 private val MinSpikeWidthDp: Dp = 1.dp
 private val MaxSpikeWidthDp: Dp = 24.dp
@@ -49,10 +48,10 @@ private const val DefaultGraphicsLayerAlpha: Float = 0.99F
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun AudioWaveform(
+fun AmplitudesBar(
     modifier: Modifier = Modifier,
     style: DrawStyle = Fill,
-    waveformBrush: Brush = SolidColor(Color.Red),
+    waveformBrush: Brush = SolidColor(Color.Gray),
     progressBrush: Brush = SolidColor(Color.Blue),
     onProgressChangeFinished: (() -> Unit)? = null,
     spikeAnimationSpec: AnimationSpec<Float> = tween(500),
@@ -168,28 +167,10 @@ private fun List<Int>.toDrawableAmplitudes(
     return interpolatedAmplitudes.normalize(minHeight, maxHeight)
 }
 
-fun List<Float>.normalize(minHeight: Float, maxHeight: Float): List<Float> {
-    if (this.isEmpty()) return emptyList()
-
-    val maxAmplitude = 32767f // Maximum possible amplitude
-    val logMax = log10(maxAmplitude + 1)
-
-    return this.map { amplitude ->
-        // Add 1 to avoid log(0) and ensure non-zero minimum height
-        val normalized = log10(amplitude + 1) / logMax // Normalize to 0-1 range
-        (normalized * (maxHeight - minHeight)) + minHeight // Scale to height range
-    }
+internal fun Iterable<Float>.normalize(min: Float, max: Float): List<Float> {
+    return map { (max-min) * ((it - min()) safeDiv (max() - min())) + min }
 }
 
-
-@Preview
-@Composable
-fun PreviewAudioWaveForm() {
-    Column(Modifier.fillMaxSize().background(Color.White)) {
-        AudioWaveform(
-            modifier = Modifier.height(60.dp),
-            amplitudes = listOf(5, 8, 10, 60, 100, 40, 50, 40,1000, 234234,234,234234,234234),
-            onProgressChange = {}
-        )
-    }
+private infix fun Float.safeDiv(value: Float): Float {
+    return if (value == 0f) return 0F else this / value
 }

@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -23,38 +22,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.acostim.echojournal.R
-import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.ui.theme.Mood_Excited_35
-import com.acostim.echojournal.ui.theme.Mood_Excited_80
-import com.acostim.echojournal.ui.theme.Mood_Excited_95
-import com.acostim.echojournal.ui.theme.Mood_Neutral_35
-import com.acostim.echojournal.ui.theme.Mood_Neutral_80
-import com.acostim.echojournal.ui.theme.Mood_Neutral_95
-import com.acostim.echojournal.ui.theme.Mood_Peaceful_35
-import com.acostim.echojournal.ui.theme.Mood_Peaceful_80
-import com.acostim.echojournal.ui.theme.Mood_Peaceful_95
-import com.acostim.echojournal.ui.theme.Mood_Sad_35
-import com.acostim.echojournal.ui.theme.Mood_Sad_80
-import com.acostim.echojournal.ui.theme.Mood_Sad_95
-import com.acostim.echojournal.ui.theme.Mood_Stressed_35
-import com.acostim.echojournal.ui.theme.Mood_Stressed_80
-import com.acostim.echojournal.ui.theme.Mood_Stressed_95
-import com.acostim.echojournal.ui.theme.Primary_90
+import com.acostim.echojournal.features.create.presentation.model.Moods
+import com.acostim.echojournal.features.create.presentation.viewmodel.Entry
 
 @Composable
 fun AudioBar(
+    entry: Entry,
     isPlaying: Boolean,
     progress: Float = 0.5f,
     elapsedTime: String,
     totalDuration: String,
-    amplitudes: List<Int>,
-    linearProgressColor: LinearProgressColors,
+    amplitudes: List<Float>,
     onPlay: () -> Unit,
     onPause: () -> Unit,
 ) {
@@ -63,7 +48,7 @@ fun AudioBar(
         modifier =
             Modifier
                 .clip(RoundedCornerShape(28.dp))
-                .background(linearProgressColor.backgroundColor)
+                .background(entry.mood?.color?.copy(alpha = 0.1f) ?: Moods.SAD.color.copy(alpha = 0.1f))
                 .padding(8.dp),
     ) {
         Surface(
@@ -82,7 +67,7 @@ fun AudioBar(
                 modifier = Modifier.size(24.dp),
             ) {
                 Icon(
-                    tint = linearProgressColor.iconColor,
+                    tint = entry.mood?.color ?: Moods.SAD.color,
                     imageVector =
                         if (isPlaying) {
                             Icons.Default.Pause
@@ -103,15 +88,21 @@ fun AudioBar(
 
         Spacer(Modifier.width(8.dp))
 
-        AudioWaveform(
+        AmplitudesBar(
             modifier = Modifier
-                .height(4.dp)
-                .weight(1f),
-            progress = progress,
-            amplitudes = amplitudes,
-            onProgressChange = {
+                .weight(1f)
+                .height(32.dp)
+                .padding(horizontal = 6.dp),
+            progress = toAudioWaveFormValue(audioProgress = progress, audioDuration = entry.duration.toFloat()),
+            spikeWidth = 6.dp,
+            spikePadding = 2.dp,
+            spikeRadius = 10.dp,
+            waveformBrush = SolidColor(entry.mood?.color?.copy(alpha = 0.2f) ?: Moods.SAD.color.copy(alpha = 0.2f)),
+            progressBrush = SolidColor(entry.mood?.color ?: Moods.SAD.color),
+            amplitudes = amplitudes.map { it.toInt() },
+            onProgressChange = { newValue ->
 
-            }
+            },
         )
 
         Spacer(Modifier.width(8.dp))
@@ -125,89 +116,26 @@ fun AudioBar(
     }
 }
 
-data class LinearProgressColors(
-    val color: Color,
-    val trackColor: Color,
-    val backgroundColor: Color,
-    val iconColor: Color = color,
-)
-
-@Composable
-fun getAudioBarColor(type: MoodType?): LinearProgressColors {
-    return when (type) {
-        MoodType.EXCITED -> {
-            LinearProgressColors(
-                color = Mood_Excited_35,
-                trackColor = Mood_Excited_80,
-                backgroundColor = Mood_Excited_95,
-                iconColor = Mood_Excited_35,
-            )
-        }
-
-        MoodType.PEACEFUL -> {
-            LinearProgressColors(
-                color = Mood_Peaceful_35,
-                trackColor = Mood_Peaceful_80,
-                backgroundColor = Mood_Peaceful_95,
-                iconColor = Mood_Peaceful_35,
-            )
-        }
-
-        MoodType.NEUTRAL -> {
-            LinearProgressColors(
-                color = Mood_Neutral_35,
-                trackColor = Mood_Neutral_80,
-                backgroundColor = Mood_Neutral_95,
-                iconColor = Mood_Neutral_35,
-            )
-        }
-
-        MoodType.SAD -> {
-            LinearProgressColors(
-                color = Mood_Sad_35,
-                trackColor = Mood_Sad_80,
-                backgroundColor = Mood_Sad_95,
-                iconColor = Mood_Sad_35,
-            )
-        }
-
-        MoodType.STRESSED -> {
-            LinearProgressColors(
-                color = Mood_Stressed_35,
-                trackColor = Mood_Stressed_80,
-                backgroundColor = Mood_Stressed_95,
-                iconColor = Mood_Stressed_35,
-            )
-        }
-
-        null -> {
-            LinearProgressColors(
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.inversePrimary,
-                backgroundColor = MaterialTheme.colorScheme.inverseOnSurface,
-                iconColor = MaterialTheme.colorScheme.primary,
-            )
-        }
-    }
+private fun toAudioWaveFormValue(audioProgress: Float, audioDuration: Float): Float {
+    val value = (audioProgress / audioDuration).coerceIn(0f, 1f)
+    return value
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun AudioBarPreview() {
-    AudioBar(
-        isPlaying = true,
-        progress = 0.5f,
-        elapsedTime = "00:00",
-        totalDuration = "12:30",
-        linearProgressColor =
-            LinearProgressColors(
-                color = Mood_Sad_35,
-                trackColor = Mood_Sad_80,
-                backgroundColor = Primary_90,
-                iconColor = Mood_Sad_35,
+    Surface {
+        AudioBar(
+            entry = Entry(
+                mood = Moods.SAD
             ),
-        onPlay = {},
-        onPause = {},
-        amplitudes = listOf(700000000, 23423, 234234, 2, 3, 4)
-    )
+            isPlaying = true,
+            progress = 0.5f,
+            elapsedTime = "00:00",
+            totalDuration = "12:30",
+            onPlay = {},
+            onPause = {},
+            amplitudes = listOf(70000f, 23423f, 234234f, 2f, 3f, 4f)
+        )
+    }
 }

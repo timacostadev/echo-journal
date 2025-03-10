@@ -26,7 +26,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
 import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.features.create.domain.MoodChoice
+import com.acostim.echojournal.features.create.presentation.model.Mood
+import com.acostim.echojournal.features.create.presentation.model.Moods
 import com.acostim.echojournal.ui.theme.Neutral_Variant_80
 import com.acostim.echojournal.ui.theme.Primary_90
 
@@ -34,7 +35,7 @@ import com.acostim.echojournal.ui.theme.Primary_90
 fun AddMoodSection(
     modifier: Modifier = Modifier,
     title: String,
-    selectedMood: MoodChoice?,
+    selectedMood: Mood?,
     onMoodSelection: () -> Unit,
     onUpdateTitle: (String) -> Unit,
 ) {
@@ -114,12 +115,7 @@ private fun PreviewAddTitleTextFieldWithMood() {
     Surface {
         AddMoodSection(
             title = "Sad day",
-            selectedMood = MoodChoice(
-                type = MoodType.SAD,
-                offImage = R.drawable.mood_sad_active_off,
-                onImage = R.drawable.mood_sad_active_on,
-                title = R.string.sad,
-            ),
+            selectedMood = Moods.SAD,
             onUpdateTitle = {
 
             },
