@@ -16,6 +16,8 @@ import com.acostim.echojournal.core.domain.RecordingTimer
 import com.acostim.echojournal.core.useCase.CreateAmplitudesFile
 import com.acostim.echojournal.core.useCase.CreateFile
 import com.acostim.echojournal.core.useCase.GetAmplitudes
+import com.acostim.echojournal.core.useCase.GetJournalEntries
+import com.acostim.echojournal.core.useCase.GetTopics
 import com.acostim.echojournal.features.create.presentation.viewmodel.CreateViewModel
 import com.acostim.echojournal.features.home.presentation.viewModel.HomeViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -37,6 +39,8 @@ val appModule =
         factoryOf(::CreateFile)
         factoryOf(::CreateAmplitudesFile)
         factoryOf(::GetAmplitudes)
+        factoryOf(::GetTopics)
+        factoryOf(::GetJournalEntries)
         factoryOf(::RecordingTimerImpl) bind RecordingTimer::class
         single<CoroutineScope> {
             (androidApplication() as App).applicationScope

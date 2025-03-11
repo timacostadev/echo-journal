@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
+import com.acostim.echojournal.features.create.presentation.model.Mood
 import com.acostim.echojournal.features.home.domain.JournalHeader
 import com.acostim.echojournal.features.home.domain.PlayableJournalEntry
 import com.acostim.echojournal.features.home.domain.SelectableMood
@@ -43,7 +44,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     uiState: HomeUiState,
     onToggleAllMoodsFilter: () -> Unit,
-    onSelectMood: (SelectableMood) -> Unit,
+    onSelectMood: (Mood) -> Unit,
     onToggleAllTopicsFilter: () -> Unit,
     onSelectTopic: (SelectableTopic) -> Unit,
     onPlayEntry: (PlayableJournalEntry) -> Unit,
@@ -60,7 +61,7 @@ fun HomeScreen(
                 selected = uiState.isAllMoodsFilterOpen,
                 label = {
                     Row {
-                        MoodFilterContent(uiState.moods)
+                        MoodFilterContent(uiState.selectedMoods)
                     }
                 },
                 onClick = {
@@ -69,7 +70,7 @@ fun HomeScreen(
                 content = {
                     AllMoodsExpandableFilter(
                         expanded = uiState.isAllMoodsFilterOpen,
-                        selectableMoods = uiState.moods,
+                        selectedMoods = uiState.selectedMoods,
                         onDissmiss = onToggleAllMoodsFilter,
                         onSelectMood = onSelectMood
                     )
@@ -97,7 +98,7 @@ fun HomeScreen(
             )
         }
 
-        if (uiState.recordings.isEmpty()) {
+        if (uiState.entries.isEmpty()) {
             EmptyHomeScreen(
                 modifier = Modifier.fillMaxSize()
             )
@@ -109,7 +110,7 @@ fun HomeScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
-                itemsIndexed(uiState.recordings) { index, journalEntry ->
+                itemsIndexed(uiState.entries) { index, journalEntry ->
                     when (journalEntry) {
                         is JournalHeader -> {
                             Text(text = journalEntry.map())
@@ -121,7 +122,7 @@ fun HomeScreen(
                                 modifier = Modifier,
                                 entry = journalEntry,
                                 isFirst = index == 0,
-                                isLast = index == uiState.recordings.lastIndex || uiState.recordings.getOrNull(
+                                isLast = index == uiState.entries.lastIndex || uiState.entries.getOrNull(
                                     index + 1
                                 ) is JournalHeader,
                                 onPlayEntry = onPlayEntry,
@@ -136,8 +137,7 @@ fun HomeScreen(
 }
 
 @Composable
-fun MoodFilterContent(moods: List<SelectableMood>) {
-    val selectedMoods = moods.filter { it.isSelected }
+fun MoodFilterContent(selectedMoods: List<Mood>) {
 
     if (selectedMoods.isEmpty()) {
         Text(stringResource(R.string.all_moods))
@@ -145,7 +145,7 @@ fun MoodFilterContent(moods: List<SelectableMood>) {
         selectedMoods.take(2).forEach {
             Image(
                 modifier = Modifier.size(22.dp),
-                painter = painterResource(it.image),
+                painter = painterResource(it.onImage),
                 contentDescription = null,
             )
         }
@@ -155,7 +155,7 @@ fun MoodFilterContent(moods: List<SelectableMood>) {
         Text(
             maxLines = 1,
             text = buildString {
-                val moodNames = selectedMoods.take(2).map { stringResource(it.text) }
+                val moodNames = selectedMoods.take(2).map { stringResource(it.title) }
                 append(moodNames.joinToString(", "))
 
                 if (selectedMoods.size > 2) {
