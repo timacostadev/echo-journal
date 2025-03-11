@@ -27,8 +27,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
-import com.acostim.echojournal.core.domain.JournalEntry
 import com.acostim.echojournal.core.domain.MoodType
+import com.acostim.echojournal.features.create.presentation.model.Moods
+import com.acostim.echojournal.features.create.presentation.viewmodel.Entry
 import com.acostim.echojournal.features.home.domain.PlayableJournalEntry
 import com.acostim.echojournal.ui.components.AudioBar
 import com.acostim.echojournal.ui.theme.Neutral_Variant_90
@@ -71,14 +72,15 @@ fun LazyItemScope.JournalEntryItem(
             },
         verticalAlignment = Alignment.Top,
     ) {
-
-        Image(
-            painter = getMoodImage(entry.entry.mood),
-            contentDescription = "Mood Icon",
-            modifier = Modifier
-                .padding(top = 16.dp)
-                .size(24.dp),
-        )
+        entry.entry.mood?.type?.let {
+            Image(
+                painter = getMoodImage(it),
+                contentDescription = "Mood Icon",
+                modifier = Modifier
+                    .padding(top = 16.dp)
+                    .size(24.dp),
+            )
+        }
 
         Spacer(Modifier.width(16.dp))
 
@@ -95,26 +97,23 @@ fun LazyItemScope.JournalEntryItem(
                 MoodEntryHeader(entry.entry)
                 Spacer(Modifier.height(8.dp))
 
-//                AudioBar(
-//                    isPlaying = entry.isPlaying,
-//                    progress = (entry.elapsedTime.toFloat() / entry.entry.duration.toFloat()).coerceIn(
-//                        0f,
-//                        1f
-//                    ),
-//                    elapsedTime = entry.elapsedTime.toFormattedDuration(),
-//                    totalDuration = entry.entry.duration.toFormattedDuration(),
-//                    linearProgressColor = getAudioBarColor(entry.entry.mood),
-//                    amplitudes = listOf(),
-//                    onPlay = { onPlayEntry(entry) },
-//                    onPause = { onPauseEntry(entry) }
-//                )
+                AudioBar(
+                    entry = entry.entry,
+                    isPlaying = entry.entry.isPlaying,
+                    progress = entry.entry.elapsedTime.toFloat(),
+                    elapsedTime = entry.entry.elapsedTime.toFormattedDuration(),
+                    totalDuration = entry.entry.duration.toFormattedDuration(),
+                    amplitudes = entry.entry.amplitudes,
+                    onPlay = { onPlayEntry(entry) },
+                    onPause = { onPauseEntry(entry) }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun MoodEntryHeader(entry: JournalEntry) {
+private fun MoodEntryHeader(entry: Entry) {
     Row {
         Text(
             text = entry.title,
@@ -122,7 +121,7 @@ private fun MoodEntryHeader(entry: JournalEntry) {
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.weight(1f))
-        Text(entry.createdAt.formatToTime(), color = MaterialTheme.colorScheme.onSurface)
+        Text(entry.date.formatToTime(), color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -144,16 +143,16 @@ private fun PreviewMoodEntryCard() {
         item {
             JournalEntryItem(
                 entry = PlayableJournalEntry(
-                    isPlaying = true,
-                    entry = JournalEntry(
-                        path = "",
+                    entry = Entry(
+                        filePath = "",
                         title = "Montes",
                         description = "Montes",
-                        mood = MoodType.SAD,
+                        isPlaying = true,
+                        mood = Moods.SAD,
                         topics = listOf(),
-                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.UTC),
+                        date = Clock.System.now().toLocalDateTime(TimeZone.UTC),
                         duration = 8428,
-                        amplitudes = listOf(0)
+                        amplitudes = listOf(0f)
                     )
                 ),
                 onPlayEntry = {},

@@ -4,12 +4,17 @@ import com.acostim.echojournal.core.database.dao.JournalEntryDao
 import com.acostim.echojournal.core.database.dao.TopicDao
 import com.acostim.echojournal.core.database.mapper.toEntity
 import com.acostim.echojournal.core.database.mapper.toModel
+import com.acostim.echojournal.core.database.model.JournalEntryEntity
 import com.acostim.echojournal.core.domain.FileManager
-import com.acostim.echojournal.core.domain.JournalEntry
 import com.acostim.echojournal.core.domain.JournalRepository
+import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.Topic
+import com.acostim.echojournal.features.create.presentation.viewmodel.Entry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import java.util.UUID
 
 class JournalRepositoryImpl(
     private val fileManager: FileManager,
@@ -23,23 +28,23 @@ class JournalRepositoryImpl(
         }
     }
 
-    override val journalEntries: Flow<List<JournalEntry>> =
+    override val journalEntries: Flow<List<Entry>> =
         journalEntryDao.getAllJournalEntries().map { moodRecordingEntities ->
             moodRecordingEntities.map {
                 it.toModel()
             }
         }
 
-    override suspend fun addEntry(entry: JournalEntry) {
+    override suspend fun addEntry(entry: Entry) {
         journalEntryDao.upsertJournalEntry(entry.toEntity())
     }
 
-    override suspend fun getJournalEntryById(id: String): JournalEntry? {
+    override suspend fun getEntryById(id: String): Entry? {
         return journalEntryDao.getJournalEntryById(id)?.toModel()
     }
 
-    override suspend fun deleteJournalEntry(entry: JournalEntry) {
-        fileManager.deleteAudioFile(entry.path)
+    override suspend fun deleteEntry(entry: Entry) {
+        fileManager.deleteAudioFile(entry.filePath)
         journalEntryDao.deleteJournalEntry(entry.toEntity())
     }
 

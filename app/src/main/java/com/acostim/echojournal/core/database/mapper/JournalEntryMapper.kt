@@ -1,34 +1,33 @@
 package com.acostim.echojournal.core.database.mapper
 
 import com.acostim.echojournal.core.database.model.JournalEntryEntity
-import com.acostim.echojournal.core.domain.JournalEntry
+import com.acostim.echojournal.features.create.presentation.model.Moods
+import com.acostim.echojournal.features.create.presentation.viewmodel.Entry
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
 fun JournalEntryEntity.toModel() =
-    JournalEntry(
+    Entry(
         id = id,
-        path = path,
+        filePath = filePath,
         title = title,
         description = description,
-        mood = mood,
+        mood = Moods.allMoods.find { it.type == mood } ?: Moods.NEUTRAL,
         topics = topics,
-        createdAt = Instant.fromEpochSeconds(createdAt).toLocalDateTime(TimeZone.UTC),
+        date = Instant.fromEpochSeconds(date).toLocalDateTime(TimeZone.UTC),
         duration = duration,
-        amplitudes = amplitudes
+        amplitudes = amplitudes.map { it.toFloat() }
     )
 
-fun JournalEntry.toEntity() =
-    JournalEntryEntity(
-        id = id,
-        path = path,
-        title = title,
-        description = description,
-        mood = mood,
-        topics = topics,
-        createdAt = createdAt.toInstant(TimeZone.UTC).epochSeconds,
-        duration = duration,
-        amplitudes = amplitudes,
-    )
+fun Entry.toEntity() = JournalEntryEntity(
+    filePath = filePath,
+    title = title,
+    description = description,
+    mood = mood?.type ?: Moods.NEUTRAL.type,
+    topics = topics,
+    date = date.toInstant(TimeZone.UTC).epochSeconds,
+    duration = duration,
+    amplitudes = amplitudes.map { it.toInt() }
+)

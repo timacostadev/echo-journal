@@ -3,7 +3,6 @@ package com.acostim.echojournal.features.home.presentation.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.R
-import com.acostim.echojournal.core.domain.JournalEntry
 import com.acostim.echojournal.core.domain.JournalMediaPlayer
 import com.acostim.echojournal.core.domain.JournalMediaRecorder
 import com.acostim.echojournal.core.domain.JournalRepository
@@ -11,6 +10,7 @@ import com.acostim.echojournal.core.domain.MoodType
 import com.acostim.echojournal.core.domain.RecordingTimer
 import com.acostim.echojournal.core.useCase.CreateAmplitudesFile
 import com.acostim.echojournal.core.useCase.CreateFile
+import com.acostim.echojournal.features.create.presentation.viewmodel.Entry
 import com.acostim.echojournal.features.home.domain.JournalHeader
 import com.acostim.echojournal.features.home.domain.JournalListEntry
 import com.acostim.echojournal.features.home.domain.PlayableJournalEntry
@@ -52,7 +52,7 @@ class HomeViewModel(
     private val _events: Channel<HomeEvent> = Channel()
     val events = _events.receiveAsFlow()
 
-    private var currentlyPlayingId: String? = null
+    private var currentlyPlayingId: Int? = null
     private var recordingFilePath: String? = null
     private var isPlaying: Boolean = false
     private var audioAmplitudes = emptyList<Float>()
@@ -75,7 +75,7 @@ class HomeViewModel(
                 it.copy(
                     recordings = recordings
                         .map { recording -> PlayableJournalEntry(recording) }
-                        .groupBy { it.entry.createdAt.date }
+                        .groupBy { it.entry.date.date }
                         .toSortedMap(compareByDescending { it })
                         .flatMap { (date, recordings) ->
                             listOf(date.toTimeHeader()) + recordings
@@ -185,7 +185,7 @@ class HomeViewModel(
                     recordings =
                         recordings.filter { it.matchesFilters(selectedMoods, selectedTopics) }
                             .map { recording -> PlayableJournalEntry(recording) }
-                            .groupBy { it.entry.createdAt.date }
+                            .groupBy { it.entry.date.date }
                             .toSortedMap(compareByDescending { it })
                             .flatMap { (date, recordings) ->
                                 listOf(date.toTimeHeader()) + recordings
@@ -195,11 +195,11 @@ class HomeViewModel(
         }.launchIn(viewModelScope)
     }
 
-    private fun JournalEntry.matchesFilters(
+    private fun Entry.matchesFilters(
         selectedMoods: List<MoodType>,
         selectedTopics: List<String>
     ): Boolean {
-        return (selectedMoods.isEmpty() || mood in selectedMoods) && (selectedTopics.isEmpty() || topics.any { it.name in selectedTopics })
+        return (selectedMoods.isEmpty() || mood?.type in selectedMoods) && (selectedTopics.isEmpty() || topics.any { it.name in selectedTopics })
     }
 
     private fun play(playableRecording: PlayableJournalEntry) {
@@ -214,13 +214,13 @@ class HomeViewModel(
             val isSameRecording = currentlyPlayingId == playableRecording.entry.id
 
             if (isSameRecording) {
-                journalMediaPlayer.play(playableRecording.entry.path) {
+                journalMediaPlayer.play(playableRecording.entry.filePath) {
                     stopPlayback()
                 }
             } else {
                 stopPlayback()
                 currentlyPlayingId = playableRecording.entry.id
-                journalMediaPlayer.play(playableRecording.entry.path) {
+                journalMediaPlayer.play(playableRecording.entry.filePath) {
                     stopPlayback()
                 }
             }
@@ -245,11 +245,20 @@ class HomeViewModel(
                             is PlayableJournalEntry -> {
                                 if (entry.entry.id == playableRecording.entry.id) {
                                     entry.copy(
-                                        isPlaying = isPlaying,
-                                        elapsedTime = duration
+                                        entry = entry.entry.copy(
+                                            isPlaying = isPlaying,
+                                            elapsedTime = duration
+                                        )
+
                                     )
                                 } else {
-                                    entry.copy(isPlaying = false, elapsedTime = 0L)
+                                    entry.copy(
+                                        entry = entry.entry.copy(
+                                            isPlaying = false,
+                                            elapsedTime = 0L
+                                        )
+
+                                    )
                                 }
                             }
 
@@ -267,8 +276,10 @@ class HomeViewModel(
                 recordings = state.recordings.map { entry ->
                     when (entry) {
                         is PlayableJournalEntry -> entry.copy(
-                            elapsedTime = 0L,
-                            isPlaying = false
+                            entry = entry.entry.copy(
+                                isPlaying = false,
+                                elapsedTime = 0L
+                            )
                         )
 
                         is JournalHeader -> entry

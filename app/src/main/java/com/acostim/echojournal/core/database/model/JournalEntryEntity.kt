@@ -7,13 +7,14 @@ import com.acostim.echojournal.core.domain.Topic
 
 @Entity(tableName = "journal_entry")
 data class JournalEntryEntity(
-    @PrimaryKey val id: String,
-    val path: String,
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+    val filePath: String,
     val title: String,
     val description: String,
     val mood: MoodType,
     val topics: List<Topic>,
     val duration: Long,
     val amplitudes: List<Int>,
-    val createdAt: Long,
+    val date: Long,
 )

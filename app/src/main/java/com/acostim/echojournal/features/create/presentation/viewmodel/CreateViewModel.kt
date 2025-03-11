@@ -3,7 +3,6 @@ package com.acostim.echojournal.features.create.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acostim.echojournal.core.domain.FileManager
-import com.acostim.echojournal.core.domain.JournalEntry
 import com.acostim.echojournal.core.domain.JournalMediaPlayer
 import com.acostim.echojournal.core.domain.JournalRepository
 import com.acostim.echojournal.core.domain.Topic
@@ -22,7 +21,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import java.time.LocalDateTime
 
 class CreateViewModel(
     private val journalMediaPlayer: JournalMediaPlayer,
@@ -177,8 +175,8 @@ class CreateViewModel(
             _uiState.update { it.copy(shouldShowExitDialog = false) }
 
             draftFilePath?.let { id ->
-                repository.getJournalEntryById(id)?.let { entry ->
-                    repository.deleteJournalEntry(entry)
+                repository.getEntryById(id)?.let { entry ->
+                    repository.deleteEntry(entry)
                 }
             }
 
@@ -191,18 +189,18 @@ class CreateViewModel(
             if (validateInputs()) {
                 draftFilePath?.let {
                     repository.addEntry(
-                        JournalEntry(
-                            path = it,
+                        Entry(
+                            filePath = it,
                             title = _uiState.value.entry.title,
                             description = _uiState.value.entry.description,
-                            mood = _uiState.value.entry.mood!!.type,
+                            mood = _uiState.value.entry.mood,
                             topics = _uiState.value.allTopics,
-                            createdAt = Clock.System.now().toLocalDateTime(TimeZone.UTC),
-                            amplitudes = listOf(1),
+                            date = Clock.System.now().toLocalDateTime(TimeZone.UTC),
+                            amplitudes = getAmplitudes(),
                             duration = fileManager.getTotalDuration(it)
                         )
                     )
-                } //TODO:
+                }
                 _events.send(CreateEvent.OnNavigateToTopics)
             }
         }
@@ -224,14 +222,15 @@ data class CreateUiState(
 )
 
 data class Entry(
+    val id: Int? = null,
     val mood: Mood? = null,
     val title: String = "",
     val description: String = "",
     val filePath: String = "",
     val elapsedTime: Long = 0L,
     val duration: Long = 0L,
-    val date: LocalDateTime = LocalDateTime.now(),
-    val topics: List<String> = emptyList(),
+    val date: kotlinx.datetime.LocalDateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
+    val topics: List<Topic> = emptyList(),
     val audioDuration: Int = 0,
     val audioProgress: Int = 0,
     val isPlaying: Boolean = false,
