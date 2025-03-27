@@ -35,10 +35,6 @@ Echo Journal is a mood and audio recording app and the monthly Coding for Januar
 - 
 
   ### Key Features
-- Home: Browse and search for all current available Pokemons.
-- Detail: Detailed view for each Pokemon.
-- Team: Choose your favorite Pokemons and build a team.
-- Shake 'n' catch: Shake a pokeball and randomly find a Pokemon
 
 
 <!-- MARKDOWN LINKS & IMAGES -->
@@ -47,15 +43,15 @@ Echo Journal is a mood and audio recording app and the monthly Coding for Januar
 [Android Studio]: https://img.shields.io/badge/android%20studio-346ac1?style=for-the-badge&logo=android%20studio&logoColor=white
 [Android-Studio-url]: https://developer.android.com/studio
 
-[contributors-shield]: https://img.shields.io/github/contributors/timacosta/PokeArch.svg?style=for-the-badge
-[contributors-url]: https://github.com/timacosta/PokeArch/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/timacosta/PokeArch.svg?style=for-the-badge
-[forks-url]: https://github.com/timacosta/PokeArch/forks
-[stars-shield]: https://img.shields.io/github/stars/timacosta/PokeArch.svg?style=for-the-badge
-[stars-url]: https://github.com/timacosta/PokeArch/stargazers
-[issues-shield]: https://img.shields.io/github/issues/timacosta/PokeArch.svg?style=for-the-badge
-[issues-url]: https://github.com/timacosta/PokeArch/issues
-[license-shield]: https://img.shields.io/github/license/timacosta/PokeArch.svg?style=for-the-badge
-[license-url]: https://github.com/timacosta/PokeArch/blob/master/LICENSE.txt
+[contributors-shield]: https://img.shields.io/github/contributors/timacosta/echo-journal.svg?style=for-the-badge
+[contributors-url]: https://github.com/timacosta/echo-journal/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/timacosta/echo-journal.svg?style=for-the-badge
+[forks-url]: https://github.com/timacosta/echo-journal/forks
+[stars-shield]: https://img.shields.io/github/stars/timacosta/echo-journal.svg?style=for-the-badge
+[stars-url]: https://github.com/timacosta/echo-journal/stargazers
+[issues-shield]: https://img.shields.io/github/issues/timacosta/echo-journal.svg?style=for-the-badge
+[issues-url]: https://github.com/timacosta/echo-journal/issues
+[license-shield]: https://img.shields.io/github/license/timacosta/echo-journal.svg?style=for-the-badge
+[license-url]: https://github.com/timacosta/echo-journal/blob/master/LICENSE.txt
 [linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
 [linkedin-url]: https://linkedin.com/in/linkedin_username
