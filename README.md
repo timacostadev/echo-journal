@@ -11,25 +11,28 @@ Echo Journal is a mood and audio recording app and the monthly Coding for Januar
 
 ### Built With
 
-* [![Kotlin][Kotlin]][Kotlin-url]
-* [![Android Studio][Android Studio]][Android-Studio-url]
-* [![JetpackCompose][Jetpack Compose]
+### Built With
+
+* [![Kotlin][kotlin-badge]][kotlin-url]
+* [![Android Studio][androidstudio-badge]][androidstudio-url]
+* [![Jetpack Compose][compose-badge]][compose-url]
 
 ### Tech stack
 
 - Jetpack Compose
 - Retrofit
-- 
 
-  ### Key Features
-
-
+### Key Features
+...
 <!-- MARKDOWN LINKS & IMAGES -->
-[Kotlin]: https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white
-[Kotlin-url]: https://kotlinlang.org
-[Android Studio]: https://img.shields.io/badge/android%20studio-346ac1?style=for-the-badge&logo=android%20studio&logoColor=white
-[Android-Studio-url]: https://developer.android.com/studio
-[JetpackCompose]: https://img.shields.io/badge/JetpackCompose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white&labelColor=4285F4)
+[kotlin-badge]: https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white
+[kotlin-url]: https://kotlinlang.org
+
+[androidstudio-badge]: https://img.shields.io/badge/android%20studio-346ac1?style=for-the-badge&logo=android%20studio&logoColor=white
+[androidstudio-url]: https://developer.android.com/studio
+
+[compose-badge]: https://img.shields.io/badge/JetpackCompose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white&labelColor=4285F4
+[compose-url]: https://developer.android.com/jetpack/compose
 
 [contributors-shield]: https://img.shields.io/github/contributors/timacosta/echo-journal.svg?style=for-the-badge
 [contributors-url]: https://github.com/timacosta/echo-journal/graphs/contributors
