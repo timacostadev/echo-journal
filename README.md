@@ -1,17 +1,3 @@
-<!-- PROJECT SHIELDS -->
-<!--
-*** I'm using markdown "reference style" links for readability.
-*** Reference links are enclosed in brackets [ ] instead of parentheses ( ).
-*** See the bottom of this document for the declaration of the reference variables
-*** for contributors-url, forks-url, etc. This is an optional, concise syntax you may use.
-*** https://www.markdownguide.org/basic-syntax/#reference-style-links
--->
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-
 <!-- PROJECT LOGO -->
 <br />
 <div align="center">
@@ -25,23 +11,26 @@ Echo Journal is a mood and audio recording app and the monthly Coding for Januar
 
 ### Built With
 
-* [![Kotlin][Kotlin]][Kotlin-url]
-* [![Android Studio][Android Studio]][Android-Studio-url]
+* [![Kotlin][kotlin-badge]][kotlin-url]
+* [![Android Studio][androidstudio-badge]][androidstudio-url]
+* [![Jetpack Compose][compose-badge]][compose-url]
 
 ### Tech stack
 
 - Jetpack Compose
 - Retrofit
-- 
 
-  ### Key Features
-
-
+### Key Features
+...
 <!-- MARKDOWN LINKS & IMAGES -->
-[Kotlin]: https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white
-[Kotlin-url]: https://kotlinlang.org
-[Android Studio]: https://img.shields.io/badge/android%20studio-346ac1?style=for-the-badge&logo=android%20studio&logoColor=white
-[Android-Studio-url]: https://developer.android.com/studio
+[kotlin-badge]: https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white
+[kotlin-url]: https://kotlinlang.org
+
+[androidstudio-badge]: https://img.shields.io/badge/android%20studio-346ac1?style=for-the-badge&logo=android%20studio&logoColor=white
+[androidstudio-url]: https://developer.android.com/studio
+
+[compose-badge]: https://img.shields.io/badge/JetpackCompose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white&labelColor=4285F4
+[compose-url]: https://developer.android.com/jetpack/compose
 
 [contributors-shield]: https://img.shields.io/github/contributors/timacosta/echo-journal.svg?style=for-the-badge
 [contributors-url]: https://github.com/timacosta/echo-journal/graphs/contributors
