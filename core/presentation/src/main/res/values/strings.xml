@@ -1,0 +1,47 @@
+<resources>
+    <string name="app_name">echo-journal</string>
+    <string name="no_entries">No Entries</string>
+    <string name="start_recording">Start recording your first Echo</string>
+    <string name="tpbar_title">Your Echo Journal</string>
+    <string name="recording_your_memories">Recording your memories…</string>
+    <string name="pause">Pause</string>
+    <string name="play">Play</string>
+    <string name="my_entry">My Entry</string>
+    <string name="add_title">Add Title…</string>
+    <string name="topic">Topic</string>
+    <string name="how_are_you_doing">How are you doing?</string>
+    <string name="confirm">Confirm</string>
+    <string name="excited">Excited</string>
+    <string name="stressed">Stressed</string>
+    <string name="sad">Sad</string>
+    <string name="neutral">Neutral</string>
+    <string name="peaceful">Peaceful</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="all_moods">All Moods</string>
+    <string name="all_topics">All Topics</string>
+    <string-array name="daysOfWeek">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+
+    <string-array name="months">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+</resources>

@@ -1,7 +1,7 @@
 package com.acostim.echojournal.core.database.mapper
 
 import com.acostim.echojournal.core.database.model.TopicEntity
-import com.acostim.echojournal.core.domain.Topic
+import com.acostim.echojournal.domain.model.Topic
 
 fun TopicEntity.toModel() =
     Topic(

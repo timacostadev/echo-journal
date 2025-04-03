@@ -4,17 +4,12 @@ import com.acostim.echojournal.core.database.dao.JournalEntryDao
 import com.acostim.echojournal.core.database.dao.TopicDao
 import com.acostim.echojournal.core.database.mapper.toEntity
 import com.acostim.echojournal.core.database.mapper.toModel
-import com.acostim.echojournal.core.database.model.JournalEntryEntity
-import com.acostim.echojournal.core.domain.FileManager
-import com.acostim.echojournal.core.domain.JournalRepository
-import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.core.domain.Topic
-import com.acostim.echojournal.features.create.presentation.viewmodel.Entry
+import com.acostim.echojournal.domain.FileManager
+import com.acostim.echojournal.domain.JournalRepository
+import com.acostim.echojournal.domain.model.Entry
+import com.acostim.echojournal.domain.model.Topic
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
-import java.util.UUID
 
 class JournalRepositoryImpl(
     private val fileManager: FileManager,

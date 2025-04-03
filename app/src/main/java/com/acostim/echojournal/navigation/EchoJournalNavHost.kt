@@ -8,19 +8,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navOptions
 import androidx.navigation.toRoute
 import com.acostim.echojournal.features.create.presentation.view.CreateRoute
-import com.acostim.echojournal.features.home.navigation.navigateToCreate
-import com.acostim.echojournal.features.home.presentation.view.HomeRoute
-import kotlinx.serialization.Serializable
-
-sealed interface Destinations {
-    @Serializable
-    data object Home : Destinations
-
-    @Serializable
-    data class Create(
-        val recordingPath: String,
-    ) : Destinations
-}
+import com.acostim.echojournal.features.journal.navigation.navigateToCreate
+import com.acostim.echojournal.features.journal.presentation.view.HomeRoute
+import com.acostim.echojournal.presentation.navigation.Destinations
 
 @Composable
 fun EchoJournalNavHost(

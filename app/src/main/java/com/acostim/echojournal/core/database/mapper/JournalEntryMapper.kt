@@ -1,8 +1,8 @@
 package com.acostim.echojournal.core.database.mapper
 
 import com.acostim.echojournal.core.database.model.JournalEntryEntity
-import com.acostim.echojournal.features.create.presentation.model.Moods
-import com.acostim.echojournal.features.create.presentation.viewmodel.Entry
+import com.acostim.echojournal.domain.model.Entry
+import com.acostim.echojournal.presentation.model.Moods
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
@@ -14,7 +14,7 @@ fun JournalEntryEntity.toModel() =
         filePath = filePath,
         title = title,
         description = description,
-        mood = Moods.allMoods.find { it.type == mood } ?: Moods.NEUTRAL,
+        mood = mood,
         topics = topics,
         date = Instant.fromEpochSeconds(date).toLocalDateTime(TimeZone.UTC),
         duration = duration,
@@ -25,7 +25,7 @@ fun Entry.toEntity() = JournalEntryEntity(
     filePath = filePath,
     title = title,
     description = description,
-    mood = mood?.type ?: Moods.NEUTRAL.type,
+    mood = mood ?: Moods.NEUTRAL.type,
     topics = topics,
     date = date.toInstant(TimeZone.UTC).epochSeconds,
     duration = duration,

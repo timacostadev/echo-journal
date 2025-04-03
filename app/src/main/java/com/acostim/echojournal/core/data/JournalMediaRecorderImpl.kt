@@ -3,7 +3,7 @@ package com.acostim.echojournal.core.data
 import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
-import com.acostim.echojournal.core.domain.JournalMediaRecorder
+import com.acostim.echojournal.domain.JournalMediaRecorder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

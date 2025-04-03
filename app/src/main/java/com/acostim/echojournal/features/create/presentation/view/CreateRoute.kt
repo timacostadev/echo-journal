@@ -30,8 +30,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acostim.echojournal.R
-import com.acostim.echojournal.core.domain.Topic
-import com.acostim.echojournal.features.common.ObserveAsEvent
+import com.acostim.echojournal.domain.model.Topic
 import com.acostim.echojournal.features.create.presentation.components.AddMoodSection
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar
 import com.acostim.echojournal.features.create.presentation.components.DescriptionTextField
@@ -44,12 +43,13 @@ import com.acostim.echojournal.features.create.presentation.viewmodel.CreateActi
 import com.acostim.echojournal.features.create.presentation.viewmodel.CreateEvent
 import com.acostim.echojournal.features.create.presentation.viewmodel.CreateUiState
 import com.acostim.echojournal.features.create.presentation.viewmodel.CreateViewModel
-import com.acostim.echojournal.ui.components.AudioBar
-import com.acostim.echojournal.ui.components.SaveButton
-import com.acostim.echojournal.ui.theme.EchojournalTheme
-import com.acostim.echojournal.ui.theme.Primary_30
-import com.acostim.echojournal.ui.theme.Primary_90
-import com.acostim.echojournal.utils.toFormattedDuration
+import com.acostim.echojournal.presentation.components.AudioBar
+import com.acostim.echojournal.presentation.components.SaveButton
+import com.acostim.echojournal.presentation.theme.EchojournalTheme
+import com.acostim.echojournal.presentation.theme.Primary_30
+import com.acostim.echojournal.presentation.theme.Primary_90
+import com.acostim.echojournal.presentation.utils.ObserveAsEvent
+import com.acostim.echojournal.presentation.utils.toFormattedDuration
 import org.koin.androidx.compose.koinViewModel
 
 @Composable

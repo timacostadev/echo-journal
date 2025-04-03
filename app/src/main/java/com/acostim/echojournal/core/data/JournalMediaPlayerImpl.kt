@@ -5,8 +5,7 @@ import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import com.acostim.echojournal.core.domain.JournalMediaPlayer
-import com.acostim.echojournal.core.domain.JournalRepository
+import com.acostim.echojournal.domain.JournalMediaPlayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

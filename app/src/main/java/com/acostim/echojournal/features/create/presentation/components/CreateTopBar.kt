@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.acostim.echojournal.R
-import com.acostim.echojournal.ui.components.EchoTopbar
+import com.acostim.echojournal.presentation.components.EchoTopbar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

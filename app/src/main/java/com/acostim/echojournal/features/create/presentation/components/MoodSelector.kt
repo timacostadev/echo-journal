@@ -27,15 +27,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.acostim.echojournal.R
-import com.acostim.echojournal.core.domain.MoodType
-import com.acostim.echojournal.features.create.presentation.model.Mood
-import com.acostim.echojournal.features.create.presentation.model.Moods
-import com.acostim.echojournal.ui.components.EchoModalBottomSheet
-import com.acostim.echojournal.ui.components.SaveButton
-import com.acostim.echojournal.ui.theme.EchojournalTheme
-import com.acostim.echojournal.ui.theme.Neutral_Variant_50
-import com.acostim.echojournal.ui.theme.Primary_30
-import com.acostim.echojournal.ui.theme.Primary_90
+import com.acostim.echojournal.presentation.components.EchoModalBottomSheet
+import com.acostim.echojournal.presentation.components.SaveButton
+import com.acostim.echojournal.presentation.model.Mood
+import com.acostim.echojournal.presentation.model.Moods
+import com.acostim.echojournal.presentation.theme.EchojournalTheme
+import com.acostim.echojournal.presentation.theme.Neutral_Variant_50
+import com.acostim.echojournal.presentation.theme.Primary_30
+import com.acostim.echojournal.presentation.theme.Primary_90
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

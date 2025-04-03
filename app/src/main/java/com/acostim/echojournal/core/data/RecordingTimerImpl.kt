@@ -1,6 +1,6 @@
 package com.acostim.echojournal.core.data
 
-import com.acostim.echojournal.core.domain.RecordingTimer
+import com.acostim.echojournal.domain.RecordingTimer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

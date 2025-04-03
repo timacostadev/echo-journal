@@ -2,11 +2,9 @@ package com.acostim.echojournal.core.data
 
 import android.content.Context
 import android.media.MediaMetadataRetriever
-import com.acostim.echojournal.core.domain.FileManager
-import com.acostim.echojournal.utils.formatToTime
-import com.acostim.echojournal.utils.toFormattedDate
+import com.acostim.echojournal.domain.FileManager
+import com.acostim.echojournal.presentation.utils.toFormattedDate
 import kotlinx.datetime.Clock
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import java.io.File

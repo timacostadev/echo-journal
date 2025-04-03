@@ -2,13 +2,15 @@ package com.acostim.echojournal.features.create.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.acostim.echojournal.core.domain.FileManager
-import com.acostim.echojournal.core.domain.JournalMediaPlayer
-import com.acostim.echojournal.core.domain.JournalRepository
-import com.acostim.echojournal.core.domain.Topic
-import com.acostim.echojournal.core.useCase.GetAmplitudes
-import com.acostim.echojournal.features.create.presentation.model.Mood
-import com.acostim.echojournal.features.create.presentation.model.Moods
+import com.acostim.echojournal.domain.FileManager
+import com.acostim.echojournal.domain.JournalMediaPlayer
+import com.acostim.echojournal.domain.JournalRepository
+import com.acostim.echojournal.domain.model.Entry
+import com.acostim.echojournal.domain.model.Topic
+import com.acostim.echojournal.domain.useCase.GetAmplitudes
+import com.acostim.echojournal.presentation.model.EntryData
+import com.acostim.echojournal.presentation.model.Mood
+import com.acostim.echojournal.presentation.model.Moods
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -193,7 +195,7 @@ class CreateViewModel(
                             filePath = it,
                             title = _uiState.value.entry.title,
                             description = _uiState.value.entry.description,
-                            mood = _uiState.value.entry.mood,
+                            mood = _uiState.value.entry.mood?.type,
                             topics = _uiState.value.allTopics,
                             date = Clock.System.now().toLocalDateTime(TimeZone.UTC),
                             amplitudes = getAmplitudes(),
@@ -212,29 +214,13 @@ class CreateViewModel(
 }
 
 data class CreateUiState(
-    val entry: Entry = Entry(),
+    val entry: EntryData = EntryData(),
     val selectedTopics: List<Topic> = emptyList(),
     val allTopics: List<Topic> = emptyList(),
     val newTopicName: String = "",
     val isMoodSelectorVisible: Boolean = false,
     val availableMoods: List<Mood> = emptyList(),
     val shouldShowExitDialog: Boolean = false
-)
-
-data class Entry(
-    val id: Int? = null,
-    val mood: Mood? = null,
-    val title: String = "",
-    val description: String = "",
-    val filePath: String = "",
-    val elapsedTime: Long = 0L,
-    val duration: Long = 0L,
-    val date: kotlinx.datetime.LocalDateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
-    val topics: List<Topic> = emptyList(),
-    val audioDuration: Int = 0,
-    val audioProgress: Int = 0,
-    val isPlaying: Boolean = false,
-    val amplitudes: List<Float> = emptyList(),
 )
 
 sealed interface CreateEvent {

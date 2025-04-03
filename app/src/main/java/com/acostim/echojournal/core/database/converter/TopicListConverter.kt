@@ -1,7 +1,7 @@
 package com.acostim.echojournal.core.database.converter
 
 import androidx.room.TypeConverter
-import com.acostim.echojournal.core.domain.Topic
+import com.acostim.echojournal.domain.model.Topic
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 

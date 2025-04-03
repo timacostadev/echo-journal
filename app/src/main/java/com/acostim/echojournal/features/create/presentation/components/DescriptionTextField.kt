@@ -15,7 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.acostim.echojournal.ui.theme.Neutral_Variant_80
+import com.acostim.echojournal.presentation.theme.Neutral_Variant_80
 
 @Composable
 fun DescriptionTextField(

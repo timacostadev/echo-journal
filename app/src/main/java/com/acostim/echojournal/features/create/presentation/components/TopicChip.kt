@@ -20,9 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.acostim.echojournal.core.domain.Topic
-import com.acostim.echojournal.ui.theme.Neutral_Variant_50
-import com.acostim.echojournal.ui.theme.Neutral_Variant_90
+import com.acostim.echojournal.domain.model.Topic
+import com.acostim.echojournal.presentation.theme.Neutral_Variant_50
+import com.acostim.echojournal.presentation.theme.Neutral_Variant_90
 
 @Composable
 fun TopicChip(
