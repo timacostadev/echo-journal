@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.acostim.echojournal.R
+import com.acostim.echojournal.core.presentation.R
 import com.acostim.echojournal.domain.model.Topic
 import com.acostim.echojournal.features.create.presentation.components.AddMoodSection
 import com.acostim.echojournal.features.create.presentation.components.CreateTopBar

@@ -26,5 +26,6 @@ rootProject.name = "echo-journal"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 include(":app")
 include(":features:journal")
+include(":features:create")
 include(":core:domain")
 include(":core:presentation")

@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -129,7 +130,7 @@ fun LazyItemScope.JournalEntryItem(
 
 @Composable
 private fun ExpandableDescription(text: String) {
-    var isExpanded by remember { mutableStateOf(false) }
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
     val maxLines by remember(isExpanded) { mutableIntStateOf(if (isExpanded) Int.MAX_VALUE else 3) }
     val textLayoutResultState = remember { mutableStateOf<TextLayoutResult?>(null) }
     var isTextOverflowing by remember { mutableStateOf(false) }
