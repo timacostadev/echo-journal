@@ -154,6 +154,7 @@ private fun ExpandableDescription(text: String) {
 
         if (isTextOverflowing || isExpanded) {
             TextButton(
+                modifier = Modifier.align(Alignment.Bottom),
                 onClick = { isExpanded = !isExpanded }
             ) {
                 Text(
