@@ -256,7 +256,6 @@ class HomeViewModel(
                                             isPlaying = false,
                                             elapsedTime = 0L
                                         )
-
                                     )
                                 }
                             }
