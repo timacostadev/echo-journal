@@ -1,6 +1,7 @@
 package com.acostim.echojournal.features.journal.presentation.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,7 +17,13 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -24,11 +31,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
 import androidx.compose.ui.unit.dp
-import com.acostim.echojournal.domain.model.Entry
-import com.acostim.echojournal.domain.model.MoodType
 import com.acostim.echojournal.core.presentation.R
+import com.acostim.echojournal.domain.model.MoodType
 import com.acostim.echojournal.features.journal.domain.PlayableJournalEntry
 import com.acostim.echojournal.presentation.components.AudioBar
 import com.acostim.echojournal.presentation.model.EntryData
@@ -96,6 +105,7 @@ fun LazyItemScope.JournalEntryItem(
         ) {
             Column(Modifier.padding(16.dp)) {
                 MoodEntryHeader(entry.entry)
+
                 Spacer(Modifier.height(8.dp))
 
                 AudioBar(
@@ -107,6 +117,47 @@ fun LazyItemScope.JournalEntryItem(
                     amplitudes = entry.entry.amplitudes,
                     onPlay = { onPlayEntry(entry) },
                     onPause = { onPauseEntry(entry) }
+                )
+
+                Spacer(Modifier.height(12.dp))
+
+                ExpandableDescription(entry.entry.description)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExpandableDescription(text: String) {
+    var isExpanded by remember { mutableStateOf(false) }
+    val maxLines by remember(isExpanded) { mutableIntStateOf(if (isExpanded) Int.MAX_VALUE else 3) }
+    val textLayoutResultState = remember { mutableStateOf<TextLayoutResult?>(null) }
+    var isTextOverflowing by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 8.dp),
+            text = text,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { textLayoutResult ->
+                textLayoutResultState.value = textLayoutResult
+                isTextOverflowing = textLayoutResult.hasVisualOverflow
+            }
+        )
+
+        if (isTextOverflowing || isExpanded) {
+            TextButton(
+                onClick = { isExpanded = !isExpanded }
+            ) {
+                Text(
+                    text = if (isExpanded) "Show Less" else "Show More"
                 )
             }
         }
@@ -147,7 +198,7 @@ private fun PreviewMoodEntryCard() {
                     entry = EntryData(
                         filePath = "",
                         title = "Montes",
-                        description = "Montes",
+                        description = LoremIpsum(20).values.first(),
                         isPlaying = true,
                         mood = Moods.SAD,
                         topics = listOf(),
