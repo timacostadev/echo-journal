@@ -4,9 +4,6 @@
 <h3 align="center">Echo Journal</h3>
 </div>
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
-
 Echo Journal is a mood and audio recording app and the monthly Coding for January of the PL Coding Mobile Dev Campus
 
 ### Built With
