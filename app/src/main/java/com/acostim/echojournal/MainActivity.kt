@@ -24,8 +24,6 @@ class MainActivity : ComponentActivity() {
 
         val isOpenedViaWidget = intent.getBooleanExtra(LAUNCH_VIA_WIDGET, false)
 
-        println("TIMM $isOpenedViaWidget")
-
         setContent {
             EchojournalTheme {
                 EchoJournalApp(
