@@ -30,25 +30,3 @@ class CreateRecordingWidget : GlanceAppWidget() {
         }
     }
 }
-
-@Composable
-fun CreateRecordingWidgetUi() {
-    Box(
-        modifier = GlanceModifier.wrapContentSize().clickable(actionStartActivity<MainActivity>()),
-        contentAlignment = Alignment.Center
-    ) {
-        Image(
-            modifier = GlanceModifier.wrapContentSize(),
-            provider = ImageProvider(com.acostim.echojournal.core.presentation.R.drawable.widget),
-            contentScale = ContentScale.Crop,
-            contentDescription = null
-        )
-    }
-}
-
-@OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 200, heightDp = 150)
-@Composable
-fun PreviewCreateRecordingWidgetUi() {
-    CreateRecordingWidgetUi()
-}

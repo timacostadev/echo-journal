@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acostim.echojournal.core.presentation.R
 import com.acostim.echojournal.features.journal.presentation.components.CircularActionButton
@@ -54,11 +56,19 @@ import com.acostim.echojournal.presentation.utils.toFormattedDuration
 
 @Composable
 fun HomeRoute(
+    isOpenedViaWidget: Boolean,
     navigateToCreate: (String) -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        if (isOpenedViaWidget) {
+            viewModel.onAction(HomeAction.OnRequestAudioPermission)
+            viewModel.onAction(HomeAction.OnToggleBottomSheet(isShown = true))
+        }
+    }
 
     val permissionLauncher =
         rememberAudioPermissionLauncher(

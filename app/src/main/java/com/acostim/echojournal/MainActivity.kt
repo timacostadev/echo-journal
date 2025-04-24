@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.acostim.echojournal.presentation.theme.EchojournalTheme
+import com.acostim.echojournal.utils.LAUNCH_VIA_WIDGET
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,9 +22,16 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
         )
 
+        val isOpenedViaWidget = intent.getBooleanExtra(LAUNCH_VIA_WIDGET, false)
+
+        println("TIMM $isOpenedViaWidget")
+
         setContent {
             EchojournalTheme {
-                EchoJournalApp(modifier = Modifier.fillMaxSize())
+                EchoJournalApp(
+                    modifier = Modifier.fillMaxSize(),
+                    isOpenedViaWidget = isOpenedViaWidget
+                )
             }
         }
     }

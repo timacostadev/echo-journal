@@ -8,11 +8,13 @@ import com.acostim.echojournal.navigation.EchoJournalNavHost
 
 @Composable
 fun EchoJournalApp(
-    navController: NavHostController = rememberNavController(),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isOpenedViaWidget: Boolean,
+    navController: NavHostController = rememberNavController()
 ) {
     EchoJournalNavHost(
         navController = navController,
-        modifier = modifier
+        modifier = modifier,
+        isOpenedViaWidget = isOpenedViaWidget
     )
 }

@@ -16,6 +16,7 @@ import com.acostim.echojournal.presentation.navigation.Destinations
 fun EchoJournalNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier,
+    isOpenedViaWidget: Boolean,
 ) {
     NavHost(
         navController = navController,
@@ -24,6 +25,7 @@ fun EchoJournalNavHost(
     ) {
         composable<Destinations.Home> {
             HomeRoute(
+                isOpenedViaWidget = isOpenedViaWidget,
                 navigateToCreate = { recordingPath ->
                     navController.navigateToCreate(recordingPath)
                 },
