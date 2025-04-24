@@ -15,7 +15,6 @@ Echo Journal is a mood and audio recording app and the monthly Coding for Januar
 * [![Android Studio][androidstudio-badge]][androidstudio-url]
 * [![Jetpack Compose][compose-badge]][compose-url]
 
-...
 <!-- MARKDOWN LINKS & IMAGES -->
 [kotlin-badge]: https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white
 [kotlin-url]: https://kotlinlang.org
