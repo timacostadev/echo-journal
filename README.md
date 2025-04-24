@@ -4,9 +4,6 @@
 <h3 align="center">Echo Journal</h3>
 </div>
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
-
 Echo Journal is a mood and audio recording app and the monthly Coding for January of the PL Coding Mobile Dev Campus
 
 ### Built With
@@ -15,13 +12,6 @@ Echo Journal is a mood and audio recording app and the monthly Coding for Januar
 * [![Android Studio][androidstudio-badge]][androidstudio-url]
 * [![Jetpack Compose][compose-badge]][compose-url]
 
-### Tech stack
-
-- Jetpack Compose
-- Retrofit
-
-### Key Features
-...
 <!-- MARKDOWN LINKS & IMAGES -->
 [kotlin-badge]: https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white
 [kotlin-url]: https://kotlinlang.org
